@@ -1,0 +1,102 @@
+// Default settings
+* {
+    position: relative;
+
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+}
+
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    ul li {
+        list-style: none;
+    }
+}
+
+// Default classes / mixins
+@mixin noselect {
+    user-select: none;
+    -webkit-user-select: none;
+    -o-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+@mixin transition_time($duration) {
+    transition: all $duration;
+    -webkit-transition: all $duration;
+    -o-transition: all $duration;
+    -moz-transition: all $duration;
+    -ms-transition: all $duration;
+}
+
+// More specific settings
+header#main nav#main-desktop {
+    width: 100%;
+    height: 100%;
+
+    $header_width: 75px;
+
+    ul {
+        position: absolute;
+        top: 0;
+        left: 0;
+
+        display: flex;
+        flex-direction: column;
+
+        width: $header_width;
+        height: 100%;
+
+        background-color: blue;
+
+        li {
+            @include noselect;
+            @include transition_time(350ms);
+            background-color: aqua;
+            &:hover {
+                cursor: pointer;
+                background-color: aquamarine;
+            }
+        }
+    }
+    ul.header-main-ul li.header-main-li {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        width: 100%;
+        height: $header_width;
+
+        text-align: center;
+
+        &.log-out {
+            margin-top: auto;
+        }
+    }
+    ul.header-main-ul-creator {
+        left: unset;
+        right: 0;
+
+        li.header-main-li-element {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            width: 100%;
+            height: $header_width;
+
+            text-align: center;
+        }
+    }
+}
