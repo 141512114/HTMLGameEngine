@@ -1,29 +1,3 @@
-// Default settings
-* {
-    position: relative;
-
-    margin: 0;
-    padding: 0;
-}
-
-html, body {
-    width: 100%;
-    height: 100%;
-}
-
-header {
-    position: fixed;
-    top: 0;
-    left: 0;
-
-    width: 100%;
-    height: 100%;
-
-    ul li {
-        list-style: none;
-    }
-}
-
 // Default classes / mixins
 @mixin noselect {
     user-select: none;
@@ -40,55 +14,79 @@ header {
     -ms-transition: all $duration;
 }
 
-// More specific settings
-header#main nav#main-desktop {
+// Default settings
+* {
+    position: relative;
+
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
     width: 100%;
     height: 100%;
+}
+
+section {
+    display: flex;
+    flex-direction: row;
+
+    width: 100%;
+    height: 100vh;
 
     $header_width: 75px;
 
-    ul {
-        position: absolute;
-        top: 0;
-        left: 0;
+    ul li {
+        list-style: none;
+    }
 
+    div.main-div {
         display: flex;
-        flex-direction: column;
+        flex-grow: 1;
 
         width: $header_width;
         height: 100%;
 
-        background-color: blue;
-
-        li {
-            @include noselect;
-            @include transition_time(350ms);
-            background-color: aqua;
-            &:hover {
-                cursor: pointer;
-                background-color: aquamarine;
+        ul {
+            display: flex;
+            flex-direction: column;
+    
+            width: $header_width;
+            height: 100%;
+    
+            background-color: blue;
+    
+            li {
+                @include noselect;
+                @include transition_time(350ms);
+                background-color: aqua;
+                border-bottom: 2px solid darkblue;
+    
+                &:hover {
+                    cursor: pointer;
+                    background-color: aquamarine;
+                }
+    
+                &:last-child {
+                    border-bottom: none;
+                }
             }
         }
-    }
-    ul.header-main-ul li.header-main-li {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-
-        width: 100%;
-        height: $header_width;
-
-        text-align: center;
-
-        &.log-out {
-            margin-top: auto;
+        &#actionlist ul.header-main-ul li.header-main-li {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+    
+            width: 100%;
+            height: $header_width;
+    
+            text-align: center;
+    
+            &.log-out {
+                margin-top: auto;
+            }
         }
-    }
-    ul.header-main-ul-creator {
-        left: unset;
-        right: 0;
-
-        li.header-main-li-element {
+        &#elementlist ul.header-main-ul-creator li.header-main-li-element {
             display: flex;
             justify-content: center;
             align-items: center;
@@ -97,6 +95,34 @@ header#main nav#main-desktop {
             height: $header_width;
 
             text-align: center;
+
+            button {
+                width: 100%;
+                height: 100%;
+
+                margin: 0;
+                padding: 5px;
+
+                border: none;
+                background-color: transparent;
+
+                &:hover {
+                    cursor: pointer;
+                }
+            }
+        }
+        &#playground {
+            width: 100%;
+
+            div.element-container {
+                width: 100px;
+                height: 100px;
+
+                margin: 0;
+                padding: 10px;
+
+                background-color: orange;
+            }
         }
     }
 }

@@ -9,32 +9,29 @@ html, body {
   height: 100%;
 }
 
-header {
-  position: fixed;
-  top: 0;
-  left: 0;
+section {
+  display: flex;
+  flex-direction: row;
   width: 100%;
-  height: 100%;
+  height: 100vh;
 }
-header ul li {
+section ul li {
   list-style: none;
 }
-
-header#main nav#main-desktop {
-  width: 100%;
+section div.main-div {
+  display: flex;
+  flex-grow: 1;
+  width: 75px;
   height: 100%;
 }
-header#main nav#main-desktop ul {
-  position: absolute;
-  top: 0;
-  left: 0;
+section div.main-div ul {
   display: flex;
   flex-direction: column;
   width: 75px;
   height: 100%;
   background-color: blue;
 }
-header#main nav#main-desktop ul li {
+section div.main-div ul li {
   user-select: none;
   -webkit-user-select: none;
   -o-user-select: none;
@@ -46,12 +43,16 @@ header#main nav#main-desktop ul li {
   -moz-transition: all 350ms;
   -ms-transition: all 350ms;
   background-color: aqua;
+  border-bottom: 2px solid darkblue;
 }
-header#main nav#main-desktop ul li:hover {
+section div.main-div ul li:hover {
   cursor: pointer;
   background-color: aquamarine;
 }
-header#main nav#main-desktop ul.header-main-ul li.header-main-li {
+section div.main-div ul li:last-child {
+  border-bottom: none;
+}
+section div.main-div#actionlist ul.header-main-ul li.header-main-li {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -59,18 +60,35 @@ header#main nav#main-desktop ul.header-main-ul li.header-main-li {
   height: 75px;
   text-align: center;
 }
-header#main nav#main-desktop ul.header-main-ul li.header-main-li.log-out {
+section div.main-div#actionlist ul.header-main-ul li.header-main-li.log-out {
   margin-top: auto;
 }
-header#main nav#main-desktop ul.header-main-ul-creator {
-  left: unset;
-  right: 0;
-}
-header#main nav#main-desktop ul.header-main-ul-creator li.header-main-li-element {
+section div.main-div#elementlist ul.header-main-ul-creator li.header-main-li-element {
   display: flex;
   justify-content: center;
   align-items: center;
   width: 100%;
   height: 75px;
   text-align: center;
+}
+section div.main-div#elementlist ul.header-main-ul-creator li.header-main-li-element button {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 5px;
+  border: none;
+  background-color: transparent;
+}
+section div.main-div#elementlist ul.header-main-ul-creator li.header-main-li-element button:hover {
+  cursor: pointer;
+}
+section div.main-div#playground {
+  width: 100%;
+}
+section div.main-div#playground div.element-container {
+  width: 100px;
+  height: 100px;
+  margin: 0;
+  padding: 10px;
+  background-color: orange;
 }
