@@ -19,13 +19,19 @@
                     </li>
                 </ul>
                 <ul class="header-main-ul-creator">
-                    <li class="header-main-li-element">Test element
-                    </li><li class="header-main-li-element">Test element
-                    </li><li class="header-main-li-element">Test element
-                    </li><li class="header-main-li-element">Test element
+                    <li class="header-main-li-element"><button onclick="selfCMS_createPackageElement(this)" elementType="0">Test element</button>
+                    </li><li class="header-main-li-element"><button onclick="selfCMS_createPackageElement(this)" elementType="1">Test element</button>
+                    </li><li class="header-main-li-element"><button onclick="selfCMS_createPackageElement(this)" elementType="2">Test element</button>
+                    </li><li class="header-main-li-element"><button onclick="selfCMS_createPackageElement(this)" elementType="3">Test element</button>
                     </li>
                 </ul>
             </nav>
         </header>
+
+        <script type="text/javascript">
+            function selfCMS_createPackageElement(btn) {
+                console.log(btn.getAttribute('elementType'));
+            }
+        </script>
     </body>
 </html>
