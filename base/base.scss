@@ -6,12 +6,12 @@
     -moz-user-select: none;
     -ms-user-select: none;
 }
-@mixin transition_time($duration) {
-    transition: all $duration;
-    -webkit-transition: all $duration;
-    -o-transition: all $duration;
-    -moz-transition: all $duration;
-    -ms-transition: all $duration;
+@mixin transition_time($duration, $curve) {
+    transition: all $duration $curve;
+    -webkit-transition: all $duration $curve;
+    -o-transition: all $duration $curve;
+    -moz-transition: all $duration $curve;
+    -ms-transition: all $duration $curve;
 }
 
 // Default settings
@@ -33,6 +33,8 @@ section {
 
     width: 100%;
     height: 100vh;
+
+    overflow: hidden;
 
     $header_width: 75px;
 
@@ -58,7 +60,7 @@ section {
     
             li {
                 @include noselect;
-                @include transition_time(350ms);
+                @include transition_time(350ms, ease-in-out);
                 background-color: aqua;
                 border-bottom: 2px solid darkblue;
     
@@ -71,6 +73,10 @@ section {
                     border-bottom: none;
                 }
             }
+        }
+
+        &#actionlist, &#elementlist {
+            z-index: 100;
         }
         &#actionlist ul.header-main-ul li.header-main-li {
             display: flex;
@@ -111,16 +117,31 @@ section {
                 }
             }
         }
-        &#playground {
+        &#playground-container {
             width: 100%;
 
+            overflow: hidden;
+
+            div#playground {
+                position: absolute;
+                top: 0;
+                left: 0;
+
+                width: 100%;
+                height: 100%;
+
+                overflow: hidden;
+            }
             div.element-container {
+                position: absolute;
+
                 width: 100px;
                 height: 100px;
 
                 margin: 0;
                 padding: 10px;
 
+                @include noselect;
                 background-color: orange;
             }
         }
