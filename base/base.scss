@@ -135,14 +135,36 @@ section {
             div.element-container {
                 position: absolute;
 
-                width: 100px;
-                height: 100px;
+                min-width: 100px;
+                min-height: 100px;
 
                 margin: 0;
                 padding: 10px;
 
                 @include noselect;
                 background-color: orange;
+
+                &:hover {
+                    cursor: pointer;
+                }
+
+                &.grabbable {
+                    cursor: move;
+                    cursor: grab;
+                    cursor: -moz-grab;
+                    cursor: -webkit-grab;
+                }
+
+                // Different styles for every type
+                &.p-element {
+                    background-color: greenyellow;
+                }
+                &.a-element {
+                    background-color: yellow;
+                }
+                &.div-element {
+                    background-color: red;
+                }
             }
         }
     }

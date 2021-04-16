@@ -1,0 +1,124 @@
+// Declare constants (mostly static objects like the playground and the header objects)
+const const_playground_cont = document.getElementById('playground-container');
+const const_playground = document.getElementById('playground');
+
+const const_action_list = document.getElementById('actionlist');
+const const_preset_element = document.getElementById('preset-element');
+
+const const_array_container = ["div", "section"];
+
+var onpressed = false, onpressed_element = null, onhovered_container = null;
+
+function moveElementToPos(m_event) {
+    if (onpressed_element != null && const_action_list != null) {
+        let origin_x = m_event.clientX - const_action_list.offsetWidth;
+        onpressed_element.style.left = (origin_x - onpressed_element.offsetWidth/2)+"px";
+        onpressed_element.style.top = (m_event.clientY + 2)+"px";
+    }
+}
+
+class selfCMS_element {
+    constructor(type) {
+        if (const_preset_element != null) {
+            // Clone the template node, edit it to fit the element and add actions to it
+            this.clone_preset_element = const_preset_element.content.cloneNode(true);
+            var clone_preset_element_cont = this.clone_preset_element.querySelectorAll('.element-container')[0];
+
+            clone_preset_element_cont.setAttribute('element-type', type);
+            clone_preset_element_cont.classList.add(type + "-element");
+            clone_preset_element_cont.getElementsByClassName('element-title')[0].innerHTML = type;
+
+            // If the user presses down on the element
+            ['mousedown', 'touchstart'].forEach(function(event) {
+                clone_preset_element_cont.addEventListener(event, function(m_event) {
+                    // Store the element inside the remote variable (onpressed_element), move it to a pivot container and set it's position to be the cursors position
+                    onpressed_element = this;
+                    const_playground_cont.appendChild(this);
+
+                    moveElementToPos(m_event);
+                }, false)
+            });
+            // If the user leaves the elements boundaries with his cursor
+            ['mouseleave', 'mouseout', 'touchend', 'touchcancel'].forEach(function(event) {
+                clone_preset_element_cont.addEventListener(event, function() {
+                    // If the cursor left the element and the user isn't holding down anymore, remove the elements reference from the remote variable
+                    if (!onpressed && onpressed_element == this) {
+                        onpressed_element = null;
+                    }
+
+                    // If the element has anyone of the types stored in this array (if it's basically a container element)
+                    // And it is currently stored as a possible container
+                    if (const_array_container.find(element => element == type) && onhovered_container == this) {
+                        onhovered_container = null;
+                    }
+                }, false)
+            });
+
+            // If the element has anyone of the types stored in this array (if it's basically a container element)
+            if (const_array_container.find(element => element == type)) {
+                // If the user enters the elements boundaries with his cursor
+                ['mouseenter', 'touchstart'].forEach(function(event) {
+                    clone_preset_element_cont.addEventListener(event, function(m_event) {
+                        if (onpressed && onpressed_element != null && onpressed_element != this) {
+                            onhovered_container = this;
+                        }
+                    }, false)
+                });
+            }
+        }
+    }
+
+    getElement() {
+        return this.clone_preset_element;
+    }
+}
+
+// If the user is pressing (or releasing) any mouse button inside the viewport
+['mousedown', 'mouseup', 'touchstart', 'touchend'].forEach(function(event) {
+    window.addEventListener(event, function() {
+        onpressed = !onpressed;
+        // If the user releases any mouse button (not pressing any mouse button), the element will be re-appended to the playground
+        if (onpressed_element != null) {
+            const_playground_cont.style.cursor = "grabbing";
+
+            if (onpressed == false) {
+                const_playground_cont.style.cursor = "";
+
+                if (onhovered_container == null) {
+                    const_playground.appendChild(onpressed_element);
+                } else {
+                    onhovered_container.appendChild(onpressed_element);
+                    onpressed_element.style.top = "0px";
+                    onpressed_element.style.left = "0px";
+                }
+
+                onpressed_element = null;
+                onhovered_container = null;
+            }
+        }
+    }, false)
+});
+// If the user is moving his cursor inside the viewport
+['mousemove', 'touchmove'].forEach(function(event) {
+    window.addEventListener(event, function(m_event) {
+        // If the user is pressing any mouse button and an element is attached to the cursor, move / update the element
+        if (onpressed && onpressed_element != null) {
+            moveElementToPos(m_event);
+        }
+    })
+});
+
+// Function to create elements and append them to the playground
+function selfCMS_createElement(btn) {
+    if (const_playground != null) {
+        var temp_element_class = new selfCMS_element(btn.getAttribute('element-type'));
+        var temp_element_object = temp_element_class.getElement();
+
+        if (temp_element_object == null) {
+            console.log("ERROR: There was no object found. Getting an element is hard bruh");
+            return;
+        } else {
+            const_playground.appendChild(temp_element_object);
+        }
+    }
+}

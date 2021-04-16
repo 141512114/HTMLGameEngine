@@ -100,8 +100,8 @@ section div.main-div#playground-container div#playground {
 }
 section div.main-div#playground-container div.element-container {
   position: absolute;
-  width: 100px;
-  height: 100px;
+  min-width: 100px;
+  min-height: 100px;
   margin: 0;
   padding: 10px;
   user-select: none;
@@ -110,4 +110,22 @@ section div.main-div#playground-container div.element-container {
   -moz-user-select: none;
   -ms-user-select: none;
   background-color: orange;
+}
+section div.main-div#playground-container div.element-container:hover {
+  cursor: pointer;
+}
+section div.main-div#playground-container div.element-container.grabbable {
+  cursor: move;
+  cursor: grab;
+  cursor: -moz-grab;
+  cursor: -webkit-grab;
+}
+section div.main-div#playground-container div.element-container.p-element {
+  background-color: greenyellow;
+}
+section div.main-div#playground-container div.element-container.a-element {
+  background-color: yellow;
+}
+section div.main-div#playground-container div.element-container.div-element {
+  background-color: red;
 }
