@@ -10,7 +10,6 @@ function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _d
 var const_playground_cont = document.getElementById('playground-container');
 var const_playground = document.getElementById('playground');
 var const_action_list = document.getElementById('actionlist');
-var const_preset_element = document.getElementById('preset-element');
 var const_array_container = ["div", "section"];
 var onpressed = false,
     onpressed_element = null,
@@ -30,59 +29,86 @@ function () {
   function selfCMS_element(type) {
     _classCallCheck(this, selfCMS_element);
 
-    if (const_preset_element != null) {
-      // Clone the template node, edit it to fit the element and add actions to it
-      this.clone_preset_element = const_preset_element.content.cloneNode(true);
-      var clone_preset_element_cont = this.clone_preset_element.querySelectorAll('.element-container')[0];
-      clone_preset_element_cont.setAttribute('element-type', type);
-      clone_preset_element_cont.classList.add(type + "-element");
-      clone_preset_element_cont.getElementsByClassName('element-title')[0].innerHTML = type; // If the user presses down on the element
+    // Clone the template node, edit it to fit the element and add actions to it
+    var create_element = this.createElement(type);
+    create_element.getElementsByClassName('element-title')[0].innerHTML = type; // If the user presses down on the element
 
-      ['mousedown', 'touchstart'].forEach(function (event) {
-        clone_preset_element_cont.addEventListener(event, function (m_event) {
-          // Store the element inside the remote variable (onpressed_element), move it to a pivot container and set it's position to be the cursors position
-          onpressed_element = this;
-          const_playground_cont.appendChild(this);
-          moveElementToPos(m_event);
-        }, false);
-      }); // If the user leaves the elements boundaries with his cursor
+    ['mousedown', 'touchstart'].forEach(function (event) {
+      create_element.addEventListener(event, function (m_event) {
+        // Store the element inside the remote variable (onpressed_element), move it to a pivot container and set it's position to be the cursors position
+        onpressed_element = this;
+        const_playground_cont.appendChild(this);
+        moveElementToPos(m_event);
+      }, false);
+    }); // If the user leaves the elements boundaries with his cursor
 
-      ['mouseleave', 'mouseout', 'touchend', 'touchcancel'].forEach(function (event) {
-        clone_preset_element_cont.addEventListener(event, function () {
-          // If the cursor left the element and the user isn't holding down anymore, remove the elements reference from the remote variable
-          if (!onpressed && onpressed_element == this) {
-            onpressed_element = null;
-          } // If the element has anyone of the types stored in this array (if it's basically a container element)
-          // And it is currently stored as a possible container
+    ['mouseleave', 'mouseout', 'touchend', 'touchcancel'].forEach(function (event) {
+      create_element.addEventListener(event, function () {
+        // If the cursor left the element and the user isn't holding down anymore, remove the elements reference from the remote variable
+        if (!onpressed && onpressed_element == this) {
+          onpressed_element = null;
+        } // If the element has anyone of the types stored in this array (if it's basically a container element)
+        // And it is currently stored as a possible container
 
 
-          if (const_array_container.find(function (element) {
-            return element == type;
-          }) && onhovered_container == this) {
-            onhovered_container = null;
+        if (const_array_container.find(function (element) {
+          return element == type;
+        }) && onhovered_container == this) {
+          onhovered_container = null;
+        }
+      }, false);
+    }); // If the element has anyone of the types stored in this array (if it's basically a container element)
+
+    if (const_array_container.find(function (element) {
+      return element == type;
+    })) {
+      // If the user enters the elements boundaries with his cursor
+      ['mouseenter', 'touchstart'].forEach(function (event) {
+        create_element.addEventListener(event, function () {
+          if (onpressed && onpressed_element != null && onpressed_element != this) {
+            onhovered_container = this.getElementsByClassName('element-contel')[0];
           }
         }, false);
-      }); // If the element has anyone of the types stored in this array (if it's basically a container element)
+      });
+    } // Save the created element into a variable, which is available across the whole class
 
-      if (const_array_container.find(function (element) {
-        return element == type;
-      })) {
-        // If the user enters the elements boundaries with his cursor
-        ['mouseenter', 'touchstart'].forEach(function (event) {
-          clone_preset_element_cont.addEventListener(event, function (m_event) {
-            if (onpressed && onpressed_element != null && onpressed_element != this) {
-              onhovered_container = this;
-            }
-          }, false);
-        });
-      }
-    }
+
+    this.final_element = create_element;
   }
 
   _createClass(selfCMS_element, [{
+    key: "createElement",
+    value: function createElement(type) {
+      // Create the div which holds the whole element, defines it's class and functions
+      var element_cont = document.createElement('div');
+      element_cont.classList.add('element-container', type + '-element', 'grabbable');
+      element_cont.setAttribute('element-type', type); // Create a little title thing, just to make clear what type an element has
+
+      var element_title = document.createElement('h3');
+      element_title.classList.add('element-title');
+      element_cont.appendChild(element_title); // Handle different element types and what content they require
+
+      switch (type) {
+        case 'div':
+        case 'section':
+          // A div which holds other elements
+          var element_contel = document.createElement('div');
+          element_contel.classList.add('element-contel');
+          element_cont.appendChild(element_contel);
+          break;
+
+        default:
+          break;
+      } // Return the result, the created element
+
+
+      return element_cont;
+    }
+  }, {
     key: "getElement",
     value: function getElement() {
-      return this.clone_preset_element;
+      // This function is meant to return the finalized element to the public (to the user, basically)
+      return this.final_element;
     }
   }]);
 
@@ -104,8 +130,8 @@ function () {
           const_playground.appendChild(onpressed_element);
         } else {
           onhovered_container.appendChild(onpressed_element);
-          onpressed_element.style.top = "0px";
-          onpressed_element.style.left = "0px";
+          onpressed_element.style.top = '';
+          onpressed_element.style.left = '';
         }
 
         onpressed_element = null;

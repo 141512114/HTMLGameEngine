@@ -129,3 +129,8 @@ section div.main-div#playground-container div.element-container.a-element {
 section div.main-div#playground-container div.element-container.div-element {
   background-color: red;
 }
+section div.main-div#playground-container div.element-container div.element-contel div.element-container {
+  position: relative;
+  top: 0;
+  left: 0;
+}

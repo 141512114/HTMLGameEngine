@@ -2,7 +2,9 @@
 <html lang="en">
     <head>
         <meta charset="utf-8" />
-        <meta name="viewport" initial-scale="1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+        <link type="image/vnd.microsoft.icon" rel="shortcut icon" sizes="16x16" href="./favicon.ico" />
 
         <title>SelfCMS by Nolan</title>
 
@@ -10,12 +12,6 @@
     </head>
     
     <body>
-        <template id="preset-element">
-            <div class="element-container grabbable" element-type="None">
-                <h3 class="element-title">None</h3>
-            </div>
-        </template>
-
         <section id="main">
             <div id="actionlist" class="main-div">
                 <ul class="header-main-ul">
