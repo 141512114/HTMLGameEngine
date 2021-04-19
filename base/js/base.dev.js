@@ -30,33 +30,35 @@ function () {
     _classCallCheck(this, selfCMS_element);
 
     // Clone the template node, edit it to fit the element and add actions to it
-    var create_element = this.createElement(type);
-    create_element.getElementsByClassName('element-title')[0].innerHTML = type; // If the user presses down on the element
+    var create_element = this.createElement(type); // If the user presses down on the element
 
     ['mousedown', 'touchstart'].forEach(function (event) {
       create_element.addEventListener(event, function (m_event) {
-        // Store the element inside the remote variable (onpressed_element), move it to a pivot container and set it's position to be the cursors position
-        onpressed_element = this;
-        const_playground_cont.appendChild(this);
-        moveElementToPos(m_event);
-      }, false);
-    }); // If the user leaves the elements boundaries with his cursor
-
-    ['mouseleave', 'mouseout', 'touchend', 'touchcancel'].forEach(function (event) {
-      create_element.addEventListener(event, function () {
-        // If the cursor left the element and the user isn't holding down anymore, remove the elements reference from the remote variable
-        if (!onpressed && onpressed_element == this) {
-          onpressed_element = null;
-        } // If the element has anyone of the types stored in this array (if it's basically a container element)
-        // And it is currently stored as a possible container
-
-
-        if (const_array_container.find(function (element) {
-          return element == type;
-        }) && onhovered_container == this) {
-          onhovered_container = null;
+        if (onpressed == false && onpressed_element == null) {
+          // Abort the normal "hitbox" if the element is a container and currently contains atleast one element
+          if (const_array_container.find(function (element) {
+            return element == type;
+          }) && this.getElementsByClassName('element-contel')[0].childElementCount > 0) {
+            return;
+          } else {
+            // Store the element inside the remote variable (onpressed_element), move it to a pivot container and set it's position to be the cursors position
+            onpressed_element = this;
+            const_playground_cont.appendChild(onpressed_element);
+            moveElementToPos(m_event);
+          }
         }
       }, false);
+
+      if (const_array_container.find(function (element) {
+        return element == type;
+      })) {
+        create_element.getElementsByClassName('element-title-cont')[0].addEventListener(event, function (m_event) {
+          // Store the element inside the remote variable (onpressed_element), move it to a pivot container and set it's position to be the cursors position
+          onpressed_element = this.parentNode;
+          const_playground_cont.appendChild(onpressed_element);
+          moveElementToPos(m_event);
+        });
+      }
     }); // If the element has anyone of the types stored in this array (if it's basically a container element)
 
     if (const_array_container.find(function (element) {
@@ -65,8 +67,16 @@ function () {
       // If the user enters the elements boundaries with his cursor
       ['mouseenter', 'touchstart'].forEach(function (event) {
         create_element.addEventListener(event, function () {
-          if (onpressed && onpressed_element != null && onpressed_element != this) {
+          if (onpressed == true && onpressed_element != null && onpressed_element != this) {
             onhovered_container = this.getElementsByClassName('element-contel')[0];
+          }
+        }, false);
+      }); // If the user leaves the elements boundaries with his cursor
+
+      ['mouseleave', 'mouseout', 'touchend', 'touchcancel'].forEach(function (event) {
+        create_element.addEventListener(event, function () {
+          if (onhovered_container == this.getElementsByClassName('element-contel')[0]) {
+            onhovered_container = null;
           }
         }, false);
       });
@@ -82,22 +92,31 @@ function () {
       // Create the div which holds the whole element, defines it's class and functions
       var element_cont = document.createElement('div');
       element_cont.classList.add('element-container', type + '-element', 'grabbable');
-      element_cont.setAttribute('element-type', type); // Create a little title thing, just to make clear what type an element has
-
-      var element_title = document.createElement('h3');
-      element_title.classList.add('element-title');
-      element_cont.appendChild(element_title); // Handle different element types and what content they require
+      element_cont.setAttribute('element-type', type); // Handle different element types and what content they require
 
       switch (type) {
         case 'div':
         case 'section':
-          // A div which holds other elements
+          // Create a little title thing, just to make clear what type an element has
+          var element_title_cont = document.createElement('div');
+          element_title_cont.classList.add('element-title-cont');
+          var element_title = document.createElement('h3');
+          element_title.classList.add('element-title');
+          element_title.innerHTML = type;
+          element_title_cont.appendChild(element_title);
+          element_cont.appendChild(element_title_cont); // A div which holds other elements
+
           var element_contel = document.createElement('div');
           element_contel.classList.add('element-contel');
           element_cont.appendChild(element_contel);
           break;
 
         default:
+          // Create a little title thing, just to make clear what type an element has
+          var element_title = document.createElement('h3');
+          element_title.classList.add('element-title');
+          element_title.innerHTML = type;
+          element_cont.appendChild(element_title);
           break;
       } // Return the result, the created element
 
@@ -118,14 +137,12 @@ function () {
 
 ['mousedown', 'mouseup', 'touchstart', 'touchend'].forEach(function (event) {
   window.addEventListener(event, function () {
-    onpressed = !onpressed; // If the user releases any mouse button (not pressing any mouse button), the element will be re-appended to the playground
+    onpressed = !onpressed; // Releasing the mouse button
 
-    if (onpressed_element != null) {
-      const_playground_cont.style.cursor = "grabbing";
+    if (onpressed == false) {
+      const_playground_cont.style.cursor = ""; // If the user releases any mouse button (not pressing any mouse button), the element will be re-appended to the playground
 
-      if (onpressed == false) {
-        const_playground_cont.style.cursor = "";
-
+      if (onpressed_element != null) {
         if (onhovered_container == null) {
           const_playground.appendChild(onpressed_element);
         } else {
@@ -133,10 +150,13 @@ function () {
           onpressed_element.style.top = '';
           onpressed_element.style.left = '';
         }
+      } // Reset every variable connected with mouse actions
 
-        onpressed_element = null;
-        onhovered_container = null;
-      }
+
+      onpressed_element = null;
+      onhovered_container = null;
+    } else if (onpressed == true && onpressed_element != null) {
+      const_playground_cont.style.cursor = "grabbing";
     }
   }, false);
 }); // If the user is moving his cursor inside the viewport
@@ -144,7 +164,7 @@ function () {
 ['mousemove', 'touchmove'].forEach(function (event) {
   window.addEventListener(event, function (m_event) {
     // If the user is pressing any mouse button and an element is attached to the cursor, move / update the element
-    if (onpressed && onpressed_element != null) {
+    if (onpressed == true && onpressed_element != null) {
       moveElementToPos(m_event);
     }
   });
