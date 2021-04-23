@@ -13,30 +13,31 @@
     
     <body>
         <section id="main">
-            <div id="actionlist" class="main-div">
-                <ul class="header-main-ul">
-                    <li class="header-main-li">Account
-                    </li><li class="header-main-li">Settings
-                    </li><li class="header-main-li log-out">Log out
-                    </li>
-                </ul>
-            </div>
+            <div class="workspace-container">
+                <div id="actionlist" class="main-div">
+                    <ul class="header-main-ul">
+                        <li class="header-main-li"><button onclick="selfCMS_showPreview()">Run</button>
+                        </li>
+                    </ul>
+                </div>
 
-            <div id="playground-container" class="main-div">
-                <div id="playground"></div>
-            </div>
+                <div id="playground-container" class="main-div">
+                    <div id="playground"></div>
+                </div>
 
-            <div id="elementlist" class="main-div">
-                <ul class="header-main-ul-creator">
-                    <li class="header-main-li-element"><button onclick="selfCMS_createElement(this)" element-type="p">P</button>
-                    </li><li class="header-main-li-element"><button onclick="selfCMS_createElement(this)" element-type="a">A</button>
-                    </li><li class="header-main-li-element"><button onclick="selfCMS_createElement(this)" element-type="div">Div</button>
-                    </li><li class="header-main-li-element"><button onclick="selfCMS_createElement(this)" element-type="section">Section</button>
-                    </li>
-                </ul>
+                <div id="elementlist" class="main-div">
+                    <ul class="header-main-ul-creator">
+                        <li class="header-main-li-element"><button onclick="selfCMS_createElement(this)" element-type="p">P</button>
+                        </li><li class="header-main-li-element"><button onclick="selfCMS_createElement(this)" element-type="a">A</button>
+                        </li><li class="header-main-li-element"><button onclick="selfCMS_createElement(this)" element-type="div">Div</button>
+                        </li><li class="header-main-li-element"><button onclick="selfCMS_createElement(this)" element-type="section">Section</button>
+                        </li>
+                    </ul>
+                </div>
             </div>
+            <div id="preview">No preview available ...</div>
         </section>
 
-        <script src="./js/base.prod.js" type="text/javascript"></script>
+        <script src="./js/base.js" type="text/javascript"></script>
     </body>
 </html>

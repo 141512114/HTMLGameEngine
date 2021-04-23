@@ -16,6 +16,12 @@ section {
   height: 100vh;
   overflow: hidden;
 }
+section div.workspace-container, section div#preview {
+  display: flex;
+  flex-grow: 1;
+  width: 100%;
+  height: 100%;
+}
 section ul li {
   list-style: none;
 }
@@ -38,6 +44,11 @@ section div.main-div ul li {
   -o-user-select: none;
   -moz-user-select: none;
   -ms-user-select: none;
+}
+section div.main-div ul li button {
+  width: 100%;
+  height: 100%;
+  border: none;
   transition: all 350ms ease-in-out;
   -webkit-transition: all 350ms ease-in-out;
   -o-transition: all 350ms ease-in-out;
@@ -46,11 +57,11 @@ section div.main-div ul li {
   background-color: aqua;
   border-bottom: 2px solid darkblue;
 }
-section div.main-div ul li:hover {
+section div.main-div ul li button:hover {
   cursor: pointer;
   background-color: aquamarine;
 }
-section div.main-div ul li:last-child {
+section div.main-div ul li:last-child button {
   border-bottom: none;
 }
 section div.main-div#actionlist, section div.main-div#elementlist {
@@ -76,15 +87,8 @@ section div.main-div#elementlist ul.header-main-ul-creator li.header-main-li-ele
   text-align: center;
 }
 section div.main-div#elementlist ul.header-main-ul-creator li.header-main-li-element button {
-  width: 100%;
-  height: 100%;
   margin: 0;
   padding: 5px;
-  border: none;
-  background-color: transparent;
-}
-section div.main-div#elementlist ul.header-main-ul-creator li.header-main-li-element button:hover {
-  cursor: pointer;
 }
 section div.main-div#playground-container {
   width: 100%;
