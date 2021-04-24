@@ -9,43 +9,43 @@ html, body {
   height: 100%;
 }
 
-section {
+section#main {
   display: flex;
   flex-direction: row;
   width: 100%;
   height: 100vh;
   overflow: hidden;
 }
-section div.workspace-container, section div#preview {
+section#main div.workspace-container, section#main div#preview {
   display: flex;
   flex-grow: 1;
   width: 100%;
   height: 100%;
 }
-section ul li {
+section#main ul li {
   list-style: none;
 }
-section div.main-div {
+section#main div.main-div {
   display: flex;
   flex-grow: 1;
   width: 75px;
   height: 100%;
 }
-section div.main-div ul {
+section#main div.main-div ul {
   display: flex;
   flex-direction: column;
   width: 75px;
   height: 100%;
   background-color: blue;
 }
-section div.main-div ul li {
+section#main div.main-div ul li {
   user-select: none;
   -webkit-user-select: none;
   -o-user-select: none;
   -moz-user-select: none;
   -ms-user-select: none;
 }
-section div.main-div ul li button {
+section#main div.main-div ul li button {
   width: 100%;
   height: 100%;
   border: none;
@@ -57,17 +57,17 @@ section div.main-div ul li button {
   background-color: aqua;
   border-bottom: 2px solid darkblue;
 }
-section div.main-div ul li button:hover {
+section#main div.main-div ul li button:hover {
   cursor: pointer;
   background-color: aquamarine;
 }
-section div.main-div ul li:last-child button {
+section#main div.main-div ul li:last-child button {
   border-bottom: none;
 }
-section div.main-div#actionlist, section div.main-div#elementlist {
+section#main div.main-div#actionlist, section#main div.main-div#elementlist {
   z-index: 100;
 }
-section div.main-div#actionlist ul.header-main-ul li.header-main-li {
+section#main div.main-div#actionlist ul.header-main-ul li.header-main-li {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -75,10 +75,10 @@ section div.main-div#actionlist ul.header-main-ul li.header-main-li {
   height: 75px;
   text-align: center;
 }
-section div.main-div#actionlist ul.header-main-ul li.header-main-li.log-out {
+section#main div.main-div#actionlist ul.header-main-ul li.header-main-li.log-out {
   margin-top: auto;
 }
-section div.main-div#elementlist ul.header-main-ul-creator li.header-main-li-element {
+section#main div.main-div#elementlist ul.header-main-ul-creator li.header-main-li-element {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -86,15 +86,15 @@ section div.main-div#elementlist ul.header-main-ul-creator li.header-main-li-ele
   height: 75px;
   text-align: center;
 }
-section div.main-div#elementlist ul.header-main-ul-creator li.header-main-li-element button {
+section#main div.main-div#elementlist ul.header-main-ul-creator li.header-main-li-element button {
   margin: 0;
   padding: 5px;
 }
-section div.main-div#playground-container {
+section#main div.main-div#playground-container {
   width: 100%;
   overflow: hidden;
 }
-section div.main-div#playground-container div#playground {
+section#main div.main-div#playground-container div#playground {
   position: absolute;
   top: 0;
   left: 0;
@@ -102,8 +102,10 @@ section div.main-div#playground-container div#playground {
   height: 100%;
   overflow: hidden;
 }
-section div.main-div#playground-container div.element-container {
+section#main div.main-div#playground-container div.element-container {
   position: absolute;
+  display: flex;
+  flex-direction: column;
   min-width: 100px;
   min-height: 100px;
   margin: 0;
@@ -115,25 +117,32 @@ section div.main-div#playground-container div.element-container {
   -ms-user-select: none;
   background-color: orange;
 }
-section div.main-div#playground-container div.element-container:hover {
+section#main div.main-div#playground-container div.element-container:hover {
   cursor: pointer;
 }
-section div.main-div#playground-container div.element-container.grabbable {
+section#main div.main-div#playground-container div.element-container.grabbable {
   cursor: move;
   cursor: grab;
   cursor: -moz-grab;
   cursor: -webkit-grab;
 }
-section div.main-div#playground-container div.element-container.p-element {
+section#main div.main-div#playground-container div.element-container.p-element {
   background-color: greenyellow;
 }
-section div.main-div#playground-container div.element-container.a-element {
+section#main div.main-div#playground-container div.element-container.a-element {
   background-color: yellow;
 }
-section div.main-div#playground-container div.element-container.div-element {
+section#main div.main-div#playground-container div.element-container.div-element {
   background-color: red;
 }
-section div.main-div#playground-container div.element-container div.element-contel div.element-container {
+section#main div.main-div#playground-container div.element-container div.element-contel {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  width: 100%;
+  height: 100%;
+}
+section#main div.main-div#playground-container div.element-container div.element-contel div.element-container {
   position: relative;
   top: 0;
   left: 0;

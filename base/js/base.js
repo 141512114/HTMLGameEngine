@@ -8,7 +8,7 @@ const const_playground = document.getElementById('playground');
 
 var onpressed = false, onpressed_element = null, onhovered_container = null;
 
-function moveElementToPos(m_event) {
+function selfCMS_moveElementToPos(m_event) {
     if (onpressed_element != null && const_action_list != null) {
         let origin_x = m_event.clientX - const_action_list.offsetWidth;
         onpressed_element.style.left = (origin_x - onpressed_element.offsetWidth/2)+"px";
@@ -54,7 +54,7 @@ function moveElementToPos(m_event) {
     window.addEventListener(event, function(m_event) {
         // If the user is pressing any mouse button and an element is attached to the cursor, move / update the element
         if (onpressed == true && onpressed_element != null) {
-            moveElementToPos(m_event);
+            selfCMS_moveElementToPos(m_event);
         }
     })
 });
@@ -86,9 +86,24 @@ function selfCMS_showPreview() {
     if (const_playground != null && const_preview != null) {
         const_preview.innerHTML = "";
 
-        for (var i = 0; i < const_playground.childNodes.length; i++) {
-            var temp_child_el = const_playground.childNodes[i].cloneNode(true);
-            const_preview.appendChild(temp_child_el);
-        }
+        selfCMS_createPreview(const_playground, const_preview);
     }
+}
+
+function selfCMS_createPreview(from, to) {
+    if (from != null && to != null) {
+        for (var i = 0; i < from.childNodes.length; i++) {
+            var temp_child_node = from.childNodes[i];
+            var temp_element_type = temp_child_node.getAttribute('element-type');
+            var temp_create_element = document.createElement(temp_element_type);
+            temp_create_element.innerHTML = temp_element_type;
+
+            var temp_child_node_elcontel = temp_child_node.getElementsByClassName('element-contel')[0];
+            if (temp_child_node_elcontel != null) {
+                selfCMS_createPreview(temp_child_node_elcontel, temp_create_element);
+            }
+
+            to.appendChild(temp_create_element);
+        }
+    } else return;
 }
