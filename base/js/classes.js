@@ -15,12 +15,13 @@ export class selfCMS_element {
                     } else {
                         // Store the element inside the remote variable (onpressed_element), move it to a pivot container and set it's position to be the cursors position
                         onpressed_element = this;
+                        this.style.pointerEvents = 'none';
                         const_playground_cont.appendChild(onpressed_element);
 
                         selfCMS_moveElementToPos(m_event);
                     }
                 }
-            }, false)
+            })
 
             if (const_array_container.find(element => element == type)) {
                 create_element.getElementsByClassName('element-title-cont')[0].addEventListener(event, function(m_event) {
@@ -33,25 +34,47 @@ export class selfCMS_element {
             }
         });
 
-        // If the element has anyone of the types stored in this array (if it's basically a container element)
-        if (const_array_container.find(element => element == type)) {
-            // If the user enters the elements boundaries with his cursor
-            ['mouseenter', 'touchstart'].forEach(function(event) {
-                create_element.addEventListener(event, function() {
+        // If the user enters the elements boundaries with his cursor
+        ['mouseenter', 'touchstart'].forEach(function(event) {
+            create_element.addEventListener(event, function() {
+                if (onpressed == true && (onpressed_element != null && onpressed_element != this) ) {
+                    onhovered_element = this;
+                }
+            })
+
+            if (const_array_container.find(element => element == type)) {
+                create_element.getElementsByClassName('element-contel')[0].addEventListener(event, function() {
                     if (onpressed == true && (onpressed_element != null && onpressed_element != this) ) {
-                        onhovered_container = this.getElementsByClassName('element-contel')[0];
+                        onhovered_container = this;
+                        onhovered_element = null;
                     }
-                }, false)
-            });
-            // If the user leaves the elements boundaries with his cursor
-            ['mouseleave', 'mouseout', 'touchend', 'touchcancel'].forEach(function(event) {
-                create_element.addEventListener(event, function() {
-                    if (onhovered_container == this.getElementsByClassName('element-contel')[0]) {
-                        onhovered_container = null;
+                });
+            }
+        });
+
+        // If the user leaves the elements boundaries with his cursor
+        ['mouseleave', 'touchend', 'touchcancel'].forEach(function(event) {
+            create_element.addEventListener(event, function() {
+                if (onhovered_element == this || (onhovered_container == null || onhovered_container != this.parentNode) ) {
+                    onhovered_element = null;
+
+                    this.style.borderTop = '';
+                    this.style.borderBottom = '';
+                }
+            })
+
+            if (const_array_container.find(element => element == type)) {
+                create_element.getElementsByClassName('element-contel')[0].addEventListener(event, function() {
+                    if (onhovered_container == this) {
+                        if (this.parentNode.parentNode.classList.contains('element-contel') == false) {
+                            onhovered_container = null;
+                        } else {
+                            onhovered_container = this.parentNode.parentNode;
+                        }
                     }
-                }, false)
-            });
-        }
+                });
+            }
+        });
 
         // Save the created element into a variable, which is available across the whole class
         this.final_element = create_element;

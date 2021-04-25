@@ -6,7 +6,8 @@ const const_action_list = document.getElementById('actionlist');
 const const_playground_cont = document.getElementById('playground-container');
 const const_playground = document.getElementById('playground');
 
-var onpressed = false, onpressed_element = null, onhovered_container = null;
+var onpressed = false, onpressed_element = null, onhovered_container = null, onhovered_element = null;
+var temp_element_y = 0;
 
 function selfCMS_moveElementToPos(m_event) {
     if (onpressed_element != null && const_action_list != null) {
@@ -18,10 +19,10 @@ function selfCMS_moveElementToPos(m_event) {
 
 // If the user is pressing (or releasing) any mouse button inside the viewport
 ['mousedown', 'mouseup', 'touchstart', 'touchend'].forEach(function(event) {
-    window.addEventListener(event, function() {
+    window.addEventListener(event, function(m_event) {
         onpressed = !onpressed;
 
-        if (const_playground_cont != null) {
+        if (const_playground_cont != null && const_playground != null) {
             // Releasing the mouse button
             if (onpressed == false) {
                 const_playground_cont.style.cursor = "";
@@ -29,14 +30,29 @@ function selfCMS_moveElementToPos(m_event) {
                 // If the user releases any mouse button (not pressing any mouse button), the element will be re-appended to the playground
                 if (onpressed_element != null) {
                     if (onhovered_container == null) {
-                        if (const_playground != null) {
-                            const_playground.appendChild(onpressed_element);
-                        }
+                        const_playground.appendChild(onpressed_element);
                     } else {
-                        onhovered_container.appendChild(onpressed_element);
+                        // Check if the user is currently holding an element and hovering on an element which inside a container
+                        if ( (onhovered_element != null && onhovered_element != onhovered_container) && onhovered_element.parentNode == onhovered_container) {
+                            // Place the holding element either before or after the currently element hovered on
+                            // Depending on whether the mouse y value is lower or higher than the element's y value
+                            if (m_event.clientY <= temp_element_y) {
+                                onhovered_container.insertBefore(onpressed_element, onhovered_element);
+                            } else if (m_event.clientY > temp_element_y) {
+                                onhovered_container.insertBefore(onpressed_element, onhovered_element.nextSibling);
+                            }
+
+                            onhovered_element.style.borderTop = '';
+                            onhovered_element.style.borderBottom = '';
+                        } else {
+                            onhovered_container.appendChild(onpressed_element);
+                        }
+                        
                         onpressed_element.style.top = '';
                         onpressed_element.style.left = '';
                     }
+
+                    onpressed_element.style.pointerEvents = 'all';
                 }
 
                 // Reset every variable connected with mouse actions
@@ -46,8 +62,7 @@ function selfCMS_moveElementToPos(m_event) {
                 const_playground_cont.style.cursor = "grabbing";
             }
         }
-        
-    }, false)
+    })
 });
 // If the user is moving his cursor inside the viewport
 ['mousemove', 'touchmove'].forEach(function(event) {
@@ -55,6 +70,18 @@ function selfCMS_moveElementToPos(m_event) {
         // If the user is pressing any mouse button and an element is attached to the cursor, move / update the element
         if (onpressed == true && onpressed_element != null) {
             selfCMS_moveElementToPos(m_event);
+
+            if ( (onhovered_element != null && onhovered_element != onhovered_container) && onhovered_element.parentNode == onhovered_container) {
+                temp_element_y = parseInt(onhovered_container.parentNode.style.top, 10) + (onhovered_element.offsetTop + onhovered_element.offsetHeight/2);
+
+                if (m_event.clientY <= temp_element_y) {
+                    onhovered_element.style.borderTop = '2px solid blue';
+                    onhovered_element.style.borderBottom = '';
+                } else if (m_event.clientY > temp_element_y) {
+                    onhovered_element.style.borderTop = '';
+                    onhovered_element.style.borderBottom = '2px solid blue';
+                }
+            }
         }
     })
 });
