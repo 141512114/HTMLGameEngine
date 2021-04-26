@@ -32,14 +32,19 @@ function selfCMS_moveElementToPos(m_event) {
                     if (onhovered_container == null) {
                         const_playground.appendChild(onpressed_element);
                     } else {
-                        // Check if the user is currently holding an element and hovering on an element which inside a container
-                        if ( (onhovered_element != null && onhovered_element != onhovered_container) && onhovered_element.parentNode == onhovered_container) {
-                            // Place the holding element either before or after the currently element hovered on
-                            // Depending on whether the mouse y value is lower or higher than the element's y value
-                            if (m_event.clientY <= temp_element_y) {
-                                onhovered_container.insertBefore(onpressed_element, onhovered_element);
-                            } else if (m_event.clientY > temp_element_y) {
-                                onhovered_container.insertBefore(onpressed_element, onhovered_element.nextSibling);
+                        // Check if the user is currently hovering over an element
+                        if (onhovered_element != null) {
+                            // Make sure it's inside a container
+                            if (onhovered_element.parentNode == onhovered_container) {
+                                // Place the holding element either before or after the currently element hovered on
+                                // Depending on whether the mouse y value is lower or higher than the element's y value
+                                if (m_event.clientY <= temp_element_y) {
+                                    onhovered_container.insertBefore(onpressed_element, onhovered_element);
+                                } else if (m_event.clientY > temp_element_y) {
+                                    onhovered_container.insertBefore(onpressed_element, onhovered_element.nextSibling);
+                                }
+                            } else {
+                                onhovered_container.appendChild(onpressed_element);
                             }
 
                             onhovered_element.style.borderTop = '';

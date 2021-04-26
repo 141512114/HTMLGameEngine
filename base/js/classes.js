@@ -9,29 +9,18 @@ export class selfCMS_element {
         ['mousedown', 'touchstart'].forEach(function(event) {
             create_element.addEventListener(event, function(m_event) {
                 if (onpressed == false && onpressed_element == null) {
-                    // Abort the normal "hitbox" if the element is a container and currently contains atleast one element
-                    if (const_array_container.find(element => element == type) && this.getElementsByClassName('element-contel')[0].childElementCount > 0) {
-                        return;
-                    } else {
-                        // Store the element inside the remote variable (onpressed_element), move it to a pivot container and set it's position to be the cursors position
-                        onpressed_element = this;
-                        this.style.pointerEvents = 'none';
-                        const_playground_cont.appendChild(onpressed_element);
+                    // Store the element inside the remote variable (onpressed_element), move it to a pivot container and set it's position to be the cursors position
+                    onpressed_element = this;
 
-                        selfCMS_moveElementToPos(m_event);
-                    }
+                    this.style.borderTop = '';
+                    this.style.borderBottom = '';
+                    this.style.pointerEvents = 'none';
+
+                    const_playground_cont.appendChild(onpressed_element);
+
+                    selfCMS_moveElementToPos(m_event);
                 }
             })
-
-            if (const_array_container.find(element => element == type)) {
-                create_element.getElementsByClassName('element-title-cont')[0].addEventListener(event, function(m_event) {
-                    // Store the element inside the remote variable (onpressed_element), move it to a pivot container and set it's position to be the cursors position
-                    onpressed_element = this.parentNode;
-                    const_playground_cont.appendChild(onpressed_element);
-    
-                    selfCMS_moveElementToPos(m_event);
-                });
-            }
         });
 
         // If the user enters the elements boundaries with his cursor
@@ -44,9 +33,8 @@ export class selfCMS_element {
 
             if (const_array_container.find(element => element == type)) {
                 create_element.getElementsByClassName('element-contel')[0].addEventListener(event, function() {
-                    if (onpressed == true && (onpressed_element != null && onpressed_element != this) ) {
+                    if (onpressed == true && (onpressed_element != null && onpressed_element != this.parentNode) ) {
                         onhovered_container = this;
-                        onhovered_element = null;
                     }
                 });
             }
@@ -55,21 +43,22 @@ export class selfCMS_element {
         // If the user leaves the elements boundaries with his cursor
         ['mouseleave', 'touchend', 'touchcancel'].forEach(function(event) {
             create_element.addEventListener(event, function() {
-                if (onhovered_element == this || (onhovered_container == null || onhovered_container != this.parentNode) ) {
+                if (onhovered_element == this && (onhovered_container == null || onhovered_container != this.parentNode) ) {
                     onhovered_element = null;
-
-                    this.style.borderTop = '';
-                    this.style.borderBottom = '';
                 }
+
+                this.style.borderTop = '';
+                this.style.borderBottom = '';
             })
 
             if (const_array_container.find(element => element == type)) {
                 create_element.getElementsByClassName('element-contel')[0].addEventListener(event, function() {
                     if (onhovered_container == this) {
-                        if (this.parentNode.parentNode.classList.contains('element-contel') == false) {
+                        var temp_parent_container = this.parentNode.parentNode;
+                        if (temp_parent_container.classList.contains('element-contel') == false) {
                             onhovered_container = null;
                         } else {
-                            onhovered_container = this.parentNode.parentNode;
+                            onhovered_container = temp_parent_container;
                         }
                     }
                 });
