@@ -34,7 +34,15 @@ export class selfCMS_element {
             if (const_array_container.find(element => element == type)) {
                 create_element.getElementsByClassName('element-contel')[0].addEventListener(event, function() {
                     if (onpressed == true && (onpressed_element != null && onpressed_element != this.parentNode) ) {
+                        if (onhovered_container != null) {
+                            onhovered_container.style.borderColor = 'black';
+                        }
+                        
                         onhovered_container = this;
+                        onhovered_container.style.borderColor = 'white';
+
+                        this.parentNode.style.borderTop = '';
+                        this.parentNode.style.borderBottom = '';
                     }
                 });
             }
@@ -43,12 +51,12 @@ export class selfCMS_element {
         // If the user leaves the elements boundaries with his cursor
         ['mouseleave', 'touchend', 'touchcancel'].forEach(function(event) {
             create_element.addEventListener(event, function() {
+                this.style.borderTop = '';
+                this.style.borderBottom = '';
+
                 if (onhovered_element == this && (onhovered_container == null || onhovered_container != this.parentNode) ) {
                     onhovered_element = null;
                 }
-
-                this.style.borderTop = '';
-                this.style.borderBottom = '';
             })
 
             if (const_array_container.find(element => element == type)) {
@@ -59,7 +67,15 @@ export class selfCMS_element {
                             onhovered_container = null;
                         } else {
                             onhovered_container = temp_parent_container;
+                            onhovered_container.style.borderColor = 'white';
+
+                            onhovered_element.style.borderTop = '';
+                            onhovered_element.style.borderBottom = '';
+                            
+                            onhovered_element = this.parentNode;
                         }
+
+                        this.style.borderColor = 'black';
                     }
                 });
             }

@@ -179,8 +179,9 @@ section#main {
                     flex-direction: column;
                     flex-grow: 1;
 
-                    width: 100%;
-                    height: 100%;
+                    padding: 5px;
+                    border: 2px solid black;
+                    background-color: rgba(0, 0, 0, .35);
 
                     div.element-container {
                         position: relative;

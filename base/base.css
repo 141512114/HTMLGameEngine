@@ -139,8 +139,9 @@ section#main div.main-div#playground-container div.element-container div.element
   display: flex;
   flex-direction: column;
   flex-grow: 1;
-  width: 100%;
-  height: 100%;
+  padding: 5px;
+  border: 2px solid black;
+  background-color: rgba(0, 0, 0, 0.35);
 }
 section#main div.main-div#playground-container div.element-container div.element-contel div.element-container {
   position: relative;

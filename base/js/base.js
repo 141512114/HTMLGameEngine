@@ -55,6 +55,7 @@ function selfCMS_moveElementToPos(m_event) {
                         
                         onpressed_element.style.top = '';
                         onpressed_element.style.left = '';
+                        onhovered_container.style.borderColor = 'black';
                     }
 
                     onpressed_element.style.pointerEvents = 'all';
@@ -76,16 +77,26 @@ function selfCMS_moveElementToPos(m_event) {
         if (onpressed == true && onpressed_element != null) {
             selfCMS_moveElementToPos(m_event);
 
-            if ( (onhovered_element != null && onhovered_element != onhovered_container) && onhovered_element.parentNode == onhovered_container) {
-                temp_element_y = parseInt(onhovered_container.parentNode.style.top, 10) + (onhovered_element.offsetTop + onhovered_element.offsetHeight/2);
+            if (onhovered_element != null) {
+                if ( (onhovered_element != onhovered_container && onhovered_element != onpressed_element) && onhovered_element.parentNode == onhovered_container) {
+                    temp_element_y = onhovered_element.getBoundingClientRect().top + onhovered_element.getBoundingClientRect().height/2;
 
-                if (m_event.clientY <= temp_element_y) {
-                    onhovered_element.style.borderTop = '2px solid blue';
-                    onhovered_element.style.borderBottom = '';
-                } else if (m_event.clientY > temp_element_y) {
+                    if (m_event.clientY <= temp_element_y) {
+                        onhovered_element.style.borderTop = '3px solid lightgreen';
+                        onhovered_element.style.borderBottom = '';
+                    } else if (m_event.clientY > temp_element_y) {
+                        onhovered_element.style.borderTop = '';
+                        onhovered_element.style.borderBottom = '3px solid lightgreen';
+                    }
+                } else {
                     onhovered_element.style.borderTop = '';
-                    onhovered_element.style.borderBottom = '2px solid blue';
+                    onhovered_element.style.borderBottom = '';
                 }
+            }
+        } else {
+            if (onhovered_element != null) {
+                onhovered_element.style.borderTop = '';
+                onhovered_element.style.borderBottom = '';
             }
         }
     })
