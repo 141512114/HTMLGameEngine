@@ -7,13 +7,20 @@ const const_playground_cont = document.getElementById('playground-container');
 const const_playground = document.getElementById('playground');
 
 var onpressed = false, onpressed_element = null, onhovered_container = null, onhovered_element = null;
+var drag_anchor_point_x = 0, drag_anchor_point_y = 0;
 var temp_element_y = 0;
 
-function selfCMS_moveElementToPos(m_event) {
-    if (onpressed_element != null && const_action_list != null) {
-        let origin_x = m_event.clientX - const_action_list.offsetWidth;
-        onpressed_element.style.left = (origin_x - onpressed_element.offsetWidth/2)+"px";
-        onpressed_element.style.top = (m_event.clientY + 2)+"px";
+function selfCMS_moveElementToPos(m_event, move_el, relative) {
+    if (move_el != null && const_action_list != null) {
+        var origin_x = m_event.clientX - const_action_list.offsetWidth;
+
+        if (!relative) {
+            move_el.style.left = (origin_x - move_el.offsetWidth/2)+"px";
+            move_el.style.top = (m_event.clientY + 2)+"px";
+        } else {
+            move_el.style.left = -(drag_anchor_point_x - origin_x)+"px";
+            move_el.style.top = -(drag_anchor_point_y - m_event.clientY)+"px";
+        }
     }
 }
 
@@ -30,7 +37,15 @@ function selfCMS_moveElementToPos(m_event) {
                 // If the user releases any mouse button (not pressing any mouse button), the element will be re-appended to the playground
                 if (onpressed_element != null) {
                     if (onhovered_container == null) {
+                        // Retain position after mouse button releases
+                        var onp_el_offsetTop = onpressed_element.offsetTop, onp_el_offsetLeft = onpressed_element.offsetLeft;
+
+                        var diff_element_top = onp_el_offsetTop - const_playground.getBoundingClientRect().top;
+                        var diff_element_left = onp_el_offsetLeft - (const_playground.getBoundingClientRect().left - const_action_list.offsetWidth);
+
                         const_playground.appendChild(onpressed_element);
+                        onpressed_element.style.top = diff_element_top+"px";
+                        onpressed_element.style.left = diff_element_left+"px";
                     } else {
                         // Check if the user is currently hovering over an element
                         if (onhovered_element != null) {
@@ -64,8 +79,13 @@ function selfCMS_moveElementToPos(m_event) {
                 // Reset every variable connected with mouse actions
                 onpressed_element = null;
                 onhovered_container = null;
-            } else if (onpressed == true && onpressed_element != null) {
+            } else {
                 const_playground_cont.style.cursor = "grabbing";
+
+                if (onpressed_element == null && const_action_list != null) {
+                    drag_anchor_point_x = (m_event.clientX - const_action_list.offsetWidth) - (const_playground.getBoundingClientRect().left - const_action_list.offsetWidth);
+                    drag_anchor_point_y = m_event.clientY - const_playground.getBoundingClientRect().top;
+                }
             }
         }
     })
@@ -75,7 +95,7 @@ function selfCMS_moveElementToPos(m_event) {
     window.addEventListener(event, function(m_event) {
         // If the user is pressing any mouse button and an element is attached to the cursor, move / update the element
         if (onpressed == true && onpressed_element != null) {
-            selfCMS_moveElementToPos(m_event);
+            selfCMS_moveElementToPos(m_event, onpressed_element, false);
 
             if (onhovered_element != null) {
                 if ( (onhovered_element != onhovered_container && onhovered_element != onpressed_element) && onhovered_element.parentNode == onhovered_container) {
@@ -100,6 +120,15 @@ function selfCMS_moveElementToPos(m_event) {
             }
         }
     })
+
+    if (const_playground_cont != null) {
+        const_playground_cont.addEventListener(event, function(m_event) {
+            if (onpressed == true && onpressed_element == null) {
+                selfCMS_moveElementToPos(m_event, const_playground, true);
+            }
+        });
+    }
+    
 });
 
 // Function to create elements and append them to the playground

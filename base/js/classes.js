@@ -18,7 +18,7 @@ export class selfCMS_element {
 
                     const_playground_cont.appendChild(onpressed_element);
 
-                    selfCMS_moveElementToPos(m_event);
+                    selfCMS_moveElementToPos(m_event, onpressed_element, false);
                 }
             })
         });
