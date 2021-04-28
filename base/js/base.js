@@ -8,13 +8,14 @@ const const_playground = document.getElementById('playground');
 
 var onpressed = false, onpressed_element = null, onhovered_container = null, onhovered_element = null;
 var drag_anchor_point_x = 0, drag_anchor_point_y = 0;
-var temp_element_y = 0;
+var onhov_element_center = 0;
 
 function selfCMS_moveElementToPos(m_event, move_el, relative) {
     if (move_el != null && const_action_list != null) {
         var origin_x = m_event.clientX - const_action_list.offsetWidth;
 
-        if (!relative) {
+        // Either attach the element directly to the cursor or pivot it by using an anchor point
+        if (relative == false) {
             move_el.style.left = (origin_x - move_el.offsetWidth/2)+"px";
             move_el.style.top = (m_event.clientY + 2)+"px";
         } else {
@@ -30,6 +31,8 @@ function selfCMS_moveElementToPos(m_event, move_el, relative) {
         onpressed = !onpressed;
 
         if (const_playground_cont != null && const_playground != null) {
+            var const_playground_offsetLeft = const_playground.getBoundingClientRect().left - const_action_list.offsetWidth;
+
             // Releasing the mouse button
             if (onpressed == false) {
                 const_playground_cont.style.cursor = "";
@@ -41,7 +44,7 @@ function selfCMS_moveElementToPos(m_event, move_el, relative) {
                         var onp_el_offsetTop = onpressed_element.offsetTop, onp_el_offsetLeft = onpressed_element.offsetLeft;
 
                         var diff_element_top = onp_el_offsetTop - const_playground.getBoundingClientRect().top;
-                        var diff_element_left = onp_el_offsetLeft - (const_playground.getBoundingClientRect().left - const_action_list.offsetWidth);
+                        var diff_element_left = onp_el_offsetLeft - const_playground_offsetLeft;
 
                         const_playground.appendChild(onpressed_element);
                         onpressed_element.style.top = diff_element_top+"px";
@@ -53,9 +56,9 @@ function selfCMS_moveElementToPos(m_event, move_el, relative) {
                             if (onhovered_element.parentNode == onhovered_container) {
                                 // Place the holding element either before or after the currently element hovered on
                                 // Depending on whether the mouse y value is lower or higher than the element's y value
-                                if (m_event.clientY <= temp_element_y) {
+                                if (m_event.clientY <= onhov_element_center) {
                                     onhovered_container.insertBefore(onpressed_element, onhovered_element);
-                                } else if (m_event.clientY > temp_element_y) {
+                                } else if (m_event.clientY > onhov_element_center) {
                                     onhovered_container.insertBefore(onpressed_element, onhovered_element.nextSibling);
                                 }
                             } else {
@@ -83,7 +86,7 @@ function selfCMS_moveElementToPos(m_event, move_el, relative) {
                 const_playground_cont.style.cursor = "grabbing";
 
                 if (onpressed_element == null && const_action_list != null) {
-                    drag_anchor_point_x = (m_event.clientX - const_action_list.offsetWidth) - (const_playground.getBoundingClientRect().left - const_action_list.offsetWidth);
+                    drag_anchor_point_x = (m_event.clientX - const_action_list.offsetWidth) - const_playground_offsetLeft;
                     drag_anchor_point_y = m_event.clientY - const_playground.getBoundingClientRect().top;
                 }
             }
@@ -99,12 +102,12 @@ function selfCMS_moveElementToPos(m_event, move_el, relative) {
 
             if (onhovered_element != null) {
                 if ( (onhovered_element != onhovered_container && onhovered_element != onpressed_element) && onhovered_element.parentNode == onhovered_container) {
-                    temp_element_y = onhovered_element.getBoundingClientRect().top + onhovered_element.getBoundingClientRect().height/2;
+                    onhov_element_center = onhovered_element.getBoundingClientRect().top + onhovered_element.getBoundingClientRect().height/2;
 
-                    if (m_event.clientY <= temp_element_y) {
+                    if (m_event.clientY <= onhov_element_center) {
                         onhovered_element.style.borderTop = '3px solid lightgreen';
                         onhovered_element.style.borderBottom = '';
-                    } else if (m_event.clientY > temp_element_y) {
+                    } else if (m_event.clientY > onhov_element_center) {
                         onhovered_element.style.borderTop = '';
                         onhovered_element.style.borderBottom = '3px solid lightgreen';
                     }
@@ -121,9 +124,10 @@ function selfCMS_moveElementToPos(m_event, move_el, relative) {
         }
     })
 
+    // Add the dragging / scrolling feature to the workspace / playground, if it exists
     if (const_playground_cont != null) {
         const_playground_cont.addEventListener(event, function(m_event) {
-            if (onpressed == true && onpressed_element == null) {
+            if (onpressed == true && onpressed_element == null && const_playground != null) {
                 selfCMS_moveElementToPos(m_event, const_playground, true);
             }
         });
