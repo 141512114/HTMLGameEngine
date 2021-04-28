@@ -10,6 +10,8 @@ var onpressed = false, onpressed_element = null, onhovered_container = null, onh
 var drag_anchor_point_x = 0, drag_anchor_point_y = 0;
 var onhov_element_center = 0;
 
+var mouse_button_pressed = 0;
+
 function selfCMS_moveElementToPos(m_event, move_el, relative) {
     if (move_el != null && const_action_list != null) {
         var origin_x = m_event.clientX - const_action_list.offsetWidth;
@@ -29,6 +31,7 @@ function selfCMS_moveElementToPos(m_event, move_el, relative) {
 ['mousedown', 'mouseup', 'touchstart', 'touchend'].forEach(function(event) {
     window.addEventListener(event, function(m_event) {
         onpressed = !onpressed;
+        mouse_button_pressed = m_event.button;
 
         if (const_playground_cont != null && const_playground != null) {
             var const_playground_offsetLeft = const_playground.getBoundingClientRect().left - const_action_list.offsetWidth;
@@ -47,7 +50,7 @@ function selfCMS_moveElementToPos(m_event, move_el, relative) {
                         var diff_element_left = onp_el_offsetLeft - const_playground_offsetLeft;
 
                         const_playground.appendChild(onpressed_element);
-                        onpressed_element.style.top = diff_element_top+"px";
+                        onpressed_element.style.top = (diff_element_top - 15)+"px";
                         onpressed_element.style.left = diff_element_left+"px";
                     } else {
                         // Check if the user is currently hovering over an element
@@ -85,9 +88,12 @@ function selfCMS_moveElementToPos(m_event, move_el, relative) {
             } else {
                 const_playground_cont.style.cursor = "grabbing";
 
-                if (onpressed_element == null && const_action_list != null) {
-                    drag_anchor_point_x = (m_event.clientX - const_action_list.offsetWidth) - const_playground_offsetLeft;
-                    drag_anchor_point_y = m_event.clientY - const_playground.getBoundingClientRect().top;
+                // If right mouse button is pressed
+                if (mouse_button_pressed == 1) {
+                    if (onpressed_element == null && const_action_list != null) {
+                        drag_anchor_point_x = (m_event.clientX - const_action_list.offsetWidth) - const_playground_offsetLeft;
+                        drag_anchor_point_y = m_event.clientY - const_playground.getBoundingClientRect().top;
+                    }
                 }
             }
         }
@@ -125,9 +131,10 @@ function selfCMS_moveElementToPos(m_event, move_el, relative) {
     })
 
     // Add the dragging / scrolling feature to the workspace / playground, if it exists
-    if (const_playground_cont != null) {
+    if (const_playground_cont != null && const_playground != null) {
         const_playground_cont.addEventListener(event, function(m_event) {
-            if (onpressed == true && onpressed_element == null && const_playground != null) {
+            // If middle mouse button is pressed and the user doesn't grab anything
+            if (onpressed == true && onpressed_element == null && mouse_button_pressed == 1) {
                 selfCMS_moveElementToPos(m_event, const_playground, true);
             }
         });
@@ -150,6 +157,8 @@ async function selfCMS_createElement(btn) {
                 return;
             } else {
                 const_playground.appendChild(temp_element_object);
+                temp_element_object.style.top = -const_playground.getBoundingClientRect().top+"px";
+                temp_element_object.style.left = -(const_playground.getBoundingClientRect().left - const_action_list.offsetWidth)+"px";
             }
         }
     } catch (error) {

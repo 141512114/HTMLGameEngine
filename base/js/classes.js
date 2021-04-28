@@ -8,7 +8,8 @@ export class selfCMS_element {
         // If the user presses down on the element
         ['mousedown', 'touchstart'].forEach(function(event) {
             create_element.addEventListener(event, function(m_event) {
-                if (onpressed == false && onpressed_element == null) {
+                // If the left mouse button is pressed and the user currently doesn't hold anything
+                if (onpressed == false && onpressed_element == null && m_event.button == 0) {
                     // Store the element inside the remote variable (onpressed_element), move it to a pivot container and set it's position to be the cursors position
                     onpressed_element = this;
 
