@@ -12,16 +12,18 @@ export class selfCMS_element {
                 if (onpressed == false && onpressed_element == null && m_event.button == 0) {
                     // Store the element inside the remote variable (onpressed_element), move it to a pivot container and set it's position to be the cursors position
                     onpressed_element = this;
+                    onhovered_element = null;
 
                     this.style.borderTop = '';
                     this.style.borderBottom = '';
                     this.style.pointerEvents = 'none';
+                    this.style.scale = const_playground.style.scale;
 
                     const_playground_cont.appendChild(onpressed_element);
 
                     selfCMS_moveElementToPos(m_event, onpressed_element, false);
                 }
-            })
+            });
         });
 
         // If the user enters the elements boundaries with his cursor
@@ -30,7 +32,7 @@ export class selfCMS_element {
                 if (onpressed == true && (onpressed_element != null && onpressed_element != this) ) {
                     onhovered_element = this;
                 }
-            })
+            });
 
             if (const_array_container.find(element => element == type)) {
                 create_element.getElementsByClassName('element-contel')[0].addEventListener(event, function() {
@@ -58,7 +60,7 @@ export class selfCMS_element {
                 if (onhovered_element == this && (onhovered_container == null || onhovered_container != this.parentNode) ) {
                     onhovered_element = null;
                 }
-            })
+            });
 
             if (const_array_container.find(element => element == type)) {
                 create_element.getElementsByClassName('element-contel')[0].addEventListener(event, function() {

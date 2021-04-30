@@ -22,7 +22,13 @@
                 </div>
 
                 <div id="playground-container" class="main-div">
-                    <div id="playground"></div>
+                    <div id="playground" style="scale: 1;"></div>
+                    <div class="playground-ui not-clickable">
+                        <div id="trash-bin" class="clickable">Trash bin</div>
+                        <div class="zoom-tool clickable">
+                            <div id="zoom-in">+</div><div id="zoom-out">-</div>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="elementlist" class="main-div">

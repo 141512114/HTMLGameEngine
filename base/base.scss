@@ -28,6 +28,13 @@ html, body {
     height: 100%;
 }
 
+.clickable {
+    pointer-events: all;
+}
+.not-clickable {
+    pointer-events: none;
+}
+
 section#main {
     display: flex;
     flex-direction: row;
@@ -138,6 +145,63 @@ section#main {
                 height: 100%;
 
                 overflow: visible;
+                background-color: beige;
+            }
+            div.playground-ui {
+                position: absolute;
+                top: 0;
+                left: 0;
+
+                width: 100%;
+                height: 100%;
+
+                @include noselect;
+                $ui-padding: 10px;
+
+                div#trash-bin {
+                    position: absolute;
+                    bottom: $ui-padding;
+                    left: $ui-padding;
+                    
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+
+                    width: 65px;
+                    height: 65px;
+
+                    color: white;
+                    background-color: darkred;
+                }
+                div.zoom-tool {
+                    position: absolute;
+                    bottom: $ui-padding;
+                    right: $ui-padding;
+
+                    width: auto;
+                    height: auto;
+
+                    div#zoom-in, div#zoom-out {
+                        display: inline-flex;
+                        justify-content: center;
+                        align-items: center;
+
+                        width: 65px;
+                        height: 65px;
+
+                        color: white;
+                        background-color: blueviolet;
+
+                        &:hover {
+                            cursor: pointer;
+                            background-color: darkorchid;
+                        }
+                    }
+
+                    div:first-child {
+                        border-right: 2px solid black;
+                    }
+                }
             }
             div.element-container {
                 position: absolute;

@@ -10,6 +10,14 @@ html, body {
   height: 100%;
 }
 
+.clickable {
+  pointer-events: all;
+}
+
+.not-clickable {
+  pointer-events: none;
+}
+
 section#main {
   display: flex;
   flex-direction: row;
@@ -102,6 +110,54 @@ section#main div.main-div#playground-container div#playground {
   width: 100%;
   height: 100%;
   overflow: visible;
+  background-color: beige;
+}
+section#main div.main-div#playground-container div.playground-ui {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  -o-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+section#main div.main-div#playground-container div.playground-ui div#trash-bin {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 65px;
+  height: 65px;
+  color: white;
+  background-color: darkred;
+}
+section#main div.main-div#playground-container div.playground-ui div.zoom-tool {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: auto;
+  height: auto;
+}
+section#main div.main-div#playground-container div.playground-ui div.zoom-tool div#zoom-in, section#main div.main-div#playground-container div.playground-ui div.zoom-tool div#zoom-out {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 65px;
+  height: 65px;
+  color: white;
+  background-color: blueviolet;
+}
+section#main div.main-div#playground-container div.playground-ui div.zoom-tool div#zoom-in:hover, section#main div.main-div#playground-container div.playground-ui div.zoom-tool div#zoom-out:hover {
+  cursor: pointer;
+  background-color: darkorchid;
+}
+section#main div.main-div#playground-container div.playground-ui div.zoom-tool div:first-child {
+  border-right: 2px solid black;
 }
 section#main div.main-div#playground-container div.element-container {
   position: absolute;
