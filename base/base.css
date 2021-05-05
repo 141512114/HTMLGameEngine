@@ -1,3 +1,7 @@
+@font-face {
+  font-family: "Poetsen-Regular";
+  src: url("font/PoetsenOne-Regular.ttf");
+}
 * {
   position: relative;
   box-sizing: border-box;
@@ -6,8 +10,13 @@
 }
 
 html, body {
+  display: block;
   width: 100%;
   height: 100%;
+}
+
+li {
+  list-style: none;
 }
 
 .clickable {
@@ -21,187 +30,75 @@ html, body {
 section#main {
   display: flex;
   flex-direction: row;
-  width: 100%;
+  width: 100vw;
   height: 100vh;
-  overflow: hidden;
 }
-section#main div.workspace-container, section#main div#preview {
-  display: flex;
+section#main div#workspace-container {
   flex-grow: 1;
-  width: 100%;
-  height: 100%;
 }
-section#main ul li {
-  list-style: none;
+section#main div#workspace-container div#inner-workspace-ui {
+  position: absolute;
+  bottom: 25px;
+  left: 25px;
 }
-section#main div.main-div {
-  display: flex;
-  flex-grow: 1;
-  width: 75px;
-  height: 100%;
-}
-section#main div.main-div ul {
-  display: flex;
-  flex-direction: column;
-  width: 75px;
-  height: 100%;
-  background-color: blue;
-}
-section#main div.main-div ul li {
-  user-select: none;
-  -webkit-user-select: none;
-  -o-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-}
-section#main div.main-div ul li button {
-  width: 100%;
-  height: 100%;
+section#main div#workspace-container div#inner-workspace-ui button {
+  width: 50px;
+  height: 50px;
+  font-size: 20px;
   border: none;
-  transition: all 350ms ease-in-out;
-  -webkit-transition: all 350ms ease-in-out;
-  -o-transition: all 350ms ease-in-out;
-  -moz-transition: all 350ms ease-in-out;
-  -ms-transition: all 350ms ease-in-out;
-  background-color: aqua;
-  border-bottom: 2px solid darkblue;
+  border-radius: 50%;
 }
-section#main div.main-div ul li button:hover {
-  cursor: pointer;
-  background-color: aquamarine;
-}
-section#main div.main-div ul li:last-child button {
-  border-bottom: none;
-}
-section#main div.main-div#actionlist, section#main div.main-div#elementlist {
-  z-index: 100;
-}
-section#main div.main-div#actionlist ul.header-main-ul li.header-main-li {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  height: 75px;
-  text-align: center;
-}
-section#main div.main-div#actionlist ul.header-main-ul li.header-main-li.log-out {
-  margin-top: auto;
-}
-section#main div.main-div#elementlist ul.header-main-ul-creator li.header-main-li-element {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  height: 75px;
-  text-align: center;
-}
-section#main div.main-div#elementlist ul.header-main-ul-creator li.header-main-li-element button {
-  margin: 0;
-  padding: 5px;
-}
-section#main div.main-div#playground-container {
-  width: 100%;
-  overflow: hidden;
-}
-section#main div.main-div#playground-container div#playground {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  background-color: beige;
-}
-section#main div.main-div#playground-container div.playground-ui {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  user-select: none;
-  -webkit-user-select: none;
-  -o-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-}
-section#main div.main-div#playground-container div.playground-ui div#trash-bin {
-  position: absolute;
-  bottom: 10px;
-  left: 10px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 65px;
-  height: 65px;
+section#main div#workspace-container div#inner-workspace-ui button#trash-bin {
   color: white;
-  background-color: darkred;
+  background-color: #f23030;
 }
-section#main div.main-div#playground-container div.playground-ui div.zoom-tool {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  width: auto;
-  height: auto;
-}
-section#main div.main-div#playground-container div.playground-ui div.zoom-tool div#zoom-in, section#main div.main-div#playground-container div.playground-ui div.zoom-tool div#zoom-out {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  width: 65px;
-  height: 65px;
-  color: white;
-  background-color: blueviolet;
-}
-section#main div.main-div#playground-container div.playground-ui div.zoom-tool div#zoom-in:hover, section#main div.main-div#playground-container div.playground-ui div.zoom-tool div#zoom-out:hover {
-  cursor: pointer;
-  background-color: darkorchid;
-}
-section#main div.main-div#playground-container div.playground-ui div.zoom-tool div:first-child {
-  border-right: 2px solid black;
-}
-section#main div.main-div#playground-container div.element-container {
-  position: absolute;
+section#main div#workspace-container div#inner-workspace-ui div.zoom-tool {
   display: flex;
   flex-direction: column;
-  min-width: 100px;
-  min-height: 100px;
-  margin: 0;
-  padding: 10px;
-  user-select: none;
-  -webkit-user-select: none;
-  -o-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  background-color: orange;
+  margin-bottom: 15px;
 }
-section#main div.main-div#playground-container div.element-container:hover {
-  cursor: pointer;
+section#main div#workspace-container div#inner-workspace-ui div.zoom-tool button {
+  font-size: 16px;
 }
-section#main div.main-div#playground-container div.element-container.grabbable {
-  cursor: move;
-  cursor: grab;
-  cursor: -moz-grab;
-  cursor: -webkit-grab;
+section#main div#workspace-container div#inner-workspace-ui div.zoom-tool button#zoom-in {
+  border-bottom: 2px solid gray;
+  border-radius: 50% 50% 0 0;
 }
-section#main div.main-div#playground-container div.element-container.p-element {
-  background-color: greenyellow;
+section#main div#workspace-container div#inner-workspace-ui div.zoom-tool button#zoom-out {
+  border-radius: 0 0 50% 50%;
 }
-section#main div.main-div#playground-container div.element-container.a-element {
-  background-color: yellow;
+section#main div#workspace-actions {
+  width: 75px;
+  height: 100%;
+  background-color: #c23df2;
 }
-section#main div.main-div#playground-container div.element-container.div-element {
-  background-color: red;
+section#main div#workspace-actions ul {
+  width: 100%;
+  height: 100%;
+  padding: 10px 0;
 }
-section#main div.main-div#playground-container div.element-container div.element-contel {
+section#main div#workspace-actions ul li {
   display: flex;
-  flex-direction: column;
-  flex-grow: 1;
-  padding: 5px;
-  border: 2px solid black;
-  background-color: rgba(0, 0, 0, 0.35);
+  justify-content: center;
+  align-items: center;
+  width: 75px;
+  height: 75px;
+  padding: 11px;
 }
-section#main div.main-div#playground-container div.element-container div.element-contel div.element-container {
-  position: relative;
-  top: 0;
-  left: 0;
+section#main div#workspace-actions ul li button {
+  width: 100%;
+  height: 100%;
+  font-size: 19px;
+  color: #c23df2;
+  background-color: white;
+  border: none;
+  border-radius: 50%;
+  transition: all 150ms ease-in-out;
+  -webkit-transition: all 150ms ease-in-out;
+  -o-transition: all 150ms ease-in-out;
+  -moz-transition: all 150ms ease-in-out;
+  -ms-transition: all 150ms ease-in-out;
+}
+section#main div#workspace-actions ul li button:hover {
+  cursor: pointer;
 }

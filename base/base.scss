@@ -1,3 +1,5 @@
+@font-face { font-family: 'Poetsen-Regular'; src: url('font/PoetsenOne-Regular.ttf'); }
+
 // Default classes / mixins
 @mixin noselect {
     user-select: none;
@@ -24,234 +26,107 @@
 }
 
 html, body {
+    display: block;
     width: 100%;
     height: 100%;
 }
 
-.clickable {
-    pointer-events: all;
-}
-.not-clickable {
-    pointer-events: none;
-}
+li {list-style: none;}
 
+.clickable {pointer-events: all;}
+.not-clickable {pointer-events: none;}
+
+// Application
 section#main {
     display: flex;
     flex-direction: row;
 
-    width: 100%;
+    width: 100vw;
     height: 100vh;
 
-    overflow: hidden;
-
-    $header_width: 75px;
-
-    div.workspace-container, div#preview {
-        display: flex;
+    div#workspace-container {
         flex-grow: 1;
 
-        width: 100%;
-        height: 100%;
+        div#inner-workspace-ui {
+            position: absolute;
+            bottom: 25px;
+            left: 25px;
+
+            button {
+                width: 50px;
+                height: 50px;
+
+                font-size: 20px;
+
+                border: none;
+                border-radius: 50%;
+
+                &#trash-bin {
+                    color: white;
+                    background-color: rgb(242, 48, 48);
+                }
+            }
+
+            div.zoom-tool {
+                display: flex;
+                flex-direction: column;
+
+                margin-bottom: 15px;
+
+                button {
+                    font-size: 16px;
+
+                    &#zoom-in {
+                        border-bottom: 2px solid gray;
+                        border-radius: 50% 50% 0 0;
+                    }
+                    &#zoom-out {
+                        border-radius: 0 0 50% 50%;
+                    }
+                }
+            }
+        }
     }
 
-    ul li {
-        list-style: none;
-    }
+    div#workspace-actions {
+        $sidebar-width: 75px;
 
-    div.main-div {
-        display: flex;
-        flex-grow: 1;
-
-        width: $header_width;
+        width: $sidebar-width;
         height: 100%;
+
+        background-color: rgb(194, 61, 242);
 
         ul {
-            display: flex;
-            flex-direction: column;
-    
-            width: $header_width;
+            width: 100%;
             height: 100%;
-    
-            background-color: blue;
-    
+
+            padding: 10px 0;
+
             li {
-                @include noselect;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+
+                width: $sidebar-width;
+                height: $sidebar-width;
+
+                padding: 11px;
 
                 button {
                     width: 100%;
                     height: 100%;
 
-                    border: none;
+                    font-size: 19px;
 
-                   @include transition_time(350ms, ease-in-out);
-                    background-color: aqua;
-                    border-bottom: 2px solid darkblue;
-        
+                    color: rgb(194, 61, 242);
+                    background-color: white;
+
+                    border: none;
+                    border-radius: 50%;
+                    @include transition_time(150ms, ease-in-out);
+
                     &:hover {
                         cursor: pointer;
-                        background-color: aquamarine;
-                    }
-                }
-
-                &:last-child button {
-                    border-bottom: none;
-                }
-            }
-        }
-
-        &#actionlist, &#elementlist {
-            z-index: 100;
-        }
-        &#actionlist ul.header-main-ul li.header-main-li {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-    
-            width: 100%;
-            height: $header_width;
-    
-            text-align: center;
-    
-            &.log-out {
-                margin-top: auto;
-            }
-        }
-        &#elementlist ul.header-main-ul-creator li.header-main-li-element {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-
-            width: 100%;
-            height: $header_width;
-
-            text-align: center;
-
-            button {
-                margin: 0;
-                padding: 5px;
-            }
-        }
-        &#playground-container {
-            width: 100%;
-
-            overflow: hidden;
-
-            div#playground {
-                position: absolute;
-                top: 0;
-                left: 0;
-
-                width: 100%;
-                height: 100%;
-
-                overflow: visible;
-                background-color: beige;
-            }
-            div.playground-ui {
-                position: absolute;
-                top: 0;
-                left: 0;
-
-                width: 100%;
-                height: 100%;
-
-                @include noselect;
-                $ui-padding: 10px;
-
-                div#trash-bin {
-                    position: absolute;
-                    bottom: $ui-padding;
-                    left: $ui-padding;
-                    
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-
-                    width: 65px;
-                    height: 65px;
-
-                    color: white;
-                    background-color: darkred;
-                }
-                div.zoom-tool {
-                    position: absolute;
-                    bottom: $ui-padding;
-                    right: $ui-padding;
-
-                    width: auto;
-                    height: auto;
-
-                    div#zoom-in, div#zoom-out {
-                        display: inline-flex;
-                        justify-content: center;
-                        align-items: center;
-
-                        width: 65px;
-                        height: 65px;
-
-                        color: white;
-                        background-color: blueviolet;
-
-                        &:hover {
-                            cursor: pointer;
-                            background-color: darkorchid;
-                        }
-                    }
-
-                    div:first-child {
-                        border-right: 2px solid black;
-                    }
-                }
-            }
-            div.element-container {
-                position: absolute;
-                display: flex;
-                flex-direction: column;
-
-                min-width: 100px;
-                min-height: 100px;
-
-                margin: 0;
-                padding: 10px;
-
-                @include noselect;
-                background-color: orange;
-
-                &:hover {
-                    cursor: pointer;
-                }
-
-                &.grabbable {
-                    cursor: move;
-                    cursor: grab;
-                    cursor: -moz-grab;
-                    cursor: -webkit-grab;
-                }
-
-                // Different styles for every type
-                &.p-element {
-                    background-color: greenyellow;
-                }
-                &.a-element {
-                    background-color: yellow;
-                }
-                &.div-element {
-                    background-color: red;
-                }
-
-                div.element-contel {
-                    display: flex;
-                    flex-direction: column;
-                    flex-grow: 1;
-
-                    padding: 5px;
-                    border: 2px solid black;
-                    background-color: rgba(0, 0, 0, .35);
-
-                    div.element-container {
-                        position: relative;
-                        top: 0;
-                        left: 0;
                     }
                 }
             }

@@ -1,0 +1,260 @@
+// Default classes / mixins
+@mixin noselect {
+    user-select: none;
+    -webkit-user-select: none;
+    -o-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+@mixin transition_time($duration, $curve) {
+    transition: all $duration $curve;
+    -webkit-transition: all $duration $curve;
+    -o-transition: all $duration $curve;
+    -moz-transition: all $duration $curve;
+    -ms-transition: all $duration $curve;
+}
+
+// Default settings
+* {
+    position: relative;
+    box-sizing: border-box;
+
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+}
+
+.clickable {
+    pointer-events: all;
+}
+.not-clickable {
+    pointer-events: none;
+}
+
+section#main {
+    display: flex;
+    flex-direction: row;
+
+    width: 100%;
+    height: 100vh;
+
+    overflow: hidden;
+
+    $header_width: 75px;
+
+    div.workspace-container, div#preview {
+        display: flex;
+        flex-grow: 1;
+
+        width: 100%;
+        height: 100%;
+    }
+
+    ul li {
+        list-style: none;
+    }
+
+    div.main-div {
+        display: flex;
+        flex-grow: 1;
+
+        width: $header_width;
+        height: 100%;
+
+        ul {
+            display: flex;
+            flex-direction: column;
+    
+            width: $header_width;
+            height: 100%;
+    
+            background-color: blue;
+    
+            li {
+                @include noselect;
+
+                button {
+                    width: 100%;
+                    height: 100%;
+
+                    border: none;
+
+                   @include transition_time(350ms, ease-in-out);
+                    background-color: aqua;
+                    border-bottom: 2px solid darkblue;
+        
+                    &:hover {
+                        cursor: pointer;
+                        background-color: aquamarine;
+                    }
+                }
+
+                &:last-child button {
+                    border-bottom: none;
+                }
+            }
+        }
+
+        &#actionlist, &#elementlist {
+            z-index: 100;
+        }
+        &#actionlist ul.header-main-ul li.header-main-li {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+    
+            width: 100%;
+            height: $header_width;
+    
+            text-align: center;
+    
+            &.log-out {
+                margin-top: auto;
+            }
+        }
+        &#elementlist ul.header-main-ul-creator li.header-main-li-element {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            width: 100%;
+            height: $header_width;
+
+            text-align: center;
+
+            button {
+                margin: 0;
+                padding: 5px;
+            }
+        }
+        &#playground-container {
+            width: 100%;
+
+            overflow: hidden;
+
+            div#playground {
+                position: absolute;
+                top: 0;
+                left: 0;
+
+                width: 100%;
+                height: 100%;
+
+                overflow: visible;
+                background-color: beige;
+            }
+            div.playground-ui {
+                position: absolute;
+                top: 0;
+                left: 0;
+
+                width: 100%;
+                height: 100%;
+
+                @include noselect;
+                $ui-padding: 10px;
+
+                div#trash-bin {
+                    position: absolute;
+                    bottom: $ui-padding;
+                    left: $ui-padding;
+                    
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+
+                    width: 65px;
+                    height: 65px;
+
+                    color: white;
+                    background-color: darkred;
+                }
+                div.zoom-tool {
+                    position: absolute;
+                    bottom: $ui-padding;
+                    right: $ui-padding;
+
+                    width: auto;
+                    height: auto;
+
+                    div#zoom-in, div#zoom-out {
+                        display: inline-flex;
+                        justify-content: center;
+                        align-items: center;
+
+                        width: 65px;
+                        height: 65px;
+
+                        color: white;
+                        background-color: blueviolet;
+
+                        &:hover {
+                            cursor: pointer;
+                            background-color: darkorchid;
+                        }
+                    }
+
+                    div:first-child {
+                        border-right: 2px solid black;
+                    }
+                }
+            }
+            div.element-container {
+                position: absolute;
+                display: flex;
+                flex-direction: column;
+
+                min-width: 100px;
+                min-height: 100px;
+
+                margin: 0;
+                padding: 10px;
+
+                @include noselect;
+                background-color: orange;
+
+                &:hover {
+                    cursor: pointer;
+                }
+
+                &.grabbable {
+                    cursor: move;
+                    cursor: grab;
+                    cursor: -moz-grab;
+                    cursor: -webkit-grab;
+                }
+
+                // Different styles for every type
+                &.p-element {
+                    background-color: greenyellow;
+                }
+                &.a-element {
+                    background-color: yellow;
+                }
+                &.div-element {
+                    background-color: red;
+                }
+
+                div.element-contel {
+                    display: flex;
+                    flex-direction: column;
+                    flex-grow: 1;
+
+                    padding: 5px;
+                    border: 2px solid black;
+                    background-color: rgba(0, 0, 0, .35);
+
+                    div.element-container {
+                        position: relative;
+                        top: 0;
+                        left: 0;
+                    }
+                }
+            }
+        }
+    }
+}

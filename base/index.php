@@ -9,41 +9,28 @@
         <title>SelfCMS by Nolan</title>
 
         <link rel="stylesheet" href="base.min.css" type="text/css" />
+        <script src="https://kit.fontawesome.com/f11db09261.js" crossorigin="anonymous"></script>
     </head>
     
     <body>
         <section id="main">
-            <div class="workspace-container">
-                <div id="actionlist" class="main-div">
-                    <ul class="header-main-ul">
-                        <li class="header-main-li"><button onclick="selfCMS_showPreview()">Run</button>
-                        </li>
-                    </ul>
-                </div>
-
-                <div id="playground-container" class="main-div">
-                    <div id="playground" style="scale: 1;"></div>
-                    <div class="playground-ui not-clickable">
-                        <div id="trash-bin" class="clickable">Trash bin</div>
-                        <div class="zoom-tool clickable">
-                            <div id="zoom-in">+</div><div id="zoom-out">-</div>
-                        </div>
+            <div id="workspace-container">
+                <div id="workspace"></div>
+                <div id="inner-workspace-ui">
+                    <div class="zoom-tool">
+                        <button id="zoom-in"><i class="fas fa-plus"></i></button><button id="zoom-out"><i class="fas fa-minus"></i></button>
                     </div>
-                </div>
-
-                <div id="elementlist" class="main-div">
-                    <ul class="header-main-ul-creator">
-                        <li class="header-main-li-element"><button onclick="selfCMS_createElement(this)" element-type="p">P</button>
-                        </li><li class="header-main-li-element"><button onclick="selfCMS_createElement(this)" element-type="a">A</button>
-                        </li><li class="header-main-li-element"><button onclick="selfCMS_createElement(this)" element-type="div">Div</button>
-                        </li><li class="header-main-li-element"><button onclick="selfCMS_createElement(this)" element-type="section">Section</button>
-                        </li>
-                    </ul>
+                    <button id="trash-bin"><i class="far fa-trash-alt"></i></button>
                 </div>
             </div>
-            <div id="preview">No preview available ...</div>
-        </section>
 
-        <script src="./js/base.js" type="text/javascript"></script>
+            <div id="workspace-actions">
+                <ul class="vertical-list">
+                    <li><button><i class="far fa-circle"></i></button>
+                    </li><li><button><i class="fas fa-pen"></i></button>
+                    </li>
+                </ul>
+            </div>
+        </section>
     </body>
 </html>
