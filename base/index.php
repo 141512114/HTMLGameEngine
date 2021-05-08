@@ -16,21 +16,21 @@
         <section id="main">
             <div id="workspace-container">
                 <div id="workspace"></div>
-                <div id="inner-workspace-ui">
-                    <div class="zoom-tool">
-                        <button id="zoom-in"><i class="fas fa-plus"></i></button><button id="zoom-out"><i class="fas fa-minus"></i></button>
-                    </div>
-                    <button id="trash-bin"><i class="far fa-trash-alt"></i></button>
-                </div>
             </div>
 
+            <canvas id="dim-workspace" class="hidden"></canvas>
+
             <div id="workspace-actions">
-                <ul class="vertical-list">
-                    <li><button><i class="far fa-circle"></i></button>
-                    </li><li><button><i class="fas fa-pen"></i></button>
+                <ul id="workspace-details" class="vertical-list">
+                    <li><button onclick="selfCMS_toggleSidebar()"><i class="far fa-circle"></i></button>
+                    </li><li><button onclick="selfCMS_toggleSidebar()"><i class="fas fa-pen"></i></button>
+                    </li><li><button id="trash-bin" onclick="selfCMS_toggleSidebar()"><i class="far fa-trash-alt"></i></button>
                     </li>
                 </ul>
+                <div id="workspace-sidebar" class="closed"></div>
             </div>
         </section>
+
+        <script src="./js/base.js" type="text/javascript"></script>
     </body>
 </html>

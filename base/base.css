@@ -36,45 +36,39 @@ section#main {
 section#main div#workspace-container {
   flex-grow: 1;
 }
-section#main div#workspace-container div#inner-workspace-ui {
-  position: absolute;
-  bottom: 25px;
-  left: 25px;
-}
-section#main div#workspace-container div#inner-workspace-ui button {
-  width: 50px;
-  height: 50px;
-  font-size: 20px;
-  border: none;
-  border-radius: 50%;
-}
-section#main div#workspace-container div#inner-workspace-ui button#trash-bin {
-  color: white;
-  background-color: #f23030;
-}
-section#main div#workspace-container div#inner-workspace-ui div.zoom-tool {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 15px;
-}
-section#main div#workspace-container div#inner-workspace-ui div.zoom-tool button {
-  font-size: 16px;
-}
-section#main div#workspace-container div#inner-workspace-ui div.zoom-tool button#zoom-in {
-  border-bottom: 2px solid gray;
-  border-radius: 50% 50% 0 0;
-}
-section#main div#workspace-container div#inner-workspace-ui div.zoom-tool button#zoom-out {
-  border-radius: 0 0 50% 50%;
-}
-section#main div#workspace-actions {
-  width: 75px;
-  height: 100%;
-  background-color: #c23df2;
-}
-section#main div#workspace-actions ul {
+section#main canvas#dim-workspace {
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
+  opacity: 0.2;
+  background-color: #4f4f4f;
+  transition: all 350ms ease-in-out;
+  -webkit-transition: all 350ms ease-in-out;
+  -o-transition: all 350ms ease-in-out;
+  -moz-transition: all 350ms ease-in-out;
+  -ms-transition: all 350ms ease-in-out;
+}
+section#main canvas#dim-workspace.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+section#main div#workspace-actions {
+  position: fixed;
+  top: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: auto;
+  height: 100%;
+}
+section#main div#workspace-actions ul {
+  width: 75px;
+  height: auto;
+  margin-right: 13px;
   padding: 10px 0;
 }
 section#main div#workspace-actions ul li {
@@ -91,14 +85,31 @@ section#main div#workspace-actions ul li button {
   font-size: 19px;
   color: #c23df2;
   background-color: white;
-  border: none;
+  border: 1px solid #c23df2;
   border-radius: 50%;
   transition: all 150ms ease-in-out;
   -webkit-transition: all 150ms ease-in-out;
   -o-transition: all 150ms ease-in-out;
   -moz-transition: all 150ms ease-in-out;
   -ms-transition: all 150ms ease-in-out;
+  box-shadow: 0 5px 8px 0 rgba(0, 0, 0, 0.05);
 }
 section#main div#workspace-actions ul li button:hover {
   cursor: pointer;
+  color: white;
+  background-color: #c23df2;
+}
+section#main div#workspace-actions div#workspace-sidebar {
+  width: 550px;
+  height: 100%;
+  transition: all 350ms ease-in-out;
+  -webkit-transition: all 350ms ease-in-out;
+  -o-transition: all 350ms ease-in-out;
+  -moz-transition: all 350ms ease-in-out;
+  -ms-transition: all 350ms ease-in-out;
+  overflow: hidden;
+  background-color: white;
+}
+section#main div#workspace-actions div#workspace-sidebar.closed {
+  width: 0;
 }
