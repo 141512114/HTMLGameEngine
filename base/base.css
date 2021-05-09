@@ -1,3 +1,4 @@
+@charset "UTF-8";
 @font-face {
   font-family: "Poetsen-Regular";
   src: url("font/PoetsenOne-Regular.ttf");
@@ -44,11 +45,11 @@ section#main canvas#dim-workspace {
   height: 100%;
   opacity: 0.2;
   background-color: #4f4f4f;
-  transition: all 350ms ease-in-out;
-  -webkit-transition: all 350ms ease-in-out;
-  -o-transition: all 350ms ease-in-out;
-  -moz-transition: all 350ms ease-in-out;
-  -ms-transition: all 350ms ease-in-out;
+  transition: all 250ms ease-in-out;
+  -webkit-transition: all 250ms ease-in-out;
+  -o-transition: all 250ms ease-in-out;
+  -moz-transition: all 250ms ease-in-out;
+  -ms-transition: all 250ms ease-in-out;
 }
 section#main canvas#dim-workspace.hidden {
   opacity: 0;
@@ -112,4 +113,96 @@ section#main div#workspace-actions div#workspace-sidebar {
 }
 section#main div#workspace-actions div#workspace-sidebar.closed {
   width: 0;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont {
+  width: 550px;
+  height: 100%;
+  padding: 7px 15px;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont thead, section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody {
+  display: table-row;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont thead tr, section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody tr {
+  display: block;
+  width: 100%;
+  height: inherit;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont thead {
+  height: 75px;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont thead tr {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  border-bottom: 2px solid #c23df2;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont thead tr td#sidebar-title {
+  padding: 0 10px;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont thead tr td#sidebar-title h2 {
+  font-family: Poetsen-Regular, sans-serif;
+  font-weight: 500;
+  font-size: 26px;
+  color: #c23df2;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody:before {
+  line-height: 30px;
+  content: "‌";
+  display: block;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont {
+  display: grid;
+  display: -moz-grid;
+  display: -ms-grid;
+  grid-template-columns: auto auto;
+  grid-gap: 16px;
+  padding: 0 10px;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100px;
+  font-family: Poetsen-Regular, sans-serif;
+  font-weight: 500;
+  font-size: 18px;
+  color: black;
+  background-color: white;
+  border-radius: 17px;
+  transition: all 150ms ease-in-out;
+  -webkit-transition: all 150ms ease-in-out;
+  -o-transition: all 150ms ease-in-out;
+  -moz-transition: all 150ms ease-in-out;
+  -ms-transition: all 150ms ease-in-out;
+  user-select: none;
+  -webkit-user-select: none;
+  -o-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element:hover {
+  cursor: pointer;
+  box-shadow: 0 6px 6px 0 rgba(0, 0, 0, 0.05);
+  scale: 1.065;
+  z-index: 2;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element:active {
+  box-shadow: none;
+  scale: 0.98;
+  z-index: 1;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element.a-element, section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element.p-element, section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element.div-element, section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element.section-element {
+  color: white;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element.a-element {
+  background-color: yellow;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element.p-element {
+  background-color: lightgreen;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element.div-element {
+  background-color: red;
+}
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element.section-element {
+  background-color: orange;
 }

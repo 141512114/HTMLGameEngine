@@ -22,12 +22,27 @@
 
             <div id="workspace-actions">
                 <ul id="workspace-details" class="vertical-list">
-                    <li><button onclick="selfCMS_toggleSidebar()"><i class="far fa-circle"></i></button>
-                    </li><li><button onclick="selfCMS_toggleSidebar()"><i class="fas fa-pen"></i></button>
-                    </li><li><button id="trash-bin" onclick="selfCMS_toggleSidebar()"><i class="far fa-trash-alt"></i></button>
+                    <li class="connect"><button><i class="far fa-circle"></i></button>
+                    </li><li class="connect"><button><i class="fas fa-pen"></i></button>
+                    </li><li><button id="trash-bin"><i class="far fa-trash-alt"></i></button>
                     </li>
                 </ul>
-                <div id="workspace-sidebar" class="closed"></div>
+                <div id="workspace-sidebar" class="closed">
+                    <table class="workspace-sidebar-cont" cellpadding="0" cellspacing="0">
+                        <thead>
+                            <tr><td id="sidebar-title"><h2>Elements</h2></td></tr>
+                        </thead>
+
+                        <tbody>
+                            <tr><td id="sidebar-content-cont">
+                                <div class="grid-element a-element">A</div>
+                                <div class="grid-element p-element">P</div>
+                                <div class="grid-element div-element">Div</div>
+                                <div class="grid-element section-element">Section</div>
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
