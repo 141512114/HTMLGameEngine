@@ -6,7 +6,7 @@
 
         <link type="image/vnd.microsoft.icon" rel="shortcut icon" sizes="16x16" href="./favicon.ico" />
 
-        <title>SelfCMS by Nolan</title>
+        <title>Web-Creation-Tool by Nolan</title>
 
         <link rel="stylesheet" href="base.min.css" type="text/css" />
         <script src="https://kit.fontawesome.com/f11db09261.js" crossorigin="anonymous"></script>
@@ -35,10 +35,10 @@
 
                         <tbody>
                             <tr><td id="sidebar-content-cont">
-                                <div class="grid-element a-element">A</div>
-                                <div class="grid-element p-element">P</div>
-                                <div class="grid-element div-element">Div</div>
-                                <div class="grid-element section-element">Section</div>
+                                <div class="grid-element" data-element-type="a">A</div>
+                                <div class="grid-element" data-element-type="p">P</div>
+                                <div class="grid-element" data-element-type="div">Div</div>
+                                <div class="grid-element" data-element-type="section">Section</div>
                             </td></tr>
                         </tbody>
                     </table>

@@ -53,6 +53,35 @@ section#main {
 
     div#workspace-container {
         flex-grow: 1;
+
+        div.workspace-element-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            min-width: 200px;
+            min-height: 200px;
+
+            font-family: Poetsen-Regular, sans-serif;
+            font-weight: 500;
+            font-size: 24px;
+            color: black;
+
+            border: 1px solid black;
+            border-radius: 15px;
+            background-color: white;
+            @include noselect();
+            @include transition_time(200ms, ease-in-out);
+
+            &:hover {
+                cursor: pointer;
+                @include box_shadow(0, 5px, 8px, 0, rgba(0, 0, 0, .05));
+            }
+        }
     }
 
     canvas#dim-workspace {
@@ -203,9 +232,9 @@ section#main {
                             font-family: Poetsen-Regular, sans-serif;
                             font-weight: 500;
                             font-size: 18px;
-                            color: black;
+                            color: white;
 
-                            background-color: white;
+                            background-color: orange;
 
                             border-radius: 17px;
                             @include transition_time(150ms, ease-in-out);
@@ -224,21 +253,14 @@ section#main {
                                 z-index: 1;
                             }
 
-                            &.a-element, &.p-element, &.div-element, &.section-element {
-                                color: white;
-                            }
-
-                            &.a-element {
+                            &[data-element-type="a"] {
                                 background-color: yellow;
                             }
-                            &.p-element {
+                            &[data-element-type="p"] {
                                 background-color: lightgreen;
                             }
-                            &.div-element {
+                            &[data-element-type="div"] {
                                 background-color: red;
-                            }
-                            &.section-element {
-                                background-color: orange;
                             }
                         }
                     }

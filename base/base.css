@@ -37,6 +37,37 @@ section#main {
 section#main div#workspace-container {
   flex-grow: 1;
 }
+section#main div#workspace-container div.workspace-element-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 200px;
+  min-height: 200px;
+  font-family: Poetsen-Regular, sans-serif;
+  font-weight: 500;
+  font-size: 24px;
+  color: black;
+  border: 1px solid black;
+  border-radius: 15px;
+  background-color: white;
+  user-select: none;
+  -webkit-user-select: none;
+  -o-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  transition: all 200ms ease-in-out;
+  -webkit-transition: all 200ms ease-in-out;
+  -o-transition: all 200ms ease-in-out;
+  -moz-transition: all 200ms ease-in-out;
+  -ms-transition: all 200ms ease-in-out;
+}
+section#main div#workspace-container div.workspace-element-container:hover {
+  cursor: pointer;
+  box-shadow: 0 5px 8px 0 rgba(0, 0, 0, 0.05);
+}
 section#main canvas#dim-workspace {
   position: fixed;
   top: 0;
@@ -166,8 +197,8 @@ section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar
   font-family: Poetsen-Regular, sans-serif;
   font-weight: 500;
   font-size: 18px;
-  color: black;
-  background-color: white;
+  color: white;
+  background-color: orange;
   border-radius: 17px;
   transition: all 150ms ease-in-out;
   -webkit-transition: all 150ms ease-in-out;
@@ -191,18 +222,12 @@ section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar
   scale: 0.98;
   z-index: 1;
 }
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element.a-element, section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element.p-element, section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element.div-element, section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element.section-element {
-  color: white;
-}
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element.a-element {
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element[data-element-type=a] {
   background-color: yellow;
 }
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element.p-element {
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element[data-element-type=p] {
   background-color: lightgreen;
 }
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element.div-element {
+section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element[data-element-type=div] {
   background-color: red;
-}
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element.section-element {
-  background-color: orange;
 }
