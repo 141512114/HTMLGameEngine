@@ -8,19 +8,17 @@ $primary_color: #c23df2;
 @mixin noselect {
     user-select: none;
     -webkit-user-select: none;
-    -o-user-select: none;
-    -moz-user-select: none;
     -ms-user-select: none;
 }
-@mixin transition_time($duration, $curve) {
-    transition: all $duration $curve;
-    -webkit-transition: all $duration $curve;
-    -o-transition: all $duration $curve;
-    -moz-transition: all $duration $curve;
-    -ms-transition: all $duration $curve;
+@mixin transition_time($affected, $duration, $curve) {
+    transition: $affected $duration $curve;
+    -webkit-transition: $affected $duration $curve;
+    -o-transition: $affected $duration $curve;
 }
 @mixin box_shadow($x, $y, $blur, $size, $color) {
     box-shadow: $x $y $blur $size $color;
+    -webkit-box-shadow: $x $y $blur $size $color;
+    -moz-box-shadow: $x $y $blur $size $color;
 }
 
 // Default settings
@@ -75,10 +73,16 @@ section#main {
             border-radius: 15px;
             background-color: white;
             @include noselect();
-            @include transition_time(200ms, ease-in-out);
+            @include transition_time(box-shadow, 200ms, ease-in-out);
+
+            &.grabbable {
+                cursor: move;
+                cursor: grab;
+                cursor: -moz-grab;
+                cursor: -webkit-grab;
+            }
 
             &:hover {
-                cursor: pointer;
                 @include box_shadow(0, 5px, 8px, 0, rgba(0, 0, 0, .05));
             }
         }
@@ -94,7 +98,7 @@ section#main {
 
         opacity: .2;
         background-color: #4f4f4f;
-        @include transition_time(250ms, ease-in-out);
+        @include transition_time(all, 250ms, ease-in-out);
 
         &.hidden {
             opacity: 0;
@@ -146,7 +150,7 @@ section#main {
 
                     border: 1px solid $primary_color;
                     border-radius: 50%;
-                    @include transition_time(150ms, ease-in-out);
+                    @include transition_time(all, 150ms, ease-in-out);
                     @include box_shadow(0, 5px, 8px, 0, rgba(0, 0, 0, .05));
 
                     &:hover {
@@ -162,7 +166,7 @@ section#main {
             width: $sidebar-width;
             height: 100%;
 
-            @include transition_time(350ms, ease-in-out);
+            @include transition_time(all, 350ms, ease-in-out);
             overflow: hidden;
 
             background-color: white;
@@ -237,7 +241,7 @@ section#main {
                             background-color: orange;
 
                             border-radius: 17px;
-                            @include transition_time(150ms, ease-in-out);
+                            @include transition_time(all, 150ms, ease-in-out);
                             @include noselect();
                             
                             &:hover {

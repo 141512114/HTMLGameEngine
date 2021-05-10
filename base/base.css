@@ -55,18 +55,21 @@ section#main div#workspace-container div.workspace-element-container {
   background-color: white;
   user-select: none;
   -webkit-user-select: none;
-  -o-user-select: none;
-  -moz-user-select: none;
   -ms-user-select: none;
-  transition: all 200ms ease-in-out;
-  -webkit-transition: all 200ms ease-in-out;
-  -o-transition: all 200ms ease-in-out;
-  -moz-transition: all 200ms ease-in-out;
-  -ms-transition: all 200ms ease-in-out;
+  transition: box-shadow 200ms ease-in-out;
+  -webkit-transition: box-shadow 200ms ease-in-out;
+  -o-transition: box-shadow 200ms ease-in-out;
+}
+section#main div#workspace-container div.workspace-element-container.grabbable {
+  cursor: move;
+  cursor: grab;
+  cursor: -moz-grab;
+  cursor: -webkit-grab;
 }
 section#main div#workspace-container div.workspace-element-container:hover {
-  cursor: pointer;
   box-shadow: 0 5px 8px 0 rgba(0, 0, 0, 0.05);
+  -webkit-box-shadow: 0 5px 8px 0 rgba(0, 0, 0, 0.05);
+  -moz-box-shadow: 0 5px 8px 0 rgba(0, 0, 0, 0.05);
 }
 section#main canvas#dim-workspace {
   position: fixed;
@@ -79,8 +82,6 @@ section#main canvas#dim-workspace {
   transition: all 250ms ease-in-out;
   -webkit-transition: all 250ms ease-in-out;
   -o-transition: all 250ms ease-in-out;
-  -moz-transition: all 250ms ease-in-out;
-  -ms-transition: all 250ms ease-in-out;
 }
 section#main canvas#dim-workspace.hidden {
   opacity: 0;
@@ -122,9 +123,9 @@ section#main div#workspace-actions ul li button {
   transition: all 150ms ease-in-out;
   -webkit-transition: all 150ms ease-in-out;
   -o-transition: all 150ms ease-in-out;
-  -moz-transition: all 150ms ease-in-out;
-  -ms-transition: all 150ms ease-in-out;
   box-shadow: 0 5px 8px 0 rgba(0, 0, 0, 0.05);
+  -webkit-box-shadow: 0 5px 8px 0 rgba(0, 0, 0, 0.05);
+  -moz-box-shadow: 0 5px 8px 0 rgba(0, 0, 0, 0.05);
 }
 section#main div#workspace-actions ul li button:hover {
   cursor: pointer;
@@ -137,8 +138,6 @@ section#main div#workspace-actions div#workspace-sidebar {
   transition: all 350ms ease-in-out;
   -webkit-transition: all 350ms ease-in-out;
   -o-transition: all 350ms ease-in-out;
-  -moz-transition: all 350ms ease-in-out;
-  -ms-transition: all 350ms ease-in-out;
   overflow: hidden;
   background-color: white;
 }
@@ -203,17 +202,15 @@ section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar
   transition: all 150ms ease-in-out;
   -webkit-transition: all 150ms ease-in-out;
   -o-transition: all 150ms ease-in-out;
-  -moz-transition: all 150ms ease-in-out;
-  -ms-transition: all 150ms ease-in-out;
   user-select: none;
   -webkit-user-select: none;
-  -o-user-select: none;
-  -moz-user-select: none;
   -ms-user-select: none;
 }
 section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element:hover {
   cursor: pointer;
   box-shadow: 0 6px 6px 0 rgba(0, 0, 0, 0.05);
+  -webkit-box-shadow: 0 6px 6px 0 rgba(0, 0, 0, 0.05);
+  -moz-box-shadow: 0 6px 6px 0 rgba(0, 0, 0, 0.05);
   scale: 1.065;
   z-index: 2;
 }
