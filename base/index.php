@@ -13,6 +13,17 @@
     </head>
     
     <body>
+        <template id="preset-workspace-element-container-content">
+            <div class="title-container">
+                <h2>None</h2>
+            </div><div class="transform-box">
+                <div class="transform-anchor" data-transform-anchor="top-left">
+                </div><div class="transform-anchor" data-transform-anchor="top-right">
+                </div><div class="transform-anchor" data-transform-anchor="bottom-left">
+                </div><div class="transform-anchor" data-transform-anchor="bottom-right"></div>
+            </div>
+        </template>
+
         <section id="main">
             <div id="workspace-container">
                 <div id="workspace"></div>

@@ -29,13 +29,15 @@ $primary_color: #c23df2;
     margin: 0;
     padding: 0;
 }
-
 html, body {
-    display: block;
     width: 100%;
     height: 100%;
 }
-
+p, a, h1, h2, h3, h4, h5 {
+    font-weight: 500;
+    color: black;
+    text-decoration: none;
+}
 li {list-style: none;}
 
 .clickable {pointer-events: all;}
@@ -43,37 +45,37 @@ li {list-style: none;}
 
 // Application
 section#main {
-    display: flex;
-    flex-direction: row;
-
     width: 100vw;
     height: 100vh;
 
+    overflow: hidden;
+    background-color: white;
+
     div#workspace-container {
-        flex-grow: 1;
+        width: inherit;
+        height: inherit;
+
+        overflow: hidden;
+
+        div#workspace {
+            width: auto;
+            height: auto;
+        }
 
         div.workspace-element-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-
             display: flex;
             justify-content: center;
             align-items: center;
+            flex-direction: column;
 
-            min-width: 200px;
-            min-height: 200px;
+            width: 150px;
+            height: 150px;
 
-            font-family: Poetsen-Regular, sans-serif;
-            font-weight: 500;
-            font-size: 24px;
-            color: black;
+            padding: 10px;
 
-            border: 1px solid black;
-            border-radius: 15px;
-            background-color: white;
+            border: 1px solid #d6d6d6;
             @include noselect();
-            @include transition_time(box-shadow, 200ms, ease-in-out);
+            @include transition_time(all, 200ms, ease-in-out);
 
             &.grabbable {
                 cursor: move;
@@ -82,8 +84,79 @@ section#main {
                 cursor: -webkit-grab;
             }
 
+            div.transform-box {
+                position: absolute;
+                top: 0;
+                left: 0;
+
+                width: 100%;
+                height: 100%;
+
+
+            }
+
+            div.title-container {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+
+                width: 100%;
+                min-height: 45px;
+
+                padding: 5px 0;
+
+                border: 1px solid #d6d6d6;
+                border-radius: 100px;
+                background-color: white;
+                @include transition_time(all, 200ms, ease-in-out);
+
+                h2 {
+                    width: auto;
+                    height: auto;
+
+                    font-family: Poetsen-Regular, sans-serif;
+                    font-size: 19px;
+                }
+            }
+
+            div.element-container {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                flex-direction: row;
+
+                margin-top: 15px;
+                padding: 0 5px;
+
+                div.element-add-icon {
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+
+                    width: 40px;
+                    height: 40px;
+
+                    padding: 5px;
+
+                    border: 1px solid #d6d6d6;
+                    border-radius: 50%;
+                    background-color: white;
+                    @include transition_time(all, 200ms, ease-in-out);
+
+                    &:hover {
+                        cursor: pointer;
+                        border-color: #268bff;
+                    }
+                }
+            }
+
+            &.grabbed {
+                pointer-events: none;
+                position: absolute;
+            }
+
             &:hover {
-                @include box_shadow(0, 5px, 8px, 0, rgba(0, 0, 0, .05));
+                border-color: #268bff;
             }
         }
     }
