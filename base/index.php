@@ -8,7 +8,7 @@
 
         <title>Web-Creation-Tool by Nolan</title>
 
-        <link rel="stylesheet" href="base.min.css" type="text/css" />
+        <link rel="stylesheet" href="./css/base.min.css" type="text/css" />
         <script src="https://kit.fontawesome.com/f11db09261.js" crossorigin="anonymous"></script>
     </head>
     
@@ -39,20 +39,15 @@
                     </li>
                 </ul>
                 <div id="workspace-sidebar" class="closed">
-                    <table class="workspace-sidebar-cont" cellpadding="0" cellspacing="0">
-                        <thead>
-                            <tr><td id="sidebar-title"><h2>Elements</h2></td></tr>
-                        </thead>
-
-                        <tbody>
-                            <tr><td id="sidebar-content-cont">
-                                <div class="grid-element" data-element-type="a">A</div>
-                                <div class="grid-element" data-element-type="p">P</div>
-                                <div class="grid-element" data-element-type="div">Div</div>
-                                <div class="grid-element" data-element-type="section">Section</div>
-                            </td></tr>
-                        </tbody>
-                    </table>
+                    <div class="workspace-sidebar-cont">
+                        <div id="sidebar-title"><h2>Elements</h2></div>
+                        <div id="sidebar-content-cont">
+                            <div class="grid-element" data-element-type="a">A</div>
+                            <div class="grid-element" data-element-type="p">P</div>
+                            <div class="grid-element" data-element-type="div">Div</div>
+                            <div class="grid-element" data-element-type="section">Section</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>

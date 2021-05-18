@@ -1,0 +1,141 @@
+@use "sass:list";
+@use "sass:map";
+
+div.workspace-element-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+
+    width: 150px;
+    height: 150px;
+
+    padding: 10px;
+
+    border: 1px dashed #cccccc;
+    @include noselect();
+    @include transition_time((border-color, background-color), 200ms, ease-in-out);
+
+    div.transform-box {
+        position: absolute;
+        top: 0;
+        left: 0;
+
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+
+        width: 100%;
+        height: 100%;
+
+        div.transform-anchor {
+            position: absolute;
+
+            $transform_anchor_size: 25px;
+            width: $transform_anchor_size;
+            height: $transform_anchor_size;
+
+            border: 1px solid map.get($highlight_colors, "primary");
+            border-radius: 50%;
+            background-color: white;
+
+            @include transition_time(all, 200ms, ease-in-out);
+
+            $anchor_offset: -$transform_anchor_size / 2;
+            &[data-transform-anchor="top-left"] {
+                top: $anchor_offset;
+                left: $anchor_offset;
+            }
+            &[data-transform-anchor="top-right"] {
+                top: $anchor_offset;
+                right: $anchor_offset;
+            }
+            &[data-transform-anchor="bottom-left"] {
+                bottom: $anchor_offset;
+                left: $anchor_offset;
+            }
+            &[data-transform-anchor="bottom-right"] {
+                bottom: $anchor_offset;
+                right: $anchor_offset;
+            }
+
+            &:hover {
+                cursor: pointer;
+                background-color: map.get($highlight_colors, "second");
+                scale: 1.1;
+            }
+        }
+    }
+
+    div.title-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        width: 100%;
+        min-height: 45px;
+
+        padding: 5px 0;
+
+        border: 1px solid #cccccc;
+        border-radius: 100px;
+        background-color: white;
+        @include transition_time(all, 200ms, ease-in-out);
+
+        h2 {
+            width: auto;
+            height: auto;
+
+            font-family: 'Poetsen-Regular', sans-serif;
+            font-size: 19px;
+        }
+    }
+    div.element-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: row;
+
+        margin-top: 15px;
+        padding: 0 5px;
+
+        div.element-add-icon {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            width: 40px;
+            height: 40px;
+
+            padding: 5px;
+
+            border: 1px solid #cccccc;
+            border-radius: 50%;
+            background-color: white;
+            @include transition_time(all, 200ms, ease-in-out);
+
+            &:hover {
+                cursor: pointer;
+                border-color: map.get($highlight_colors, "primary");
+            }
+        }
+    }
+
+    &:hover {
+        cursor: pointer;
+        border-color: map.get($highlight_colors, "primary");
+        background-color: map.get($highlight_colors, "primary-transparent");
+    }
+
+    &.selected-element {
+        border-style: solid;
+        border-color: map.get($highlight_colors, "primary");
+        z-index: 2;
+
+        div.transform-box {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: all;
+        }
+    }
+}

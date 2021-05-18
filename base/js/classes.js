@@ -7,7 +7,26 @@ export class wct_elementClass {
         apd_element.addEventListener('mousedown', function(m_event) {
             // If the user presses the left mouse button
             if (m_event.button == 0) {
-                onpressed_element = this;
+                var temp_previous_selected_element = selected_element;
+                selected_element = this;
+
+                let name_class_selected = 'selected-element';
+                if (temp_previous_selected_element != null && temp_previous_selected_element.classList.contains(name_class_selected)) {
+                    temp_previous_selected_element.classList.remove(name_class_selected);
+                }
+                if (!selected_element.classList.contains(name_class_selected)) {
+                    selected_element.classList.add(name_class_selected);
+                }
+            }
+        });
+
+        apd_element.addEventListener('mousemove', function(m_event) {
+            if (selected_element != null && selected_element == this) {
+                let min_travelled_dist = 20;
+                if (m_dist_x > min_travelled_dist || m_dist_y > min_travelled_dist) {
+                    dragged_element = this;
+                    dragged_element.classList.add('grabbed');
+                }
             }
         });
 
@@ -16,7 +35,7 @@ export class wct_elementClass {
 
     createElement(element_type) {
         var element_container = document.createElement('div');
-        element_container.classList.add('workspace-element-container', 'grabbable');
+        element_container.classList.add('workspace-element-container');
         element_container.setAttribute('data-element-type', element_type);
 
         // Get <template>, clone it and extract it's content to use it in the "element-container"

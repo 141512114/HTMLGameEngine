@@ -1,13 +1,13 @@
-@charset "UTF-8";
 @font-face {
   font-family: "Poetsen-Regular";
-  src: url("font/PoetsenOne-Regular.ttf");
+  src: url("../font/PoetsenOne-Regular.ttf");
 }
 * {
   position: relative;
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  z-index: 1;
 }
 
 html, body {
@@ -31,6 +31,18 @@ li {
 
 .not-clickable {
   pointer-events: none;
+}
+
+.grabbable {
+  cursor: move;
+  cursor: grab;
+  cursor: -moz-grab;
+  cursor: -webkit-grab;
+}
+
+.grabbed {
+  pointer-events: none;
+  position: absolute;
 }
 
 section#main {
@@ -62,13 +74,13 @@ section#main div#workspace-container div.workspace-element-container {
   -ms-user-select: none;
   transition: all 200ms ease-in-out;
   -webkit-transition: all 200ms ease-in-out;
+  -ms-transition: all 200ms ease-in-out;
+  -moz-transition: all 200ms ease-in-out;
   -o-transition: all 200ms ease-in-out;
-}
-section#main div#workspace-container div.workspace-element-container.grabbable {
-  cursor: move;
-  cursor: grab;
-  cursor: -moz-grab;
-  cursor: -webkit-grab;
+  transition-property: border-color, background-color;
+  -webkit-transition-property: border-color, background-color;
+  -o-transition-property: border-color, background-color;
+  -moz-transition-property: border-color, background-color;
 }
 section#main div#workspace-container div.workspace-element-container div.transform-box {
   position: absolute;
@@ -79,9 +91,6 @@ section#main div#workspace-container div.workspace-element-container div.transfo
   pointer-events: none;
   width: 100%;
   height: 100%;
-  transition: all 200ms ease-in-out;
-  -webkit-transition: all 200ms ease-in-out;
-  -o-transition: all 200ms ease-in-out;
 }
 section#main div#workspace-container div.workspace-element-container div.transform-box div.transform-anchor {
   position: absolute;
@@ -90,6 +99,15 @@ section#main div#workspace-container div.workspace-element-container div.transfo
   border: 1px solid #268bff;
   border-radius: 50%;
   background-color: white;
+  transition: all 200ms ease-in-out;
+  -webkit-transition: all 200ms ease-in-out;
+  -ms-transition: all 200ms ease-in-out;
+  -moz-transition: all 200ms ease-in-out;
+  -o-transition: all 200ms ease-in-out;
+  transition-property: all;
+  -webkit-transition-property: all;
+  -o-transition-property: all;
+  -moz-transition-property: all;
 }
 section#main div#workspace-container div.workspace-element-container div.transform-box div.transform-anchor[data-transform-anchor=top-left] {
   top: -12.5px;
@@ -107,6 +125,11 @@ section#main div#workspace-container div.workspace-element-container div.transfo
   bottom: -12.5px;
   right: -12.5px;
 }
+section#main div#workspace-container div.workspace-element-container div.transform-box div.transform-anchor:hover {
+  cursor: pointer;
+  background-color: #abd2ff;
+  scale: 1.1;
+}
 section#main div#workspace-container div.workspace-element-container div.title-container {
   display: flex;
   justify-content: center;
@@ -119,7 +142,13 @@ section#main div#workspace-container div.workspace-element-container div.title-c
   background-color: white;
   transition: all 200ms ease-in-out;
   -webkit-transition: all 200ms ease-in-out;
+  -ms-transition: all 200ms ease-in-out;
+  -moz-transition: all 200ms ease-in-out;
   -o-transition: all 200ms ease-in-out;
+  transition-property: all;
+  -webkit-transition-property: all;
+  -o-transition-property: all;
+  -moz-transition-property: all;
 }
 section#main div#workspace-container div.workspace-element-container div.title-container h2 {
   width: auto;
@@ -147,21 +176,29 @@ section#main div#workspace-container div.workspace-element-container div.element
   background-color: white;
   transition: all 200ms ease-in-out;
   -webkit-transition: all 200ms ease-in-out;
+  -ms-transition: all 200ms ease-in-out;
+  -moz-transition: all 200ms ease-in-out;
   -o-transition: all 200ms ease-in-out;
+  transition-property: all;
+  -webkit-transition-property: all;
+  -o-transition-property: all;
+  -moz-transition-property: all;
 }
 section#main div#workspace-container div.workspace-element-container div.element-container div.element-add-icon:hover {
   cursor: pointer;
   border-color: #268bff;
 }
-section#main div#workspace-container div.workspace-element-container.grabbed {
-  pointer-events: none;
-  position: absolute;
-}
 section#main div#workspace-container div.workspace-element-container:hover {
+  cursor: pointer;
   border-color: #268bff;
-  background-color: rgba(38, 139, 255, 0.12);
+  background-color: rgba(38, 139, 255, 0.1);
 }
-section#main div#workspace-container div.workspace-element-container:hover div.transform-box {
+section#main div#workspace-container div.workspace-element-container.selected-element {
+  border-style: solid;
+  border-color: #268bff;
+  z-index: 2;
+}
+section#main div#workspace-container div.workspace-element-container.selected-element div.transform-box {
   opacity: 1;
   visibility: visible;
   pointer-events: all;
@@ -176,7 +213,14 @@ section#main canvas#dim-workspace {
   background-color: #4f4f4f;
   transition: all 250ms ease-in-out;
   -webkit-transition: all 250ms ease-in-out;
+  -ms-transition: all 250ms ease-in-out;
+  -moz-transition: all 250ms ease-in-out;
   -o-transition: all 250ms ease-in-out;
+  transition-property: all;
+  -webkit-transition-property: all;
+  -o-transition-property: all;
+  -moz-transition-property: all;
+  z-index: 1000;
 }
 section#main canvas#dim-workspace.hidden {
   opacity: 0;
@@ -192,6 +236,7 @@ section#main div#workspace-actions {
   align-items: center;
   width: auto;
   height: 100%;
+  z-index: 9999;
 }
 section#main div#workspace-actions ul {
   width: 75px;
@@ -217,7 +262,13 @@ section#main div#workspace-actions ul li button {
   border-radius: 50%;
   transition: all 150ms ease-in-out;
   -webkit-transition: all 150ms ease-in-out;
+  -ms-transition: all 150ms ease-in-out;
+  -moz-transition: all 150ms ease-in-out;
   -o-transition: all 150ms ease-in-out;
+  transition-property: all;
+  -webkit-transition-property: all;
+  -o-transition-property: all;
+  -moz-transition-property: all;
   box-shadow: 0 5px 8px 0 rgba(0, 0, 0, 0.05);
   -webkit-box-shadow: 0 5px 8px 0 rgba(0, 0, 0, 0.05);
   -moz-box-shadow: 0 5px 8px 0 rgba(0, 0, 0, 0.05);
@@ -230,52 +281,43 @@ section#main div#workspace-actions ul li button:hover {
 section#main div#workspace-actions div#workspace-sidebar {
   width: 550px;
   height: 100%;
+  background-color: white;
   transition: all 350ms ease-in-out;
   -webkit-transition: all 350ms ease-in-out;
+  -ms-transition: all 350ms ease-in-out;
+  -moz-transition: all 350ms ease-in-out;
   -o-transition: all 350ms ease-in-out;
+  transition-property: all;
+  -webkit-transition-property: all;
+  -o-transition-property: all;
+  -moz-transition-property: all;
   overflow: hidden;
-  background-color: white;
 }
 section#main div#workspace-actions div#workspace-sidebar.closed {
-  width: 0;
+  width: 0px;
 }
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont {
+section#main div#workspace-actions div#workspace-sidebar div.workspace-sidebar-cont {
   width: 550px;
   height: 100%;
   padding: 7px 15px;
 }
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont thead, section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody {
-  display: table-row;
-}
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont thead tr, section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody tr {
-  display: block;
-  width: 100%;
-  height: inherit;
-}
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont thead {
-  height: 75px;
-}
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont thead tr {
+section#main div#workspace-actions div#workspace-sidebar div.workspace-sidebar-cont div#sidebar-title {
   display: flex;
   justify-content: flex-start;
   align-items: center;
+  width: 100%;
+  height: 75px;
+  padding: 0 10px;
+  margin-bottom: 35px;
   border-bottom: 2px solid #c23df2;
 }
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont thead tr td#sidebar-title {
-  padding: 0 10px;
-}
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont thead tr td#sidebar-title h2 {
+section#main div#workspace-actions div#workspace-sidebar div.workspace-sidebar-cont div#sidebar-title h2 {
   font-family: Poetsen-Regular, sans-serif;
   font-weight: 500;
   font-size: 26px;
   color: #c23df2;
 }
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody:before {
-  line-height: 30px;
-  content: "‌";
-  display: block;
-}
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont {
+section#main div#workspace-actions div#workspace-sidebar div.workspace-sidebar-cont div#sidebar-content-cont {
   display: grid;
   display: -moz-grid;
   display: -ms-grid;
@@ -283,7 +325,7 @@ section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar
   grid-gap: 16px;
   padding: 0 10px;
 }
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element {
+section#main div#workspace-actions div#workspace-sidebar div.workspace-sidebar-cont div#sidebar-content-cont div.grid-element {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -296,12 +338,18 @@ section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar
   border-radius: 17px;
   transition: all 150ms ease-in-out;
   -webkit-transition: all 150ms ease-in-out;
+  -ms-transition: all 150ms ease-in-out;
+  -moz-transition: all 150ms ease-in-out;
   -o-transition: all 150ms ease-in-out;
+  transition-property: all;
+  -webkit-transition-property: all;
+  -o-transition-property: all;
+  -moz-transition-property: all;
   user-select: none;
   -webkit-user-select: none;
   -ms-user-select: none;
 }
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element:hover {
+section#main div#workspace-actions div#workspace-sidebar div.workspace-sidebar-cont div#sidebar-content-cont div.grid-element:hover {
   cursor: pointer;
   box-shadow: 0 6px 6px 0 rgba(0, 0, 0, 0.05);
   -webkit-box-shadow: 0 6px 6px 0 rgba(0, 0, 0, 0.05);
@@ -309,17 +357,17 @@ section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar
   scale: 1.065;
   z-index: 2;
 }
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element:active {
+section#main div#workspace-actions div#workspace-sidebar div.workspace-sidebar-cont div#sidebar-content-cont div.grid-element:active {
   box-shadow: none;
   scale: 0.98;
   z-index: 1;
 }
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element[data-element-type=a] {
+section#main div#workspace-actions div#workspace-sidebar div.workspace-sidebar-cont div#sidebar-content-cont div.grid-element[data-element-type=a] {
   background-color: yellow;
 }
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element[data-element-type=p] {
+section#main div#workspace-actions div#workspace-sidebar div.workspace-sidebar-cont div#sidebar-content-cont div.grid-element[data-element-type=p] {
   background-color: lightgreen;
 }
-section#main div#workspace-actions div#workspace-sidebar table.workspace-sidebar-cont tbody td#sidebar-content-cont div.grid-element[data-element-type=div] {
+section#main div#workspace-actions div#workspace-sidebar div.workspace-sidebar-cont div#sidebar-content-cont div.grid-element[data-element-type=div] {
   background-color: red;
 }
