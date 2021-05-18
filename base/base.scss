@@ -89,10 +89,43 @@ section#main {
                 top: 0;
                 left: 0;
 
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+
                 width: 100%;
                 height: 100%;
 
+                @include transition_time(all, 200ms, ease-in-out);
 
+                div.transform-anchor {
+                    position: absolute;
+
+                    $transform_anchor_size: 25px;
+                    width: $transform_anchor_size;
+                    height: $transform_anchor_size;
+
+                    border: 1px solid #268bff;
+                    border-radius: 50%;
+                    background-color: white;
+
+                    &[data-transform-anchor="top-left"] {
+                        top: -$transform_anchor_size / 2;
+                        left: -$transform_anchor_size / 2;
+                    }
+                    &[data-transform-anchor="top-right"] {
+                        top: -$transform_anchor_size / 2;
+                        right: -$transform_anchor_size / 2;
+                    }
+                    &[data-transform-anchor="bottom-left"] {
+                        bottom: -$transform_anchor_size / 2;
+                        left: -$transform_anchor_size / 2;
+                    }
+                    &[data-transform-anchor="bottom-right"] {
+                        bottom: -$transform_anchor_size / 2;
+                        right: -$transform_anchor_size / 2;
+                    }
+                }
             }
 
             div.title-container {
@@ -157,6 +190,12 @@ section#main {
 
             &:hover {
                 border-color: #268bff;
+
+                div.transform-box {
+                    opacity: 1;
+                    visibility: visible;
+                    pointer-events: all;
+                }
             }
         }
     }
