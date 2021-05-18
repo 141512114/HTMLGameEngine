@@ -74,8 +74,38 @@ section#main div#workspace-container div.workspace-element-container div.transfo
   position: absolute;
   top: 0;
   left: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
   width: 100%;
   height: 100%;
+  transition: all 200ms ease-in-out;
+  -webkit-transition: all 200ms ease-in-out;
+  -o-transition: all 200ms ease-in-out;
+}
+section#main div#workspace-container div.workspace-element-container div.transform-box div.transform-anchor {
+  position: absolute;
+  width: 25px;
+  height: 25px;
+  border: 1px solid #268bff;
+  border-radius: 50%;
+  background-color: white;
+}
+section#main div#workspace-container div.workspace-element-container div.transform-box div.transform-anchor[data-transform-anchor=top-left] {
+  top: -12.5px;
+  left: -12.5px;
+}
+section#main div#workspace-container div.workspace-element-container div.transform-box div.transform-anchor[data-transform-anchor=top-right] {
+  top: -12.5px;
+  right: -12.5px;
+}
+section#main div#workspace-container div.workspace-element-container div.transform-box div.transform-anchor[data-transform-anchor=bottom-left] {
+  bottom: -12.5px;
+  left: -12.5px;
+}
+section#main div#workspace-container div.workspace-element-container div.transform-box div.transform-anchor[data-transform-anchor=bottom-right] {
+  bottom: -12.5px;
+  right: -12.5px;
 }
 section#main div#workspace-container div.workspace-element-container div.title-container {
   display: flex;
@@ -130,6 +160,11 @@ section#main div#workspace-container div.workspace-element-container.grabbed {
 section#main div#workspace-container div.workspace-element-container:hover {
   border-color: #268bff;
   background-color: rgba(38, 139, 255, 0.12);
+}
+section#main div#workspace-container div.workspace-element-container:hover div.transform-box {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
 }
 section#main canvas#dim-workspace {
   position: fixed;
