@@ -56,7 +56,7 @@ section#main div#workspace-container div.workspace-element-container {
   width: 150px;
   height: 150px;
   padding: 10px;
-  border: 1px solid #d6d6d6;
+  border: 1px dashed #cccccc;
   user-select: none;
   -webkit-user-select: none;
   -ms-user-select: none;
@@ -84,7 +84,7 @@ section#main div#workspace-container div.workspace-element-container div.title-c
   width: 100%;
   min-height: 45px;
   padding: 5px 0;
-  border: 1px solid #d6d6d6;
+  border: 1px solid #cccccc;
   border-radius: 100px;
   background-color: white;
   transition: all 200ms ease-in-out;
@@ -112,7 +112,7 @@ section#main div#workspace-container div.workspace-element-container div.element
   width: 40px;
   height: 40px;
   padding: 5px;
-  border: 1px solid #d6d6d6;
+  border: 1px solid #cccccc;
   border-radius: 50%;
   background-color: white;
   transition: all 200ms ease-in-out;
@@ -129,6 +129,7 @@ section#main div#workspace-container div.workspace-element-container.grabbed {
 }
 section#main div#workspace-container div.workspace-element-container:hover {
   border-color: #268bff;
+  background-color: rgba(38, 139, 255, 0.12);
 }
 section#main canvas#dim-workspace {
   position: fixed;
