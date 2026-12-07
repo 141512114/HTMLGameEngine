@@ -1,29 +1,61 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { t } from '@hge/engine';
+import { TextPipe } from './i18n';
+import { addLevel, canDeleteLevel, deleteLevel, moveLevel, renameLevel } from './model/doc';
 import { Store } from './store';
 
-/** Level tabs under the stage. Adding, renaming and sorting arrive in Task 6. */
+/** Level tabs under the stage: select, rename (double-click), reorder, add, delete. */
 @Component({
   selector: 'app-level-bar',
+  imports: [TextPipe],
   host: { role: 'region', '[attr.aria-label]': 'label' },
-  template: `<span class="current">{{ levelName() }}</span>`,
-  styles: `
-    :host {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      min-height: var(--target);
-      padding: 0 var(--space-2);
-    }
-    .current {
-      font-weight: 700;
-    }
-  `,
+  templateUrl: './level-bar.html',
+  styleUrl: './level-bar.css',
 })
 export class LevelBar {
-  private readonly store = inject(Store);
+  protected readonly store = inject(Store);
   protected readonly label = t('editor.levels');
-  protected readonly levelName = computed(
-    () => this.store.project().levels[this.store.levelIndex()]?.name ?? '',
-  );
+  /** Index of the tab being renamed, or null. */
+  protected readonly editing = signal<number | null>(null);
+
+  protected canDelete(): boolean {
+    return canDeleteLevel(this.store.project());
+  }
+
+  protected startRename(index: number): void {
+    this.store.setLevel(index);
+    this.editing.set(index);
+  }
+
+  protected commit(input: HTMLInputElement): void {
+    const index = this.editing();
+    if (index === null) return; // already cancelled or committed
+    this.editing.set(null);
+    this.store.change((p) => renameLevel(p, index, input.value));
+  }
+
+  protected cancel(event: Event): void {
+    event.stopPropagation();
+    this.editing.set(null);
+  }
+
+  protected move(delta: -1 | 1): void {
+    const from = this.store.levelIndex();
+    const to = from + delta;
+    if (to < 0 || to >= this.store.project().levels.length) return;
+    this.store.change((p) => moveLevel(p, from, to));
+    this.store.setLevel(to);
+  }
+
+  protected add(): void {
+    this.store.change(addLevel);
+    this.store.setLevel(this.store.project().levels.length - 1);
+  }
+
+  protected remove(): void {
+    if (!this.canDelete()) return;
+    const index = this.store.levelIndex();
+    // The store keeps the index in range, so the next level (or the new last one) is selected.
+    this.store.change((p) => deleteLevel(p, index));
+  }
 }

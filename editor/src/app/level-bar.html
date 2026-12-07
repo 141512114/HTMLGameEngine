@@ -1,0 +1,78 @@
+<div class="tabs" role="tablist">
+  @for (level of store.project().levels; track level.id; let i = $index) { @if (editing() === i) {
+  <input
+    class="rename"
+    type="text"
+    maxlength="40"
+    [value]="level.name"
+    [attr.aria-label]="'editor.levelRename' | t"
+    #field
+    (keydown.enter)="commit(field)"
+    (keydown.escape)="cancel($event)"
+    (blur)="commit(field)"
+  />
+  } @else {
+  <button
+    type="button"
+    role="tab"
+    class="tab"
+    [attr.aria-selected]="i === store.levelIndex()"
+    [title]="'editor.levelRename' | t"
+    (click)="store.setLevel(i)"
+    (dblclick)="startRename(i)"
+  >
+    {{ level.name }}
+  </button>
+  } }
+  <button
+    type="button"
+    class="button button--small"
+    [attr.aria-label]="'editor.levelAdd' | t"
+    [title]="'editor.levelAdd' | t"
+    (click)="add()"
+  >
+    +
+  </button>
+</div>
+
+<div class="actions">
+  <button
+    type="button"
+    class="button button--small"
+    [attr.aria-label]="'editor.levelLeft' | t"
+    [title]="'editor.levelLeft' | t"
+    [disabled]="store.levelIndex() === 0"
+    (click)="move(-1)"
+  >
+    ←
+  </button>
+  <button
+    type="button"
+    class="button button--small"
+    [attr.aria-label]="'editor.levelRight' | t"
+    [title]="'editor.levelRight' | t"
+    [disabled]="store.levelIndex() >= store.project().levels.length - 1"
+    (click)="move(1)"
+  >
+    →
+  </button>
+  <button
+    type="button"
+    class="button button--small"
+    [attr.aria-label]="'editor.levelDelete' | t"
+    [title]="'editor.levelDelete' | t"
+    [disabled]="!canDelete()"
+    (click)="remove()"
+  >
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <path
+        d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </button>
+</div>
