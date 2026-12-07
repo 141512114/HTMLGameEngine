@@ -10,4 +10,6 @@ npm test
 npm run dev -w engine
 ```
 
+Run `npm run check` before every PR (format check, lint, typecheck, tests, demo build); `npm run format` formats the code.
+
 The original 2021 prototype is preserved under the tag `legacy-2021`.
