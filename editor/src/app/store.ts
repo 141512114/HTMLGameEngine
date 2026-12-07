@@ -81,6 +81,10 @@ export class Store {
     this.gridState.set(on);
   }
 
+  setPlaying(on: boolean): void {
+    this.playingState.set(on);
+  }
+
   setLevel(index: number): void {
     if (index === this.levelState()) return;
     this.levelState.set(index);

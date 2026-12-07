@@ -56,4 +56,15 @@ describe('handleShortcut', () => {
     expect(store.project().levels[0]?.name).toBe('Neu');
     input.remove();
   });
+
+  it('does nothing while the game runs', () => {
+    const [first] = store.project().levels[0]?.objects ?? [];
+    if (!first) throw new Error('The demo level needs an object');
+    store.select(first.id);
+    store.setPlaying(true);
+    expect(handleShortcut(store, key('Delete'))).toBe(false);
+    expect(handleShortcut(store, key('z', { ctrlKey: true }))).toBe(false);
+    expect(store.project().levels[0]?.objects.map((o) => o.id)).toContain(first.id);
+    expect(store.project().levels[0]?.name).toBe('Neu');
+  });
 });

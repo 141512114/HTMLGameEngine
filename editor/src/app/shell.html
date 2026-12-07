@@ -36,8 +36,13 @@
     </button>
   </div>
 
-  <!-- Enabled once the game runs inside the editor (Task 6). -->
-  <button type="button" class="button button--play" disabled [title]="'editor.playHint' | t">
+  <button
+    #playButton
+    type="button"
+    class="button button--play"
+    [title]="'editor.playHint' | t"
+    (click)="play()"
+  >
     <svg viewBox="0 0 20 20" aria-hidden="true">
       <path
         d="M5 3.5v13l11-6.5z"
@@ -57,3 +62,7 @@
   <app-level-bar />
 </main>
 <app-properties class="properties" />
+
+@if (store.playing()) {
+<app-play-overlay (closed)="onPlayClosed()" />
+}
