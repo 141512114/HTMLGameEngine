@@ -5,7 +5,8 @@
   "type": "module",
   "license": "MIT",
   "workspaces": [
-    "engine"
+    "engine",
+    "editor"
   ],
   "scripts": {
     "test": "npm run test --workspaces --if-present",

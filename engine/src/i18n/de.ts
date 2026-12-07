@@ -9,6 +9,7 @@ export const de = {
   'project.invalid': 'Die Projektdatei ist beschädigt.',
   'project.tooNew': 'Diese Projektdatei stammt aus einer neueren Version.',
   'project.untitled': 'Mein Spiel',
+  'editor.title': 'Spielbaukasten',
   'demo.title': 'Beispielspiel',
   'demo.level1': 'Wiese',
   'demo.level2': 'Schlucht',
