@@ -87,6 +87,10 @@ const STEPS: readonly { value: number; label: TextKey }[] = [
       <div class="field">
         <label for="prop-image">{{ 'editor.image' | t }}</label>
         <select class="input" id="prop-image" (change)="setImage(obj, $event)">
+          @if (obj.asset && !isOwnImage(obj.asset)) {
+            <!-- A picture set elsewhere (e.g. in the file); picking Standard must still reset it. -->
+            <option value="other" disabled [selected]="true">{{ 'editor.imageOther' | t }}</option>
+          }
           <option value="" [selected]="!obj.asset">{{ 'editor.imageDefault' | t }}</option>
           @for (image of ownImages(); track image.id) {
             <option [value]="image.id" [selected]="obj.asset === image.id">{{ image.name }}</option>
@@ -190,6 +194,10 @@ export class Properties {
 
   protected specOf(obj: PlacedObject) {
     return BLOCK_SPECS[obj.type];
+  }
+
+  protected isOwnImage(id: string): boolean {
+    return this.ownImages().some((a) => a.id === id);
   }
 
   protected stepLabel(value: unknown): TextKey {

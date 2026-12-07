@@ -35,7 +35,7 @@ describe('Stage', () => {
     const el = fixture.nativeElement as HTMLElement;
     const target = el.querySelector('canvas.overlay');
     if (!target) throw new Error('No overlay canvas');
-    return { store, target };
+    return { store, fixture, target };
   }
 
   it('drops a coin on the snapped cell and selects it', async () => {
@@ -75,9 +75,9 @@ describe('Stage', () => {
   });
 
   /** jsdom has no PointerEvent; the handlers only read the button and the position. */
-  const pointer = (target: Element, type: string, x: number, y: number) =>
+  const pointer = (target: Element, type: string, x: number, y: number, buttons = 1) =>
     target.dispatchEvent(
-      new MouseEvent(type, { bubbles: true, button: 0, clientX: x, clientY: y }),
+      new MouseEvent(type, { bubbles: true, button: 0, buttons, clientX: x, clientY: y }),
     );
 
   it('paints a whole stroke as one undo step', async () => {
@@ -116,5 +116,65 @@ describe('Stage', () => {
     expect(moved).toMatchObject({ x: coin.x + 2 * TS, y: coin.y - TS });
     store.undo();
     expect(store.canUndo()).toBe(false);
+  });
+
+  it('ends a stroke when the button is found released without a pointerup', async () => {
+    const { store, target } = await setup();
+    const z = store.zoom();
+    store.setPaintTile('dirt');
+
+    pointer(target, 'pointerdown', 1, 1);
+    // The release happened outside the page: the next move arrives without buttons.
+    pointer(target, 'pointermove', 4 * TS * z + 1, 1, 0);
+    pointer(target, 'pointermove', 6 * TS * z + 1, 1, 1);
+    pointer(target, 'pointerup', 6 * TS * z + 1, 1);
+
+    expect(store.project().levels[0]?.tiles.slice(0, 7)).toEqual([
+      'dirt',
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ]);
+    store.undo();
+    expect(store.canUndo()).toBe(false);
+  });
+
+  it('drops a stroke when pointer capture is lost', async () => {
+    const { store, target } = await setup();
+    const before = store.project();
+    store.setPaintTile('dirt');
+    pointer(target, 'pointerdown', 1, 1);
+    target.dispatchEvent(new MouseEvent('lostpointercapture'));
+    pointer(target, 'pointerup', 1, 1);
+    expect(store.project()).toBe(before);
+  });
+});
+
+describe('Stage overlay', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('keeps the overlay size when a redraw does not change it', async () => {
+    // A 2D context whose methods do nothing, so the stage really draws.
+    const noop = () => undefined;
+    const ctx = new Proxy({}, { get: () => noop, set: () => true });
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      ctx as CanvasRenderingContext2D,
+    );
+    const store = TestBed.inject(Store);
+    const fixture = TestBed.createComponent(Stage);
+    await fixture.whenStable();
+    const overlay = (fixture.nativeElement as HTMLElement).querySelector('canvas.overlay');
+    const width = vi.spyOn(HTMLCanvasElement.prototype, 'width', 'set');
+
+    store.setGrid(false);
+    await fixture.whenStable();
+    expect(width.mock.contexts.filter((c) => c === overlay)).toHaveLength(0);
+
+    store.setZoom(4);
+    await fixture.whenStable();
+    expect(width.mock.contexts.filter((c) => c === overlay)).toHaveLength(1);
   });
 });

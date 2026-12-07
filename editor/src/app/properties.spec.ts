@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import type { PlacedObject } from '@hge/engine';
+import { setObjectAsset } from './model/doc';
 import { Properties } from './properties';
 import { Store } from './store';
 
@@ -90,5 +91,20 @@ describe('Properties', () => {
     remove?.click();
     expect(current(platform.id)).toBeUndefined();
     expect(store.selection()).toBeNull();
+  });
+
+  it('offers Standard again when the object has a picture that is not an own image', async () => {
+    const { store, fixture, objectOf, current, field } = setup();
+    const coin = objectOf('coin');
+    // A builtin picture set by hand in the project file.
+    store.change((p) => setObjectAsset(p, store.levelIndex(), coin.id, 'flag'));
+    store.select(coin.id);
+    await fixture.whenStable();
+
+    const image = field<HTMLSelectElement>('Bild');
+    expect(image.selectedOptions[0]?.value).not.toBe('');
+    image.value = '';
+    image.dispatchEvent(new Event('change'));
+    expect(current(coin.id)?.asset).toBeUndefined();
   });
 });

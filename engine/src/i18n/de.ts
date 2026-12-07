@@ -36,6 +36,7 @@ export const de = {
   'editor.grid': 'Raster',
   'editor.image': 'Bild',
   'editor.imageDefault': 'Standard',
+  'editor.imageOther': 'Anderes Bild',
   'editor.delete': 'Löschen',
   'demo.title': 'Beispielspiel',
   'demo.level1': 'Wiese',

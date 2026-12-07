@@ -11,7 +11,14 @@ import { BLOCK_MIME, draggedTypeHint, isBlockDrag, isPlaceable, type PlaceableTy
 import { TextPipe } from './i18n';
 import { Images } from './images';
 import { moveObject, paint, placeObject } from './model/doc';
-import { clampToLevel, objectAt, pointToLevel, snapToTile, widthInTiles } from './model/geometry';
+import {
+  clampToLevel,
+  objectAt,
+  overlayScale,
+  pointToLevel,
+  snapToTile,
+  widthInTiles,
+} from './model/geometry';
 import { Store, type Zoom } from './store';
 
 interface Cell {
@@ -93,6 +100,7 @@ function cellsBetween(a: Cell, b: Cell): Cell[] {
           (pointermove)="onPointerMove($event)"
           (pointerup)="onPointerUp()"
           (pointercancel)="cancelGesture()"
+          (lostpointercapture)="cancelGesture()"
           (dragover)="onDragOver($event)"
           (dragleave)="clearPreview()"
           (drop)="onDrop($event)"
@@ -229,6 +237,11 @@ export class Stage {
   protected onPointerMove(event: PointerEvent): void {
     const g = this.gesture;
     if (!g) return;
+    // The button was released where no pointerup reached us; end the gesture as if it had.
+    if (event.buttons === 0) {
+      this.onPointerUp();
+      return;
+    }
     const point = this.pointOf(event);
 
     if (g.kind === 'paint') {
@@ -244,8 +257,10 @@ export class Stage {
     if (!g.to && Math.hypot(dx, dy) * this.zoom() < MOVE_THRESHOLD) return;
     // Round to the nearest cell instead of flooring, so the object follows the pointer evenly.
     const half = this.tileSize() / 2;
-    g.to = this.cellBox(g.from.x + dx + half, g.from.y + dy + half, g.widthTiles);
-    this.preview.set({ kind: 'box', ...g.to, widthTiles: g.widthTiles });
+    const to = this.cellBox(g.from.x + dx + half, g.from.y + dy + half, g.widthTiles);
+    if (g.to?.x === to.x && g.to.y === to.y) return;
+    g.to = to;
+    this.showBox(to, g.widthTiles);
   }
 
   protected onPointerUp(): void {
@@ -281,7 +296,14 @@ export class Stage {
     const type = draggedTypeHint(data);
     const widthTiles = type ? defaultWidth(type) : 1;
     const point = this.pointOf(event);
-    this.preview.set({ kind: 'box', ...this.cellBox(point.x, point.y, widthTiles), widthTiles });
+    this.showBox(this.cellBox(point.x, point.y, widthTiles), widthTiles);
+  }
+
+  /** Shows the dashed box; redraws only when it lands on another cell. */
+  private showBox(at: { x: number; y: number }, widthTiles: number): void {
+    const p = this.preview();
+    if (p.kind === 'box' && p.x === at.x && p.y === at.y && p.widthTiles === widthTiles) return;
+    this.preview.set({ kind: 'box', ...at, widthTiles });
   }
 
   protected onDrop(event: DragEvent): void {
@@ -349,15 +371,18 @@ export class Stage {
     const level = this.level();
     const ts = this.tileSize();
     const { width, height } = this.size();
-    const scale = this.zoom() * (window.devicePixelRatio || 1);
+    const scale = overlayScale(width, height, this.zoom(), window.devicePixelRatio || 1);
     const grid = this.store.grid();
     const selectionId = this.store.selection();
     const preview = this.preview();
 
     const ctx = canvas.getContext('2d');
     if (!ctx || !level) return;
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
+    // Assigning the size reallocates the canvas, even with the same value.
+    const w = Math.round(width * scale);
+    const h = Math.round(height * scale);
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // Device pixel edge of a level coordinate; +0.5 centres a 1 px line on the pixel.

@@ -47,3 +47,13 @@ export function objectAt(
   }
   return null;
 }
+
+/** Safari refuses canvases above 16,777,216 pixels; stay below with some margin. */
+export const MAX_CANVAS_PIXELS = 16_000_000;
+
+/** Device pixels per level pixel for the overlay: zoom times pixel density, capped to fit. */
+export function overlayScale(levelW: number, levelH: number, zoom: number, dpr: number): number {
+  // +1 per side leaves room for rounding the canvas size to whole pixels.
+  const cap = Math.sqrt(MAX_CANVAS_PIXELS / ((levelW + 1) * (levelH + 1)));
+  return Math.min(zoom * dpr, cap);
+}

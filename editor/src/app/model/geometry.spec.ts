@@ -1,5 +1,12 @@
 import { DEFAULT_TILE_SIZE, createEmptyProject, type Level, type PlacedObject } from '@hge/engine';
-import { clampToLevel, objectAt, pointToLevel, snapToTile } from './geometry';
+import {
+  clampToLevel,
+  MAX_CANVAS_PIXELS,
+  objectAt,
+  overlayScale,
+  pointToLevel,
+  snapToTile,
+} from './geometry';
 
 const TS = DEFAULT_TILE_SIZE;
 const level = (): Level => {
@@ -51,5 +58,25 @@ describe('geometry', () => {
       expect(pointToLevel(36 * zoom, 18 * zoom, zoom)).toEqual({ x: 36, y: 18 });
     }
     expect(pointToLevel(5, 3, 2)).toEqual({ x: 2.5, y: 1.5 });
+  });
+
+  it('scales the overlay by zoom and pixel density while it fits the canvas limit', () => {
+    expect(overlayScale(1080, 270, 2, 2)).toBe(4);
+    expect(overlayScale(1080, 270, 4, 1)).toBe(4);
+    for (const [w, h] of [
+      [1080, 270],
+      [3000, 3000],
+      [18 * 200, 18 * 50],
+    ] as const) {
+      for (const zoom of [1, 2, 3, 4]) {
+        for (const dpr of [1, 2, 3]) {
+          const s = overlayScale(w, h, zoom, dpr);
+          expect(s).toBeLessThanOrEqual(zoom * dpr);
+          expect(Math.round(w * s) * Math.round(h * s)).toBeLessThanOrEqual(MAX_CANVAS_PIXELS);
+        }
+      }
+    }
+    // The demo level at zoom 4 on a Retina screen would be 18.7 MP without the cap.
+    expect(overlayScale(1080, 270, 4, 2)).toBeLessThan(8);
   });
 });

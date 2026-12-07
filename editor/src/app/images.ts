@@ -30,8 +30,9 @@ async function load(project: ProjectFile): Promise<Map<string, ImageAsset>> {
   try {
     return await loadImages(project, resolveFile);
   } catch {
-    // A picture that cannot be decoded only leaves a gap; uploads are checked before they
-    // enter the project. Without image decoding (tests) nothing is shown at all.
+    // One picture that cannot be decoded leaves all pictures out: the stage then shows only
+    // the sky. Uploads are checked before they enter the project, so this should not happen;
+    // in tests (no image decoding) it is the normal case.
     return new Map();
   }
 }
