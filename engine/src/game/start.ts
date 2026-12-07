@@ -11,6 +11,8 @@ import { GameSession } from './session';
 export interface StartOptions {
   resolveFile: (file: string) => string;
   startLevel?: number;
+  /** Called once when Escape is pressed; the game stops itself. Without it Escape does nothing. */
+  onExit?: () => void;
 }
 
 export interface GameHandle {
@@ -47,8 +49,14 @@ export async function startGame(
     window.removeEventListener('keydown', unlock);
     window.removeEventListener('pointerdown', unlock);
   };
+  const onKey = (e: KeyboardEvent): void => {
+    if (e.code !== 'Escape' || stopped || !opts.onExit) return;
+    stop();
+    opts.onExit();
+  };
   const stop = (): void => {
     stopped = true;
+    window.removeEventListener('keydown', onKey);
     cancelAnimationFrame(raf);
     window.removeEventListener('keydown', unlock);
     window.removeEventListener('pointerdown', unlock);
@@ -75,6 +83,7 @@ export async function startGame(
     const gameAudio = new AudioPlayer(opts.resolveFile);
     audio = gameAudio;
     window.addEventListener('keydown', unlock);
+    window.addEventListener('keydown', onKey);
     window.addEventListener('pointerdown', unlock);
     const loop = new FixedLoop(() => {
       for (const sound of session.step(gameInput.snapshot())) gameAudio.play(sound);
