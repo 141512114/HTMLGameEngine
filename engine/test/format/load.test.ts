@@ -27,6 +27,12 @@ describe('loadProject', () => {
     expect(loadProject(demo())).toEqual(createDemoProject());
   });
 
+  it('rejects a project without levels', () => {
+    const raw = demo();
+    raw.levels = [];
+    expect(errorKey(() => loadProject(raw))).toBe('project.invalid');
+  });
+
   it('fills missing props with defaults', () => {
     const raw = demo();
     raw.levels[0].objects = [{ id: 'e1', type: 'enemy', x: 1, y: 1, props: {} }];

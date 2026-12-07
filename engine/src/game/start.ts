@@ -38,47 +38,55 @@ export async function startGame(
   project: unknown,
   opts: StartOptions,
 ): Promise<GameHandle> {
-  let loaded;
-  let images;
-  try {
-    loaded = loadProject(project);
-    images = await loadImages(loaded, opts.resolveFile);
-  } catch (err) {
+  let input: Input | null = null;
+  let audio: AudioPlayer | null = null;
+  let raf = 0;
+  let stopped = false;
+  const stop = (): void => {
+    stopped = true;
+    cancelAnimationFrame(raf);
+    input?.dispose();
+    audio?.stop();
+  };
+  const fail = (err: unknown): void => {
     console.error(err);
+    stop();
     showError(
       canvas,
       err instanceof ProjectError ? [t('game.loadFailed'), err.message] : [t('game.loadFailed')],
     );
-    return { stop() {} };
+  };
+
+  try {
+    const loaded = loadProject(project);
+    const images = await loadImages(loaded, opts.resolveFile);
+    const session = new GameSession(loaded, opts.startLevel);
+    const { width, height } = loaded.settings;
+    const renderer = createCanvas2dRenderer(canvas, width, height);
+    const gameInput = new Input(window, loaded.settings.keys);
+    input = gameInput;
+    const gameAudio = new AudioPlayer(opts.resolveFile);
+    audio = gameAudio;
+    const loop = new FixedLoop(() => {
+      for (const sound of session.step(gameInput.snapshot())) gameAudio.play(sound);
+    });
+
+    let last = performance.now();
+    const frame = (now: number): void => {
+      if (stopped) return;
+      try {
+        loop.advance((now - last) / 1000);
+        last = now;
+        drawSession(renderer, session, images, now / 1000);
+        raf = requestAnimationFrame(frame);
+      } catch (err) {
+        fail(err);
+      }
+    };
+    raf = requestAnimationFrame(frame);
+  } catch (err) {
+    fail(err);
   }
 
-  const session = new GameSession(loaded, opts.startLevel);
-  const { width, height } = loaded.settings;
-  const renderer = createCanvas2dRenderer(canvas, width, height);
-  const input = new Input(window, loaded.settings.keys);
-  const audio = new AudioPlayer(opts.resolveFile);
-  const loop = new FixedLoop(() => {
-    for (const sound of session.step(input.snapshot())) audio.play(sound);
-  });
-
-  let raf = 0;
-  let last = performance.now();
-  let stopped = false;
-  const frame = (now: number): void => {
-    if (stopped) return;
-    loop.advance((now - last) / 1000);
-    last = now;
-    drawSession(renderer, session, images, now / 1000);
-    raf = requestAnimationFrame(frame);
-  };
-  raf = requestAnimationFrame(frame);
-
-  return {
-    stop() {
-      stopped = true;
-      cancelAnimationFrame(raf);
-      input.dispose();
-      audio.stop();
-    },
-  };
+  return { stop };
 }

@@ -207,12 +207,14 @@ export function loadProject(raw: unknown, migrations: Migrations = MIGRATIONS): 
   const assets = arr(p.assets).map(loadAsset);
   const assetIds = new Set(assets.map((a) => a.id));
   if (assetIds.size !== assets.length) invalid();
+  const levels = arr(p.levels).map((l) => loadLevel(l, assetIds));
+  if (levels.length === 0) invalid();
   return {
     formatVersion: FORMAT_VERSION,
     meta: { title: str(p.meta.title) },
     settings: loadSettings(p.settings),
     assets,
-    levels: arr(p.levels).map((l) => loadLevel(l, assetIds)),
+    levels,
   };
 }
 
