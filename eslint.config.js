@@ -11,8 +11,20 @@ export default tseslint.config(
     },
   },
   {
-    // The engine stays framework-free (matters from part 2 on).
-    files: ['engine/**'],
+    // Angular splits its tsconfig into app and spec projects and the root one lists no files,
+    // so the editor sources are linted against those two explicitly.
+    files: ['editor/**/*.ts'],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+        project: ['editor/tsconfig.app.json', 'editor/tsconfig.spec.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
+  {
+    // The engine and the editor model stay framework-free.
+    files: ['engine/**', 'editor/src/app/model/**'],
     rules: {
       'no-restricted-imports': ['error', { patterns: ['@angular/*'] }],
     },
