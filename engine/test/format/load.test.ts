@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FORMAT_VERSION } from '../../src/format/types';
-import { ProjectError, createEmptyProject, loadProject } from '../../src/format/load';
+import { DEFAULT_TILE_SIZE, ProjectError, createEmptyProject, loadProject } from '../../src/format/load';
 import { createDemoProject } from '../../examples/demo';
 
 function demo(): any {
@@ -73,6 +73,19 @@ describe('loadProject', () => {
     const objs = loadProject(raw).levels[0]!.objects;
     expect(objs[0]!.props.lives).toBe(9);
     expect(objs[1]!.props.speed).toBe(3);
+  });
+});
+
+describe('loadProject fixed stage-1 settings', () => {
+  it('overrides tileSize, width and height regardless of the file', () => {
+    const raw = demo();
+    raw.settings.tileSize = 32;
+    raw.settings.width = 800;
+    raw.settings.height = 600;
+    const p = loadProject(raw);
+    expect(p.settings.tileSize).toBe(DEFAULT_TILE_SIZE);
+    expect(p.settings.width).toBe(480);
+    expect(p.settings.height).toBe(270);
   });
 });
 

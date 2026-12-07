@@ -10,6 +10,9 @@ import type {
 /** Single source for the default tile size (Task 8 may change it to match the asset sheet). */
 export const DEFAULT_TILE_SIZE = 18;
 
+export const DEFAULT_WIDTH = 480;
+export const DEFAULT_HEIGHT = 270;
+
 export class ProjectError extends Error {
   constructor(readonly key: TextKey) {
     super(t(key));
@@ -79,9 +82,10 @@ function loadKeys(v: unknown): KeyBindings {
 function loadSettings(v: unknown): Settings {
   if (!isObj(v)) return invalid();
   return {
-    width: posInt(v.width),
-    height: posInt(v.height),
-    tileSize: posInt(v.tileSize),
+    // Stage 1: resolution and tile size are fixed; whatever the file says is overwritten.
+    width: DEFAULT_WIDTH,
+    height: DEFAULT_HEIGHT,
+    tileSize: DEFAULT_TILE_SIZE,
     gravity: level3(v.gravity, 2),
     keys: loadKeys(v.keys),
   };
@@ -186,7 +190,7 @@ export function createEmptyProject(title: string): ProjectFile {
   return {
     formatVersion: FORMAT_VERSION,
     meta: { title },
-    settings: { width: 480, height: 270, tileSize: DEFAULT_TILE_SIZE, gravity: 2, keys: structuredClone(DEFAULT_KEYS) },
+    settings: { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT, tileSize: DEFAULT_TILE_SIZE, gravity: 2, keys: structuredClone(DEFAULT_KEYS) },
     assets: [],
     levels: [{
       id: 'level-1',
