@@ -1,5 +1,4 @@
-import { getBlock, hasBlock } from '../blocks/registry';
-import '../blocks/player'; // Task 6 replaces this with `import '../blocks/index'`
+import { BLOCKS } from '../blocks/registry';
 import { emptyInput, type InputState } from '../core/input';
 import type { Level, ProjectFile, Settings } from '../format/types';
 import type { Solid } from './collide';
@@ -30,9 +29,10 @@ export class World {
     this.settings = project.settings;
     this.tilemap = new Tilemap(level, project.settings.tileSize);
     for (const obj of level.objects) {
-      if (!hasBlock(obj.type)) continue; // not registered (yet)
+      const def = BLOCKS[obj.type];
+      if (!def) continue; // no behavior yet
       if (obj.type === 'player' && this.player) continue; // only the first player counts
-      const entity = getBlock(obj.type).create(obj, this);
+      const entity = def.create(obj, this);
       this.entities.push(entity);
       if (obj.type === 'player') this.player = entity;
     }

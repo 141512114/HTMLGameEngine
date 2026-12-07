@@ -1,21 +1,12 @@
 import type { BlockType, PlacedObject } from '../format/types';
 import type { Entity } from '../world/entity';
 import type { World } from '../world/world';
+import { createPlayer } from './player';
+import { BLOCK_SPECS, type BlockSpec } from './specs';
 
-export interface BlockBehavior { create(obj: PlacedObject, world: World): Entity }
+export interface BlockDef { spec: BlockSpec; create(obj: PlacedObject, world: World): Entity }
 
-const blocks = new Map<BlockType, BlockBehavior>();
-
-export function registerBlock(type: BlockType, b: BlockBehavior): void {
-  blocks.set(type, b);
-}
-
-export function hasBlock(type: BlockType): boolean {
-  return blocks.has(type);
-}
-
-export function getBlock(type: BlockType): BlockBehavior {
-  const b = blocks.get(type);
-  if (!b) throw new Error(`No behavior registered for block type "${type}"`);
-  return b;
-}
+/** Static table of all blocks with behavior; Task 6 adds the rest. Types missing here are skipped by World. */
+export const BLOCKS: Partial<Record<BlockType, BlockDef>> = {
+  player: { spec: BLOCK_SPECS.player, create: createPlayer },
+};

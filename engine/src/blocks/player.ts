@@ -1,5 +1,4 @@
 import { BLOCK_SPECS } from './specs';
-import { registerBlock } from './registry';
 import {
   ACCEL_TIME, BRAKE_TIME, BUFFER_STEPS, COYOTE_STEPS, GRAVITY, JUMP_CUT, JUMP_HEIGHT, MAX_FALL, RUN_SPEED,
   asLevel3, jumpSpeed,
@@ -17,7 +16,7 @@ function level3Prop(obj: PlacedObject, key: string, fallback: Level3): Level3 {
   return asLevel3(obj.props[key], fallback);
 }
 
-function create(obj: PlacedObject, world: World): Entity {
+export function createPlayer(obj: PlacedObject, world: World): Entity {
   const ts = world.settings.tileSize;
   const defaults = BLOCK_SPECS.player.props;
   const defOf = (k: string): Level3 => asLevel3(defaults.find((p) => p.key === k)?.default, 2);
@@ -92,5 +91,3 @@ function create(obj: PlacedObject, world: World): Entity {
   };
   return e;
 }
-
-registerBlock('player', { create });
