@@ -1,7 +1,17 @@
 import { BUILTIN_SOUNDS } from '../assets/manifest';
 import type { SoundName } from '../world/world';
 
-/** Sound effects. The AudioContext is created lazily on the first play() (after a user gesture); never throws. */
+/** Decodes a base64 `data:` URL to bytes; null for any other URL. */
+export function dataUrlToArrayBuffer(url: string): ArrayBuffer | null {
+  const m = /^data:[^,]*;base64,(.*)$/s.exec(url);
+  if (!m) return null;
+  const bin = atob(m[1] ?? '');
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+/** Sound effects. unlock() must run inside a user gesture (Safari); never throws. */
 export class AudioPlayer {
   private ctx: AudioContext | null = null;
   private buffers = new Map<SoundName, Promise<AudioBuffer | null>>();
@@ -28,6 +38,21 @@ export class AudioPlayer {
     }
   }
 
+  /** Call synchronously from a keydown/pointerdown handler: creates and resumes the context. */
+  unlock(): void {
+    try {
+      const ctx = this.context();
+      if (!ctx) return;
+      void ctx.resume().catch(() => undefined);
+      const src = ctx.createBufferSource();
+      src.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+      src.connect(ctx.destination);
+      src.start();
+    } catch {
+      // audio is optional; never break the game
+    }
+  }
+
   stop(): void {
     const ctx = this.ctx;
     this.ctx = null;
@@ -51,8 +76,9 @@ export class AudioPlayer {
   private buffer(ctx: AudioContext, name: SoundName): Promise<AudioBuffer | null> {
     let p = this.buffers.get(name);
     if (!p) {
-      p = fetch(this.resolveFile(BUILTIN_SOUNDS[name]))
-        .then((r) => r.arrayBuffer())
+      const url = this.resolveFile(BUILTIN_SOUNDS[name]);
+      const inline = dataUrlToArrayBuffer(url);
+      p = (inline ? Promise.resolve(inline) : fetch(url).then((r) => r.arrayBuffer()))
         .then((data) => ctx.decodeAudioData(data))
         .catch(() => null);
       this.buffers.set(name, p);

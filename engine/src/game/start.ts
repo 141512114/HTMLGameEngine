@@ -42,9 +42,16 @@ export async function startGame(
   let audio: AudioPlayer | null = null;
   let raf = 0;
   let stopped = false;
+  const unlock = (): void => {
+    audio?.unlock();
+    window.removeEventListener('keydown', unlock);
+    window.removeEventListener('pointerdown', unlock);
+  };
   const stop = (): void => {
     stopped = true;
     cancelAnimationFrame(raf);
+    window.removeEventListener('keydown', unlock);
+    window.removeEventListener('pointerdown', unlock);
     input?.dispose();
     audio?.stop();
   };
@@ -67,6 +74,8 @@ export async function startGame(
     input = gameInput;
     const gameAudio = new AudioPlayer(opts.resolveFile);
     audio = gameAudio;
+    window.addEventListener('keydown', unlock);
+    window.addEventListener('pointerdown', unlock);
     const loop = new FixedLoop(() => {
       for (const sound of session.step(gameInput.snapshot())) gameAudio.play(sound);
     });
