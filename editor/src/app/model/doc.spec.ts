@@ -53,7 +53,7 @@ describe('doc', () => {
     const p = frozen();
     const { project, id } = placeObject(p, 0, 'platform', 5000, -30);
     const o = lv(project, 0).objects.find((x) => x.id === id)!;
-    expect(o.x).toBe((lv(p, 0).widthTiles - 1) * TS);
+    expect(o.x).toBe((lv(p, 0).widthTiles - 3) * TS);
     expect(o.y).toBe(0);
     expect(o.props['widthTiles']).toBe(3);
     const snapped = ob(placeObject(p, 0, 'coin', 2 * TS + 3, TS + 1).project);
@@ -179,5 +179,34 @@ describe('doc', () => {
     expect(p.assets).toContainEqual(img);
     roundTrips(p);
     expect(() => addImage(deepFreeze(p), img)).toThrow();
+  });
+
+  it('keeps wide platforms inside the level when moved or widened', () => {
+    const w = lv(createEmptyProject('t')).widthTiles;
+    const { project, id } = placeObject(frozen(), 0, 'platform', 0, 0);
+    const moved = moveObject(deepFreeze(project), 0, id, 99999, 0);
+    expect(ob(moved).x).toBe((w - 3) * TS);
+    const widened = setProp(deepFreeze(moved), 0, id, 'widthTiles', 6);
+    expect(ob(widened).x).toBe((w - 6) * TS);
+    roundTrips(widened);
+  });
+
+  it('returns the same project when nothing changes', () => {
+    const { project, id } = placeObject(frozen(), 0, 'coin', TS, TS);
+    const p = deepFreeze(project);
+    expect(deleteObject(p, 0, 'nope')).toBe(p);
+    expect(moveObject(p, 0, id, TS, TS)).toBe(p);
+    expect(moveObject(p, 0, 'nope', 0, 0)).toBe(p);
+    expect(setProp(p, 0, 'nope', 'points', 5)).toBe(p);
+    expect(setProp(p, 0, id, 'points', 10)).toBe(p);
+    expect(setObjectAsset(p, 0, id, null)).toBe(p);
+    expect(setObjectAsset(p, 0, 'nope', 'coin')).toBe(p);
+    expect(renameLevel(p, 0, lv(p).name)).toBe(p);
+  });
+
+  it('trims level names and keeps the old one when empty', () => {
+    const p = frozen();
+    expect(lv(renameLevel(p, 0, '  Start  ')).name).toBe('Start');
+    expect(renameLevel(p, 0, '   ')).toBe(p);
   });
 });

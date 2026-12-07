@@ -11,7 +11,7 @@ import {
   type ProjectFile,
   type PropValue,
 } from '@hge/engine';
-import { clampToLevel, snapToTile } from './geometry';
+import { clampToLevel, snapToTile, widthInTiles } from './geometry';
 
 const BACKGROUND = 'bg-sky';
 
@@ -55,11 +55,10 @@ function mapObject(
   id: string,
   change: (o: PlacedObject) => PlacedObject,
 ): ProjectFile {
-  levelAt(p, level);
-  return withLevel(p, level, (l) => ({
-    ...l,
-    objects: l.objects.map((o) => (o.id === id ? change(o) : o)),
-  }));
+  const target = levelAt(p, level);
+  const objects = target.objects.map((o) => (o.id === id ? change(o) : o));
+  if (objects.every((o, i) => o === target.objects[i])) return p;
+  return withLevel(p, level, (l) => ({ ...l, objects }));
 }
 
 export function placeObject(
@@ -71,7 +70,6 @@ export function placeObject(
 ): { project: ProjectFile; id: string } {
   const target = levelAt(p, level);
   const ts = p.settings.tileSize;
-  const pos = cell(x, y, target, ts);
   const id = uniqueId(
     'obj',
     p.levels.flatMap((l) => l.objects.map((o) => o.id)),
@@ -79,15 +77,22 @@ export function placeObject(
   const props: Record<string, PropValue> = Object.fromEntries(
     BLOCK_SPECS[type].props.map((s) => [s.key, s.default]),
   );
+  const pos = cell(x, y, target, ts, widthInTiles({ type, props }));
   const obj: PlacedObject = { id, type, x: pos.x, y: pos.y, props };
   const project = withLevel(p, level, (l) => ({ ...l, objects: [...l.objects, obj] }));
   return { project, id };
 }
 
 /** Snaps a pixel position to the tile grid and keeps it inside the level. */
-function cell(x: number, y: number, level: Level, ts: number): { x: number; y: number } {
+function cell(
+  x: number,
+  y: number,
+  level: Level,
+  ts: number,
+  widthTiles = 1,
+): { x: number; y: number } {
   const snapped = snapToTile(x, y, ts);
-  return clampToLevel(snapped.x, snapped.y, level, ts);
+  return clampToLevel(snapped.x, snapped.y, level, ts, widthTiles);
 }
 
 export function moveObject(
@@ -97,13 +102,17 @@ export function moveObject(
   x: number,
   y: number,
 ): ProjectFile {
+  const target = levelAt(p, level);
   const ts = p.settings.tileSize;
-  const pos = cell(x, y, levelAt(p, level), ts);
-  return mapObject(p, level, id, (o) => ({ ...o, x: pos.x, y: pos.y }));
+  return mapObject(p, level, id, (o) => {
+    const pos = cell(x, y, target, ts, widthInTiles(o));
+    return pos.x === o.x && pos.y === o.y ? o : { ...o, x: pos.x, y: pos.y };
+  });
 }
 
 export function deleteObject(p: ProjectFile, level: number, id: string): ProjectFile {
-  levelAt(p, level);
+  const target = levelAt(p, level);
+  if (!target.objects.some((o) => o.id === id)) return p;
   return withLevel(p, level, (l) => ({ ...l, objects: l.objects.filter((o) => o.id !== id) }));
 }
 
@@ -114,10 +123,16 @@ export function setProp(
   key: string,
   value: unknown,
 ): ProjectFile {
-  return mapObject(p, level, id, (o) => ({
-    ...o,
-    props: { ...o.props, [key]: clampProp(o.type, key, value) },
-  }));
+  const target = levelAt(p, level);
+  const ts = p.settings.tileSize;
+  return mapObject(p, level, id, (o) => {
+    const clamped = clampProp(o.type, key, value);
+    if (o.props[key] === clamped) return o;
+    const next: PlacedObject = { ...o, props: { ...o.props, [key]: clamped } };
+    // A wider platform must not stick out of the level.
+    const pos = cell(o.x, o.y, target, ts, widthInTiles(next));
+    return { ...next, x: pos.x, y: pos.y };
+  });
 }
 
 export function setObjectAsset(
@@ -126,6 +141,9 @@ export function setObjectAsset(
   id: string,
   asset: string | null,
 ): ProjectFile {
+  const target = levelAt(p, level);
+  const obj = target.objects.find((o) => o.id === id);
+  if (!obj || (obj.asset ?? null) === asset) return p;
   const base = asset === null ? p : withBuiltin(p, asset);
   return mapObject(base, level, id, (o) => {
     const next: PlacedObject = { ...o };
@@ -167,8 +185,9 @@ export function addLevel(p: ProjectFile): ProjectFile {
 }
 
 export function renameLevel(p: ProjectFile, level: number, name: string): ProjectFile {
-  levelAt(p, level);
-  return withLevel(p, level, (l) => ({ ...l, name }));
+  const trimmed = name.trim();
+  if (trimmed === '' || trimmed === levelAt(p, level).name) return p;
+  return withLevel(p, level, (l) => ({ ...l, name: trimmed }));
 }
 
 export function moveLevel(p: ProjectFile, from: number, to: number): ProjectFile {

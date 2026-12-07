@@ -25,6 +25,12 @@ describe('geometry', () => {
     });
   });
 
+  it('clamps wide objects by their width', () => {
+    const l = level();
+    expect(clampToLevel(99999, 0, l, TS, 3).x).toBe((l.widthTiles - 3) * TS);
+    expect(clampToLevel(99999, 0, l, TS, l.widthTiles + 5).x).toBe(0);
+  });
+
   it('finds the topmost object', () => {
     const l = {
       ...level(),

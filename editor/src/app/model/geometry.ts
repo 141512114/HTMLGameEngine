@@ -5,19 +5,21 @@ export function snapToTile(px: number, py: number, tileSize: number): { x: numbe
   return { x: Math.floor(px / tileSize) * tileSize, y: Math.floor(py / tileSize) * tileSize };
 }
 
-/** Keeps a tile-cell position (top-left, pixels) inside the level. */
+/** Keeps an object of `widthTiles` tiles (top-left, pixels) fully inside the level. */
 export function clampToLevel(
   x: number,
   y: number,
   level: Level,
   tileSize: number,
+  widthTiles = 1,
 ): { x: number; y: number } {
-  const maxX = (level.widthTiles - 1) * tileSize;
+  const maxX = Math.max(0, (level.widthTiles - widthTiles) * tileSize);
   const maxY = (level.heightTiles - 1) * tileSize;
   return { x: Math.min(maxX, Math.max(0, x)), y: Math.min(maxY, Math.max(0, y)) };
 }
 
-function widthInTiles(obj: PlacedObject): number {
+/** Width in tiles: platforms span `widthTiles`, everything else one tile. */
+export function widthInTiles(obj: Pick<PlacedObject, 'type' | 'props'>): number {
   const w = obj.type === 'platform' ? obj.props['widthTiles'] : 1;
   return typeof w === 'number' ? w : 1;
 }
