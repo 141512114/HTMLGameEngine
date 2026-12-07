@@ -1,0 +1,173 @@
+import { describe, expect, it } from 'vitest';
+import { FORMAT_VERSION } from '../../src/format/types';
+import {
+  DEFAULT_TILE_SIZE,
+  ProjectError,
+  createEmptyProject,
+  loadProject,
+} from '../../src/format/load';
+import { BLOCK_SPECS } from '../../src/blocks/specs';
+import { createDemoProject } from '../../examples/demo';
+
+function demo(): any {
+  return JSON.parse(JSON.stringify(createDemoProject()));
+}
+
+function errorKey(fn: () => unknown): string | undefined {
+  try {
+    fn();
+  } catch (e) {
+    expect(e).toBeInstanceOf(ProjectError);
+    return (e as ProjectError).key;
+  }
+  return undefined;
+}
+
+describe('loadProject', () => {
+  it('accepts the demo project', () => {
+    expect(loadProject(demo())).toEqual(createDemoProject());
+  });
+
+  it('rejects a project without levels', () => {
+    const raw = demo();
+    raw.levels = [];
+    expect(errorKey(() => loadProject(raw))).toBe('project.invalid');
+  });
+
+  it('adds builtin AssetRefs for block defaults missing from the assets', () => {
+    const raw = demo();
+    raw.assets = [];
+    raw.levels[0].tiles = raw.levels[0].tiles.map(() => null);
+    raw.levels[0].background = null;
+    raw.levels[1].tiles = raw.levels[1].tiles.map(() => null);
+    raw.levels[1].background = null;
+    raw.levels = raw.levels.slice(0, 1);
+    raw.levels[0].objects = [{ id: 'p1', type: 'player', x: 0, y: 0, props: {} }];
+    const id = BLOCK_SPECS.player.defaultAsset;
+    const assets = loadProject(raw).assets;
+    expect(assets.filter((a) => a.id === id)).toEqual([{ id, kind: 'builtin', builtinId: id }]);
+  });
+
+  it('never overwrites or duplicates an existing asset id', () => {
+    const raw = demo();
+    const ids = loadProject(raw).assets.map((a) => a.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('fills missing props with defaults', () => {
+    const raw = demo();
+    raw.levels[0].objects = [{ id: 'e1', type: 'enemy', x: 1, y: 1, props: {} }];
+    expect(loadProject(raw).levels[0]!.objects[0]!.props).toEqual({ speed: 2, turnAtEdges: true });
+  });
+
+  it('drops unknown props and unknown extra fields', () => {
+    const raw = demo();
+    raw.extra = 1;
+    raw.levels[0].objects = [
+      { id: 'c1', type: 'coin', x: 1, y: 1, props: { points: 5, bogus: 1 }, junk: true },
+    ];
+    const p = loadProject(raw) as any;
+    expect(p.extra).toBeUndefined();
+    expect(p.levels[0].objects[0].props).toEqual({ points: 5 });
+    expect(p.levels[0].objects[0].junk).toBeUndefined();
+  });
+
+  it('rejects newer format', () => {
+    const raw = demo();
+    raw.formatVersion = FORMAT_VERSION + 1;
+    expect(errorKey(() => loadProject(raw))).toBe('project.tooNew');
+  });
+
+  it('rejects garbage', () => {
+    const badLevel = demo();
+    badLevel.levels[0].tiles.pop();
+    const badType = demo();
+    badType.levels[0].objects.push({ id: 'x', type: 'dragon', x: 0, y: 0, props: {} });
+    const groundObject = demo();
+    groundObject.levels[0].objects.push({ id: 'x', type: 'ground', x: 0, y: 0, props: {} });
+    const badTile = demo();
+    badTile.levels[0].tiles[0] = 'nope';
+    const badAsset = demo();
+    badAsset.levels[0].objects.push({
+      id: 'x',
+      type: 'coin',
+      x: 0,
+      y: 0,
+      props: {},
+      asset: 'nope',
+    });
+    const badBackground = demo();
+    badBackground.levels[0].background = 'nope';
+    const noVersion = demo();
+    delete noVersion.formatVersion;
+    for (const raw of [
+      null,
+      'x',
+      {},
+      [],
+      badLevel,
+      badType,
+      groundObject,
+      badTile,
+      badAsset,
+      badBackground,
+      noVersion,
+    ]) {
+      expect(errorKey(() => loadProject(raw))).toBe('project.invalid');
+    }
+  });
+
+  it('clamps out-of-range props', () => {
+    const raw = demo();
+    raw.levels[0].objects = [
+      { id: 'p', type: 'player', x: 1, y: 1, props: { lives: 99 } },
+      { id: 'e', type: 'enemy', x: 5, y: 1, props: { speed: 7 } },
+    ];
+    const objs = loadProject(raw).levels[0]!.objects;
+    expect(objs[0]!.props.lives).toBe(9);
+    expect(objs[1]!.props.speed).toBe(3);
+  });
+});
+
+describe('migrations', () => {
+  it('applies migration v0 → v1', () => {
+    const raw = demo();
+    raw.formatVersion = 0;
+    const migrated = loadProject(raw, {
+      0: (p) => ({ ...p, meta: { ...p.meta, title: 'migrated' } }),
+    });
+    expect(migrated.meta.title).toBe('migrated');
+    expect(migrated.formatVersion).toBe(1);
+  });
+  it('rejects a version without migration path', () => {
+    const raw = demo();
+    raw.formatVersion = 0;
+    expect(errorKey(() => loadProject(raw))).toBe('project.invalid');
+  });
+});
+
+describe('loadProject fixed stage-1 settings', () => {
+  it('overrides tileSize, width and height regardless of the file', () => {
+    const raw = demo();
+    raw.settings.tileSize = 32;
+    raw.settings.width = 800;
+    raw.settings.height = 600;
+    const p = loadProject(raw);
+    expect(p.settings.tileSize).toBe(DEFAULT_TILE_SIZE);
+    expect(p.settings.width).toBe(480);
+    expect(p.settings.height).toBe(270);
+  });
+});
+
+describe('createEmptyProject', () => {
+  it('creates a valid empty project', () => {
+    const p = createEmptyProject('Test');
+    expect(p.formatVersion).toBe(FORMAT_VERSION);
+    expect(p.meta.title).toBe('Test');
+    expect(p.settings.width).toBe(480);
+    expect(p.settings.height).toBe(270);
+    expect(p.levels).toHaveLength(1);
+    expect(p.levels[0]!.tiles.length).toBe(600);
+    expect(loadProject(JSON.parse(JSON.stringify(p)))).toEqual(p);
+  });
+});

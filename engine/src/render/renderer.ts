@@ -1,0 +1,9 @@
+import type { ImageAsset } from '../assets/images';
+
+export interface Renderer {
+  begin(clearColor: string): void;
+  drawFrame(img: ImageAsset, frame: number, x: number, y: number, flipX: boolean): void;
+  fillRect(x: number, y: number, w: number, h: number, color: string): void;
+  text(s: string, x: number, y: number, align: 'left' | 'center'): void;
+  end(): void;
+}

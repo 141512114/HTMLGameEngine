@@ -1,0 +1,255 @@
+import { TILE_SIZE } from '../assets/manifest';
+import { BLOCK_SPECS } from '../blocks/specs';
+import type { PropSpec } from '../blocks/specs';
+import type { TextKey } from '../i18n/de';
+import { t } from '../i18n/de';
+import { FORMAT_VERSION } from './types';
+import type {
+  Animation,
+  AssetRef,
+  BlockType,
+  KeyBindings,
+  Level,
+  Level3,
+  PlacedObject,
+  ProjectFile,
+  PropValue,
+  Settings,
+} from './types';
+
+/** Single source: the tile size of the bundled Kenney sheet. */
+export const DEFAULT_TILE_SIZE = TILE_SIZE;
+
+export const DEFAULT_WIDTH = 480;
+export const DEFAULT_HEIGHT = 270;
+
+export class ProjectError extends Error {
+  constructor(readonly key: TextKey) {
+    super(t(key));
+    this.name = 'ProjectError';
+  }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type Migrations = Record<number, (p: any) => any>;
+export const MIGRATIONS: Migrations = {}; // empty until the format changes
+
+const DEFAULT_KEYS: KeyBindings = {
+  left: ['ArrowLeft', 'KeyA'],
+  right: ['ArrowRight', 'KeyD'],
+  jump: ['Space', 'ArrowUp', 'KeyW'],
+};
+
+const invalid = (): never => {
+  throw new ProjectError('project.invalid');
+};
+
+type Obj = Record<string, unknown>;
+
+function isObj(v: unknown): v is Obj {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+function str(v: unknown): string {
+  return typeof v === 'string' ? v : invalid();
+}
+function num(v: unknown): number {
+  return typeof v === 'number' && Number.isFinite(v) ? v : invalid();
+}
+function posInt(v: unknown): number {
+  const n = num(v);
+  return Number.isInteger(n) && n > 0 ? n : invalid();
+}
+function arr(v: unknown): unknown[] {
+  return Array.isArray(v) ? v : invalid();
+}
+function clamp(n: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, n));
+}
+function level3(v: unknown, fallback: Level3): Level3 {
+  return typeof v === 'number' && Number.isFinite(v)
+    ? (clamp(Math.round(v), 1, 3) as Level3)
+    : fallback;
+}
+
+function migrate(raw: unknown, migrations: Migrations): unknown {
+  if (!isObj(raw)) return invalid();
+  const version = raw.formatVersion;
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 0) return invalid();
+  if (version > FORMAT_VERSION) throw new ProjectError('project.tooNew');
+  let current: unknown = raw;
+  for (let v = version; v < FORMAT_VERSION; v++) {
+    const step = migrations[v];
+    if (!step) return invalid();
+    current = step(current);
+  }
+  return current;
+}
+
+function loadKeys(v: unknown): KeyBindings {
+  if (v === undefined) return structuredClone(DEFAULT_KEYS);
+  if (!isObj(v)) return invalid();
+  const list = (x: unknown): string[] => arr(x).map(str);
+  return { left: list(v.left), right: list(v.right), jump: list(v.jump) };
+}
+
+function loadSettings(v: unknown): Settings {
+  if (!isObj(v)) return invalid();
+  return {
+    // Stage 1: resolution and tile size are fixed; whatever the file says is overwritten.
+    width: DEFAULT_WIDTH,
+    height: DEFAULT_HEIGHT,
+    tileSize: DEFAULT_TILE_SIZE,
+    gravity: level3(v.gravity, 2),
+    keys: loadKeys(v.keys),
+  };
+}
+
+function loadAnimation(v: unknown): Animation {
+  if (!isObj(v)) return invalid();
+  const fps = num(v.fps);
+  if (fps <= 0) invalid();
+  return {
+    frames: arr(v.frames).map((f) => {
+      const n = num(f);
+      return Number.isInteger(n) && n >= 0 ? n : invalid();
+    }),
+    fps,
+  };
+}
+
+function loadAsset(v: unknown): AssetRef {
+  if (!isObj(v)) return invalid();
+  const id = str(v.id);
+  if (v.kind === 'builtin') return { id, kind: 'builtin', builtinId: str(v.builtinId) };
+  if (v.kind === 'image') {
+    if (!isObj(v.animations)) return invalid();
+    const animations: Record<string, Animation> = {};
+    for (const [name, anim] of Object.entries(v.animations)) animations[name] = loadAnimation(anim);
+    return {
+      id,
+      kind: 'image',
+      name: str(v.name),
+      dataUrl: str(v.dataUrl),
+      frameWidth: posInt(v.frameWidth),
+      frameHeight: posInt(v.frameHeight),
+      animations,
+    };
+  }
+  return invalid();
+}
+
+function loadProp(spec: PropSpec, v: unknown): PropValue {
+  const d = spec.default;
+  switch (spec.kind) {
+    case 'level3':
+      return level3(v, d as Level3);
+    case 'int':
+      return typeof v === 'number' && Number.isFinite(v)
+        ? clamp(Math.round(v), spec.min ?? -Infinity, spec.max ?? Infinity)
+        : d;
+    case 'bool':
+      return typeof v === 'boolean' ? v : d;
+    case 'choice':
+      return typeof v === 'string' && spec.options?.some((o) => o.value === v) ? v : d;
+  }
+}
+
+function loadObject(v: unknown, assetIds: Set<string>): PlacedObject {
+  if (!isObj(v)) return invalid();
+  const type = str(v.type);
+  if (type === 'ground' || !Object.hasOwn(BLOCK_SPECS, type)) return invalid();
+  const spec = BLOCK_SPECS[type as BlockType];
+  const given = isObj(v.props) ? v.props : v.props === undefined ? {} : invalid();
+  const props: Record<string, PropValue> = {};
+  for (const p of spec.props) props[p.key] = loadProp(p, given[p.key]);
+  const obj: PlacedObject = {
+    id: str(v.id),
+    type: type as PlacedObject['type'],
+    x: num(v.x),
+    y: num(v.y),
+    props,
+  };
+  if (v.asset !== undefined) {
+    const asset = str(v.asset);
+    if (!assetIds.has(asset)) invalid();
+    obj.asset = asset;
+  }
+  return obj;
+}
+
+function assetOrNull(v: unknown, assetIds: Set<string>): string | null {
+  if (v === null) return null;
+  const id = str(v);
+  return assetIds.has(id) ? id : invalid();
+}
+
+function loadLevel(v: unknown, assetIds: Set<string>): Level {
+  if (!isObj(v)) return invalid();
+  const widthTiles = posInt(v.widthTiles);
+  const heightTiles = posInt(v.heightTiles);
+  const tiles = arr(v.tiles).map((tile) => assetOrNull(tile, assetIds));
+  if (tiles.length !== widthTiles * heightTiles) invalid();
+  return {
+    id: str(v.id),
+    name: str(v.name),
+    widthTiles,
+    heightTiles,
+    tiles,
+    objects: arr(v.objects).map((o) => loadObject(o, assetIds)),
+    background: assetOrNull(v.background, assetIds),
+    music: v.music === null ? null : str(v.music),
+  };
+}
+
+/** One builtin AssetRef per distinct block default asset, so default-looking blocks always resolve. */
+function defaultAssets(): AssetRef[] {
+  const ids = new Set(Object.values(BLOCK_SPECS).map((spec) => spec.defaultAsset));
+  return [...ids].map((id) => ({ id, kind: 'builtin', builtinId: id }));
+}
+
+export function loadProject(raw: unknown, migrations: Migrations = MIGRATIONS): ProjectFile {
+  const p = migrate(raw, migrations);
+  if (!isObj(p) || !isObj(p.meta)) return invalid();
+  const assets = arr(p.assets).map(loadAsset);
+  const assetIds = new Set(assets.map((a) => a.id));
+  if (assetIds.size !== assets.length) invalid();
+  const levels = arr(p.levels).map((l) => loadLevel(l, assetIds));
+  for (const ref of defaultAssets()) if (!assetIds.has(ref.id)) assets.push(ref);
+  if (levels.length === 0) invalid();
+  return {
+    formatVersion: FORMAT_VERSION,
+    meta: { title: str(p.meta.title) },
+    settings: loadSettings(p.settings),
+    assets,
+    levels,
+  };
+}
+
+export function createEmptyProject(title: string): ProjectFile {
+  const widthTiles = 40;
+  const heightTiles = 15;
+  return {
+    formatVersion: FORMAT_VERSION,
+    meta: { title },
+    settings: {
+      width: DEFAULT_WIDTH,
+      height: DEFAULT_HEIGHT,
+      tileSize: DEFAULT_TILE_SIZE,
+      gravity: 2,
+      keys: structuredClone(DEFAULT_KEYS),
+    },
+    assets: defaultAssets(),
+    levels: [
+      {
+        id: 'level-1',
+        name: t('level.first'),
+        widthTiles,
+        heightTiles,
+        tiles: new Array<string | null>(widthTiles * heightTiles).fill(null),
+        objects: [],
+        background: null,
+        music: null,
+      },
+    ],
+  };
+}

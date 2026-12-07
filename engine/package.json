@@ -1,0 +1,19 @@
+{
+  "name": "@hge/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite dev --open /dev/index.html",
+    "build": "vite build",
+    "build:runtime": "vite build --config vite.runtime.config.ts",
+    "build:demo": "vite build && vite build --config vite.runtime.config.ts && node scripts/build-demo.mjs",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "jsdom": "^27.0.0",
+    "vite": "^8.0.0",
+    "vitest": "^5.0.0"
+  }
+}
