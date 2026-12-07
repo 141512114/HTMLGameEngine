@@ -9,7 +9,7 @@ const TS = 18;
 function makeLevel(): Level {
   const w = 10;
   const h = 6;
-  const tiles: (string | null)[] = new Array(w * h).fill(null);
+  const tiles: (string | null)[] = new Array<string | null>(w * h).fill(null);
   for (let x = 0; x < w; x++) tiles[5 * w + x] = 'g';
   tiles[3 * w + 7] = 'g';
   tiles[4 * w + 7] = 'g';

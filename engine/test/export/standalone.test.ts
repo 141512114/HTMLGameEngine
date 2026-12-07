@@ -29,8 +29,8 @@ describe('buildStandaloneHtml', () => {
     const { project, html } = build();
     const doc = new DOMParser().parseFromString(html, 'text/html');
     expect(doc.title).toBe(TITLE);
-    expect(JSON.parse(doc.getElementById('game-data')!.textContent!)).toEqual(project);
-    expect(JSON.parse(doc.getElementById('game-files')!.textContent!)).toEqual({
+    expect(JSON.parse(doc.getElementById('game-data')?.textContent ?? '')).toEqual(project);
+    expect(JSON.parse(doc.getElementById('game-files')?.textContent ?? '')).toEqual({
       'a.png': 'data:image/png;base64,AAAA',
     });
     expect(doc.getElementById('game')!.tagName).toBe('CANVAS');

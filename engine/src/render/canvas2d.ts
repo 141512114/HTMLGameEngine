@@ -1,4 +1,3 @@
-import type { ImageAsset } from '../assets/images';
 import type { Renderer } from './renderer';
 
 /** Draws in game pixels; the canvas is scaled by an integer factor that fits the window, smoothing off. */

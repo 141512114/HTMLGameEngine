@@ -18,7 +18,23 @@ export default tseslint.config(
     },
   },
   {
+    // load.test.ts deliberately mutates untyped raw JSON to feed the loader broken input.
+    files: ['engine/test/format/load.test.ts'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
+    },
+  },
+  {
     files: ['**/*.js', '**/*.mjs'],
     ...tseslint.configs.disableTypeChecked,
+    // Node scripts: declare the few globals they use (no extra dependency for `globals`).
+    languageOptions: {
+      ...tseslint.configs.disableTypeChecked.languageOptions,
+      globals: { URL: 'readonly', console: 'readonly' },
+    },
   },
 );
