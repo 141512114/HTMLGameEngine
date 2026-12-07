@@ -1,0 +1,85 @@
+import { getBlock, hasBlock } from '../blocks/registry';
+import '../blocks/player'; // Task 6 replaces this with `import '../blocks/index'`
+import { emptyInput, type InputState } from '../core/input';
+import type { Level, ProjectFile, Settings } from '../format/types';
+import type { Solid } from './collide';
+import type { Entity } from './entity';
+import { Tilemap } from './tilemap';
+
+export type SoundName = 'jump' | 'coin' | 'hit' | 'stomp' | 'goal';
+export type GameEvent =
+  | { kind: 'coin'; points: number }
+  | { kind: 'life-lost' }
+  | { kind: 'level-complete' }
+  | { kind: 'sound'; name: SoundName };
+
+export class World {
+  readonly settings: Settings;
+  readonly tilemap: Tilemap;
+  readonly level: Level;
+  readonly entities: Entity[] = [];
+  readonly player: Entity | null = null;
+  input: InputState = emptyInput();
+  private events: GameEvent[] = [];
+  private dead = false;
+
+  constructor(project: ProjectFile, levelIndex: number) {
+    const level = project.levels[levelIndex];
+    if (!level) throw new Error(`Level ${levelIndex} does not exist`);
+    this.level = level;
+    this.settings = project.settings;
+    this.tilemap = new Tilemap(level, project.settings.tileSize);
+    for (const obj of level.objects) {
+      if (!hasBlock(obj.type)) continue; // not registered (yet)
+      if (obj.type === 'player' && this.player) continue; // only the first player counts
+      const entity = getBlock(obj.type).create(obj, this);
+      this.entities.push(entity);
+      if (obj.type === 'player') this.player = entity;
+    }
+    // The player always updates first.
+    if (this.player) this.entities.sort((a, b) => Number(b === this.player) - Number(a === this.player));
+  }
+
+  /** Entities report game events (coin, sound, ...) through this. */
+  emit(event: GameEvent): void {
+    this.events.push(event);
+  }
+
+  solids(): Solid[] {
+    const out: Solid[] = [];
+    for (const e of this.entities) if (e.solid && !e.removed) out.push(e.solid);
+    return out;
+  }
+
+  step(input: InputState): GameEvent[] {
+    this.input = input;
+    this.events = [];
+    const player = this.player;
+    const prevBottom = player ? player.y + player.h : 0;
+    const playerActive = player !== null && !this.dead;
+
+    for (const e of this.entities) {
+      if (e === player && !playerActive) continue;
+      if (!e.removed) e.update(this);
+    }
+
+    if (player && playerActive) {
+      const stomp = (o: Entity): boolean => player.vy > 0 && prevBottom <= o.y;
+      for (const o of this.entities) {
+        if (o === player || o.removed || !o.onPlayerTouch) continue;
+        const hit = player.x < o.x + o.w && player.x + player.w > o.x && player.y < o.y + o.h && player.y + player.h > o.y;
+        if (hit) o.onPlayerTouch(this, player, stomp(o));
+      }
+    }
+
+    for (let i = this.entities.length - 1; i >= 0; i--) {
+      if (this.entities[i]?.removed) this.entities.splice(i, 1);
+    }
+
+    if (player && playerActive && player.y > this.tilemap.heightPx) {
+      this.dead = true; // reported once; the game restarts the level with a new World
+      this.emit({ kind: 'life-lost' });
+    }
+    return this.events;
+  }
+}
