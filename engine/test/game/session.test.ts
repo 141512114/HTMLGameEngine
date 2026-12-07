@@ -86,6 +86,7 @@ describe('GameSession', () => {
     runUntilDeath(s);
     expect(s.screen).toBe('game-over');
     s.step(inp([], ['jump']));
+    expect(s.levelIndex).toBe(1);
     expect(s.lives).toBe(1);
   });
 

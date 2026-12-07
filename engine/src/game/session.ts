@@ -8,7 +8,7 @@ export type Screen = 'playing' | 'game-over' | 'won' | 'no-player';
 /**
  * Game flow: lives, level progression and end screens.
  * In `game-over` and `won` the world is not stepped; a pressed `jump` restarts
- * from level 0 with the lives of the start level and score 0 (in `won` this is a simple replay).
+ * from the start level with that level's lives and score 0 (in `won` this is a simple replay).
  */
 export class GameSession {
   private _world: World;
@@ -89,7 +89,7 @@ export class GameSession {
     this._score = 0;
     this.levelStartScore = 0;
     this._lives = this.fullLives();
-    this.loadLevel(0);
+    this.loadLevel(this.startLevel);
   }
 
   private fullLives(): number {
