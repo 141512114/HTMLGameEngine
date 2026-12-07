@@ -11,11 +11,11 @@ export type Screen = 'playing' | 'game-over' | 'won' | 'no-player';
  * from level 0 with full lives and score 0 (in `won` this is a simple replay).
  */
 export class GameSession {
-  world: World;
-  screen: Screen = 'playing';
-  score = 0;
-  lives: number;
-  levelIndex: number;
+  private _world: World;
+  private _screen: Screen = 'playing';
+  private _score = 0;
+  private _lives: number;
+  private _levelIndex: number;
   private levelStartScore = 0;
 
   constructor(
@@ -23,54 +23,70 @@ export class GameSession {
     startLevel = 0,
   ) {
     const last = Math.max(0, project.levels.length - 1);
-    this.levelIndex = Math.min(Math.max(0, Math.trunc(startLevel) || 0), last);
-    this.lives = this.fullLives();
-    this.world = new World(project, this.levelIndex);
+    this._levelIndex = Math.min(Math.max(0, Math.trunc(startLevel) || 0), last);
+    this._lives = this.fullLives();
+    this._world = new World(project, this._levelIndex);
     this.updateScreen();
   }
 
+  get world(): World {
+    return this._world;
+  }
+  get screen(): Screen {
+    return this._screen;
+  }
+  get score(): number {
+    return this._score;
+  }
+  get lives(): number {
+    return this._lives;
+  }
+  get levelIndex(): number {
+    return this._levelIndex;
+  }
+
   step(input: InputState): SoundName[] {
-    if (this.screen === 'no-player') return [];
-    if (this.screen === 'game-over' || this.screen === 'won') {
+    if (this._screen === 'no-player') return [];
+    if (this._screen === 'game-over' || this._screen === 'won') {
       if (input.pressed.has('jump')) this.restart();
       return [];
     }
     const sounds: SoundName[] = [];
     let lost = false;
     let complete = false;
-    for (const ev of this.world.step(input)) {
-      if (ev.kind === 'coin') this.score += ev.points;
+    for (const ev of this._world.step(input)) {
+      if (ev.kind === 'coin') this._score += ev.points;
       else if (ev.kind === 'sound') sounds.push(ev.name);
       else if (ev.kind === 'life-lost') lost = true;
       else complete = true;
     }
     if (lost) {
-      this.lives -= 1;
-      this.score = this.levelStartScore;
-      if (this.lives > 0) this.loadLevel(this.levelIndex);
-      else this.screen = 'game-over';
+      this._lives -= 1;
+      this._score = this.levelStartScore;
+      if (this._lives > 0) this.loadLevel(this._levelIndex);
+      else this._screen = 'game-over';
     } else if (complete) {
-      this.levelStartScore = this.score;
-      if (this.levelIndex + 1 < this.project.levels.length) this.loadLevel(this.levelIndex + 1);
-      else this.screen = 'won';
+      this.levelStartScore = this._score;
+      if (this._levelIndex + 1 < this.project.levels.length) this.loadLevel(this._levelIndex + 1);
+      else this._screen = 'won';
     }
     return sounds;
   }
 
   private loadLevel(index: number): void {
-    this.levelIndex = index;
-    this.world = new World(this.project, index);
+    this._levelIndex = index;
+    this._world = new World(this.project, index);
     this.updateScreen();
   }
 
   private updateScreen(): void {
-    this.screen = this.world.player ? 'playing' : 'no-player';
+    this._screen = this._world.player ? 'playing' : 'no-player';
   }
 
   private restart(): void {
-    this.score = 0;
+    this._score = 0;
     this.levelStartScore = 0;
-    this.lives = this.fullLives();
+    this._lives = this.fullLives();
     this.loadLevel(0);
   }
 
