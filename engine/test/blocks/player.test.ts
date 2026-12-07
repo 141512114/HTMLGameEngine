@@ -31,8 +31,8 @@ function setup(o: Opts = {}): { world: World; ts: number; floorY: number } {
   return { world: new World(project, 0), ts, floorY: FLOOR_ROW * ts };
 }
 
-function inp(held: Action[] = [], pressed: Action[] = [], released: Action[] = []): InputState {
-  return { held: new Set(held), pressed: new Set(pressed), released: new Set(released) };
+function inp(held: Action[] = [], pressed: Action[] = []): InputState {
+  return { held: new Set(held), pressed: new Set(pressed) };
 }
 const idle = emptyInput();
 
@@ -95,7 +95,7 @@ describe('player jump', () => {
     const { world, ts } = setup({ jumpHeight: 3 });
     settle(world);
     const y0 = world.player!.y;
-    const minY = runUp(world, (i) => (i === 0 ? inp(['jump'], ['jump']) : i === 1 ? inp([], [], ['jump']) : idle), 120);
+    const minY = runUp(world, (i) => (i === 0 ? inp(['jump'], ['jump']) : i === 1 ? inp() : idle), 120);
     expect((y0 - minY) / ts).toBeLessThan(0.6 * JUMP_HEIGHT[3]);
     expect(y0 - minY).toBeGreaterThan(0);
   });

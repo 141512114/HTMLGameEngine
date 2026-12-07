@@ -17,7 +17,7 @@ function key(target: EventTarget, type: string, code: string, repeat = false) {
 }
 
 describe('Input', () => {
-  it('reports pressed/held/released', () => {
+  it('reports pressed/held', () => {
     const t = new EventTarget();
     const input = new Input(t, keys);
     key(t, 'keydown', 'Space');
@@ -29,7 +29,6 @@ describe('Input', () => {
     expect(s.held.has('jump')).toBe(true);
     key(t, 'keyup', 'Space');
     s = input.snapshot();
-    expect(s.released.has('jump')).toBe(true);
     expect(s.held.size).toBe(0);
   });
 
@@ -51,7 +50,6 @@ describe('Input', () => {
     t.dispatchEvent(new Event('blur'));
     const s = input.snapshot();
     expect(s.held.size).toBe(0);
-    expect(s.released.has('right')).toBe(true);
   });
 
   it('ignores unbound keys', () => {
@@ -59,17 +57,16 @@ describe('Input', () => {
     const input = new Input(t, keys);
     key(t, 'keydown', 'KeyQ');
     const s = input.snapshot();
-    expect(s.held.size + s.pressed.size + s.released.size).toBe(0);
+    expect(s.held.size + s.pressed.size).toBe(0);
   });
 
-  it('press and release between snapshots shows in pressed and released, not held', () => {
+  it('press and release between snapshots shows in pressed, not held', () => {
     const t = new EventTarget();
     const input = new Input(t, keys);
     key(t, 'keydown', 'KeyA');
     key(t, 'keyup', 'KeyA');
     const s = input.snapshot();
     expect(s.pressed.has('left')).toBe(true);
-    expect(s.released.has('left')).toBe(true);
     expect(s.held.size).toBe(0);
   });
 
@@ -80,7 +77,7 @@ describe('Input', () => {
     key(t, 'keydown', 'Space');
     expect(input.snapshot().held.size).toBe(0);
     const e = emptyInput();
-    expect(e.held.size + e.pressed.size + e.released.size).toBe(0);
+    expect(e.held.size + e.pressed.size).toBe(0);
   });
 
   it('keeps an action held while another bound key is still down', () => {
@@ -92,11 +89,9 @@ describe('Input', () => {
     key(t, 'keyup', 'ArrowRight');
     let s = input.snapshot();
     expect(s.held.has('right')).toBe(true);
-    expect(s.released.has('right')).toBe(false);
     key(t, 'keyup', 'KeyD');
     s = input.snapshot();
     expect(s.held.has('right')).toBe(false);
-    expect(s.released.has('right')).toBe(true);
   });
 
   it('does not produce a new pressed when a second bound key goes down', () => {
@@ -116,6 +111,6 @@ describe('Input', () => {
     key(t, 'keydown', 'Space');
     input.dispose();
     const s = input.snapshot();
-    expect(s.held.size + s.pressed.size + s.released.size).toBe(0);
+    expect(s.held.size + s.pressed.size).toBe(0);
   });
 });

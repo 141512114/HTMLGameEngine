@@ -5,11 +5,10 @@ export type Action = 'left' | 'right' | 'jump';
 export interface InputState {
   held: ReadonlySet<Action>;
   pressed: ReadonlySet<Action>;
-  released: ReadonlySet<Action>;
 }
 
 export function emptyInput(): InputState {
-  return { held: new Set(), pressed: new Set(), released: new Set() };
+  return { held: new Set(), pressed: new Set() };
 }
 
 interface KeyLike {
@@ -23,7 +22,6 @@ const ACTIONS: Action[] = ['left', 'right', 'jump'];
 export class Input {
   private readonly codes = new Set<string>();
   private pressed = new Set<Action>();
-  private released = new Set<Action>();
 
   constructor(
     private readonly target: EventTarget,
@@ -34,15 +32,13 @@ export class Input {
     target.addEventListener('blur', this.onBlur);
   }
 
-  /** Returns the current state and clears pressed/released. */
+  /** Returns the current state and clears pressed. */
   snapshot(): InputState {
     const state: InputState = {
       held: new Set(this.heldActions()),
       pressed: this.pressed,
-      released: this.released,
     };
     this.pressed = new Set();
-    this.released = new Set();
     return state;
   }
 
@@ -52,7 +48,6 @@ export class Input {
     this.target.removeEventListener('blur', this.onBlur);
     this.codes.clear();
     this.pressed.clear();
-    this.released.clear();
   }
 
   private actionFor(code: string): Action | undefined {
@@ -79,12 +74,10 @@ export class Input {
     const action = this.actionFor(ev.code);
     if (!action) return;
     ev.preventDefault();
-    if (!this.codes.delete(ev.code)) return;
-    if (!this.isHeld(action)) this.released.add(action);
+    this.codes.delete(ev.code);
   };
 
   private readonly onBlur = (): void => {
-    for (const a of this.heldActions()) this.released.add(a);
     this.codes.clear();
   };
 
