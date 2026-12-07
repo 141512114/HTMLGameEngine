@@ -8,9 +8,18 @@
   ],
   "scripts": {
     "test": "npm run test --workspaces --if-present",
-    "build": "npm run build --workspaces --if-present"
+    "build": "npm run build --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "typecheck": "tsc -p engine --noEmit",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build:demo -w engine"
   },
   "devDependencies": {
-    "typescript": "~6.0.3"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
   }
 }
