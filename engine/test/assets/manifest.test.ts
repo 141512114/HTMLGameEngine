@@ -9,6 +9,7 @@ import {
   TILE_SIZE,
 } from '../../src/assets/manifest';
 import { usedFiles } from '../../src/assets/images';
+import { createEmptyProject } from '../../src/format/load';
 
 const DIR = new URL('../../assets/builtin/', import.meta.url);
 
@@ -56,5 +57,19 @@ describe('builtin manifest', () => {
     expect(files).toContain(BUILTIN_SHEETS['tiles']?.file);
     expect(files).toContain(BUILTIN_SHEETS['characters']?.file);
     for (const f of Object.values(BUILTIN_SOUNDS)) expect(files).toContain(f);
+  });
+
+  it('an empty project with a player uses the characters sheet via builtin defaults', () => {
+    const project = createEmptyProject('x');
+    project.levels[0]!.objects.push({
+      id: 'p1',
+      type: 'player',
+      x: 0,
+      y: 0,
+      props: {},
+    });
+    const id = BLOCK_SPECS.player.defaultAsset;
+    expect(project.assets.some((a) => a.id === id)).toBe(true);
+    expect(usedFiles(project)).toContain(BUILTIN_SHEETS['characters']?.file);
   });
 });

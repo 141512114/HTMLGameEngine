@@ -201,6 +201,12 @@ function loadLevel(v: unknown, assetIds: Set<string>): Level {
   };
 }
 
+/** One builtin AssetRef per distinct block default asset, so default-looking blocks always resolve. */
+function defaultAssets(): AssetRef[] {
+  const ids = new Set(Object.values(BLOCK_SPECS).map((spec) => spec.defaultAsset));
+  return [...ids].map((id) => ({ id, kind: 'builtin', builtinId: id }));
+}
+
 export function loadProject(raw: unknown, migrations: Migrations = MIGRATIONS): ProjectFile {
   const p = migrate(raw, migrations);
   if (!isObj(p) || !isObj(p.meta)) return invalid();
@@ -208,6 +214,7 @@ export function loadProject(raw: unknown, migrations: Migrations = MIGRATIONS): 
   const assetIds = new Set(assets.map((a) => a.id));
   if (assetIds.size !== assets.length) invalid();
   const levels = arr(p.levels).map((l) => loadLevel(l, assetIds));
+  for (const ref of defaultAssets()) if (!assetIds.has(ref.id)) assets.push(ref);
   if (levels.length === 0) invalid();
   return {
     formatVersion: FORMAT_VERSION,
@@ -231,7 +238,7 @@ export function createEmptyProject(title: string): ProjectFile {
       gravity: 2,
       keys: structuredClone(DEFAULT_KEYS),
     },
-    assets: [],
+    assets: defaultAssets(),
     levels: [
       {
         id: 'level-1',

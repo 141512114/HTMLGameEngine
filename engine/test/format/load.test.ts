@@ -6,6 +6,7 @@ import {
   createEmptyProject,
   loadProject,
 } from '../../src/format/load';
+import { BLOCK_SPECS } from '../../src/blocks/specs';
 import { createDemoProject } from '../../examples/demo';
 
 function demo(): any {
@@ -31,6 +32,26 @@ describe('loadProject', () => {
     const raw = demo();
     raw.levels = [];
     expect(errorKey(() => loadProject(raw))).toBe('project.invalid');
+  });
+
+  it('adds builtin AssetRefs for block defaults missing from the assets', () => {
+    const raw = demo();
+    raw.assets = [];
+    raw.levels[0].tiles = raw.levels[0].tiles.map(() => null);
+    raw.levels[0].background = null;
+    raw.levels[1].tiles = raw.levels[1].tiles.map(() => null);
+    raw.levels[1].background = null;
+    raw.levels = raw.levels.slice(0, 1);
+    raw.levels[0].objects = [{ id: 'p1', type: 'player', x: 0, y: 0, props: {} }];
+    const id = BLOCK_SPECS.player.defaultAsset;
+    const assets = loadProject(raw).assets;
+    expect(assets.filter((a) => a.id === id)).toEqual([{ id, kind: 'builtin', builtinId: id }]);
+  });
+
+  it('never overwrites or duplicates an existing asset id', () => {
+    const raw = demo();
+    const ids = loadProject(raw).assets.map((a) => a.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it('fills missing props with defaults', () => {
