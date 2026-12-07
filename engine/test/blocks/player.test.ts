@@ -3,7 +3,7 @@ import { World } from '../../src/world/world';
 import { createEmptyProject } from '../../src/format/load';
 import { emptyInput, type Action, type InputState } from '../../src/core/input';
 import { FixedLoop } from '../../src/core/loop';
-import { GRAVITY, JUMP_HEIGHT, RUN_SPEED } from '../../src/blocks/physics';
+import { COYOTE_STEPS, GRAVITY, JUMP_HEIGHT, RUN_SPEED } from '../../src/blocks/physics';
 import type { Level3, ProjectFile } from '../../src/format/types';
 
 const W = 30;
@@ -125,13 +125,17 @@ describe('coyote time and jump buffer', () => {
     return p.vy < 0;
   }
   it('jumps 5 steps after leaving the edge', () => expect(offEdge(5)).toBe(true));
+  it('coyote boundary follows COYOTE_STEPS', () => {
+    expect(offEdge(COYOTE_STEPS - 1)).toBe(true);
+    expect(offEdge(COYOTE_STEPS)).toBe(false);
+  });
   it('does not jump 8 steps after leaving the edge', () => expect(offEdge(8)).toBe(false));
 
   function landingStep(): number {
-    const { world } = setup({ playerRow: 10 });
+    const { world, ts } = setup({ playerRow: 10 });
     for (let n = 1; n < 200; n++) {
       world.step(idle);
-      if (world.player!.vy === 0 && world.player!.y > 10 * 18 + 10) return n;
+      if (world.player!.vy === 0 && world.player!.y > 10 * ts + ts / 2) return n;
     }
     throw new Error('never landed');
   }
@@ -140,6 +144,22 @@ describe('coyote time and jump buffer', () => {
     const { world } = setup({ playerRow: 10 });
     for (let n = 1; n <= land; n++) world.step(n === land - 5 ? inp(['jump'], ['jump']) : idle);
     expect(world.player!.vy).toBeLessThan(0);
+  });
+  it('a buffered landing jump does not allow a second jump', () => {
+    const land = landingStep();
+    const { world } = setup({ playerRow: 10 });
+    let sounds = 0;
+    let resets = 0;
+    let prevVy = 0;
+    for (let n = 1; n <= land + 6; n++) {
+      const pressed = n === land - 5 || n > land;
+      const ev = world.step(pressed ? inp(['jump'], ['jump']) : idle);
+      sounds += ev.filter((e) => e.kind === 'sound' && e.name === 'jump').length;
+      if (n > land && world.player!.vy < prevVy - 1) resets++;
+      prevVy = world.player!.vy;
+    }
+    expect(sounds).toBe(1);
+    expect(resets).toBe(0);
   });
   it('a jump pressed 8 steps before landing does not', () => {
     const land = landingStep();

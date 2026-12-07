@@ -82,7 +82,10 @@ function create(obj: PlacedObject, world: World): Entity {
       if (e.vy >= 0) jumping = false;
       grounded = res.onGround;
       ground = res.groundSolid;
-      if (res.onGround && buffer > 0) jump(); // buffered press: jump on the landing step
+      if (res.onGround && buffer > 0) {
+        jump(); // buffered press: jump on the landing step
+        grounded = false; // already rising: no coyote refill, no second jump
+      }
 
       e.anim = !grounded ? (e.vy < 0 ? 'jump' : 'fall') : Math.abs(e.vx) > 1 ? 'run' : 'idle';
     },
