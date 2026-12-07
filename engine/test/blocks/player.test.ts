@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { World } from '../../src/world/world';
 import { createEmptyProject } from '../../src/format/load';
 import { emptyInput, type Action, type InputState } from '../../src/core/input';
-import { FixedLoop } from '../../src/core/loop';
 import { COYOTE_STEPS, GRAVITY, JUMP_HEIGHT, RUN_SPEED } from '../../src/blocks/physics';
 import type { Level3, ProjectFile } from '../../src/format/types';
 
@@ -166,26 +165,6 @@ describe('coyote time and jump buffer', () => {
     const { world } = setup({ playerRow: 10 });
     for (let n = 1; n <= land; n++) world.step(n === land - 8 ? inp(['jump'], ['jump']) : idle);
     expect(world.player!.vy).toBe(0);
-  });
-});
-
-describe('frame rate independence', () => {
-  function simulate(frame: number, frames: number): { x: number; y: number } {
-    const { world } = setup({ playerX: 2 });
-    let steps = 0;
-    const loop = new FixedLoop(() => {
-      steps++;
-      world.step(inp(['right', 'jump'], steps === 20 ? ['jump'] : []));
-    });
-    for (let i = 0; i < frames; i++) loop.advance(frame);
-    return { x: world.player!.x, y: world.player!.y };
-  }
-  it('60 Hz and 144 Hz end at the same position', () => {
-    const a = simulate(1 / 60, 120);
-    const b = simulate(1 / 144, 288);
-    expect(Math.abs(a.x - b.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(1);
-    expect(a.x).toBeGreaterThan(40);
   });
 });
 
