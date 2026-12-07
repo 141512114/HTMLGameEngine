@@ -1,5 +1,6 @@
 import { BLOCK_SPECS } from '../src/blocks/specs';
 import { DEFAULT_TILE_SIZE } from '../src/format/load';
+import { t } from '../src/i18n/de';
 import { FORMAT_VERSION } from '../src/format/types';
 import type {
   AssetRef,
@@ -75,7 +76,7 @@ function makeLevel(
 export function createDemoProject(): ProjectFile {
   const assets: AssetRef[] = DEMO_BUILTIN_IDS.map((id) => ({ id, kind: 'builtin', builtinId: id }));
   const ground = H - 2; // row of the grass surface
-  const level1 = makeLevel('level-1', 'Wiese', [20, 21], (set) => {
+  const level1 = makeLevel('level-1', t('demo.level1'), [20, 21], (set) => {
     set('player', 2, ground - 1);
     set('platform', 12, ground - 3);
     set('platform', 24, ground - 4, { move: 'horizontal', distanceTiles: 3 });
@@ -85,7 +86,7 @@ export function createDemoProject(): ProjectFile {
     set('deco', 9, ground - 1);
     set('goal', 55, ground - 1);
   });
-  const level2 = makeLevel('level-2', 'Schlucht', [15, 16, 17, 30, 31], (set) => {
+  const level2 = makeLevel('level-2', t('demo.level2'), [15, 16, 17, 30, 31], (set) => {
     set('player', 2, ground - 1);
     set('platform', 14, ground - 3, { widthTiles: 5, oneWay: true });
     set('platform', 29, ground - 3, { move: 'vertical', distanceTiles: 2 });
@@ -97,7 +98,7 @@ export function createDemoProject(): ProjectFile {
   });
   return {
     formatVersion: FORMAT_VERSION,
-    meta: { title: 'Beispielspiel' },
+    meta: { title: t('demo.title') },
     settings: {
       width: 480,
       height: 270,
