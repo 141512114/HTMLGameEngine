@@ -1,3 +1,4 @@
+import { TILE_SIZE } from '../assets/manifest';
 import { BLOCK_SPECS } from '../blocks/specs';
 import type { PropSpec } from '../blocks/specs';
 import type { TextKey } from '../i18n/de';
@@ -7,8 +8,8 @@ import type {
   Animation, AssetRef, BlockType, KeyBindings, Level, Level3, PlacedObject, ProjectFile, PropValue, Settings,
 } from './types';
 
-/** Single source for the default tile size (Task 8 may change it to match the asset sheet). */
-export const DEFAULT_TILE_SIZE = 18;
+/** Single source: the tile size of the bundled Kenney sheet. */
+export const DEFAULT_TILE_SIZE = TILE_SIZE;
 
 export const DEFAULT_WIDTH = 480;
 export const DEFAULT_HEIGHT = 270;
