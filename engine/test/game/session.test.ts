@@ -8,16 +8,35 @@ const W = 30;
 const H = 15;
 const FLOOR_ROW = 10;
 
-function level(id: string, objects: (ts: number) => PlacedObject[], floor = true): (ts: number) => Level {
+function level(
+  id: string,
+  objects: (ts: number) => PlacedObject[],
+  floor = true,
+): (ts: number) => Level {
   return (ts) => {
     const tiles: (string | null)[] = new Array<string | null>(W * H).fill(null);
     if (floor) for (let x = 0; x < W; x++) tiles[FLOOR_ROW * W + x] = 'g';
-    return { id, name: id, widthTiles: W, heightTiles: H, tiles, objects: objects(ts), background: null, music: null };
+    return {
+      id,
+      name: id,
+      widthTiles: W,
+      heightTiles: H,
+      tiles,
+      objects: objects(ts),
+      background: null,
+      music: null,
+    };
   };
 }
 
 function player(ts: number, id = 'p', x = 3, lives = 3): PlacedObject {
-  return { id, type: 'player', x: x * ts, y: (FLOOR_ROW - 1) * ts, props: { speed: 2, jumpHeight: 2, lives } };
+  return {
+    id,
+    type: 'player',
+    x: x * ts,
+    y: (FLOOR_ROW - 1) * ts,
+    props: { speed: 2, jumpHeight: 2, lives },
+  };
 }
 function coin(ts: number, x: number): PlacedObject {
   return { id: `c${x}`, type: 'coin', x: x * ts, y: (FLOOR_ROW - 1) * ts, props: { points: 10 } };
@@ -73,10 +92,12 @@ describe('GameSession', () => {
   });
 
   it('keeps carried-over score after a death in a later level', () => {
-    const s = new GameSession(project(
-      level('a', (ts) => [player(ts), goal(ts, 3), coin(ts, 3)]),
-      level('b', (ts) => [player(ts), coin(ts, 3)], false),
-    ));
+    const s = new GameSession(
+      project(
+        level('a', (ts) => [player(ts), goal(ts, 3), coin(ts, 3)]),
+        level('b', (ts) => [player(ts), coin(ts, 3)], false),
+      ),
+    );
     s.step(idle);
     expect(s.levelIndex).toBe(1);
     expect(s.score).toBe(10);
@@ -102,10 +123,12 @@ describe('GameSession', () => {
   });
 
   it('goal in level 1 of 2 -> levelIndex 1, goal in level 2 -> won', () => {
-    const s = new GameSession(project(
-      level('a', (ts) => [player(ts), goal(ts, 3)]),
-      level('b', (ts) => [player(ts), goal(ts, 3)]),
-    ));
+    const s = new GameSession(
+      project(
+        level('a', (ts) => [player(ts), goal(ts, 3)]),
+        level('b', (ts) => [player(ts), goal(ts, 3)]),
+      ),
+    );
     const sounds = s.step(idle);
     expect(sounds).toContain('goal');
     expect(s.levelIndex).toBe(1);
@@ -132,7 +155,9 @@ describe('GameSession', () => {
   });
 
   it('with two players only the first moves', () => {
-    const s = new GameSession(project(level('a', (ts) => [player(ts, 'p1', 3), player(ts, 'p2', 10)])));
+    const s = new GameSession(
+      project(level('a', (ts) => [player(ts, 'p1', 3), player(ts, 'p2', 10)])),
+    );
     const second = s.world.entities.filter((e) => e.type === 'player');
     expect(second).toHaveLength(1);
     const x = s.world.player!.x;
@@ -142,7 +167,10 @@ describe('GameSession', () => {
   });
 
   it('startLevel is clamped to the valid range', () => {
-    const p = project(level('a', (ts) => [player(ts)]), level('b', (ts) => [player(ts)]));
+    const p = project(
+      level('a', (ts) => [player(ts)]),
+      level('b', (ts) => [player(ts)]),
+    );
     expect(new GameSession(p, 1).levelIndex).toBe(1);
     expect(new GameSession(p, 99).levelIndex).toBe(1);
     expect(new GameSession(p, -3).levelIndex).toBe(0);

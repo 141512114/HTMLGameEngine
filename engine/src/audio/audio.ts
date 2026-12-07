@@ -14,13 +14,15 @@ export class AudioPlayer {
       const ctx = this.context();
       if (!ctx) return;
       if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
-      void this.buffer(ctx, name).then((buf) => {
-        if (!buf) return;
-        const src = ctx.createBufferSource();
-        src.buffer = buf;
-        src.connect(ctx.destination);
-        src.start();
-      }).catch(() => undefined);
+      void this.buffer(ctx, name)
+        .then((buf) => {
+          if (!buf) return;
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start();
+        })
+        .catch(() => undefined);
     } catch {
       // audio is optional; never break the game loop
     }

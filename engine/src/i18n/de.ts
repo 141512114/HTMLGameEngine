@@ -43,5 +43,7 @@ export type TextKey = keyof typeof de;
 export function t(key: TextKey, vars?: Record<string, string | number>): string {
   const text: string = de[key];
   if (!vars) return text;
-  return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match));
+  return text.replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in vars ? String(vars[name]) : match,
+  );
 }

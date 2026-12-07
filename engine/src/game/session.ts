@@ -18,7 +18,10 @@ export class GameSession {
   levelIndex: number;
   private levelStartScore = 0;
 
-  constructor(private readonly project: ProjectFile, startLevel = 0) {
+  constructor(
+    private readonly project: ProjectFile,
+    startLevel = 0,
+  ) {
     const last = Math.max(0, project.levels.length - 1);
     this.levelIndex = Math.min(Math.max(0, Math.trunc(startLevel) || 0), last);
     this.lives = this.fullLives();
@@ -74,6 +77,8 @@ export class GameSession {
   private fullLives(): number {
     const player = this.project.levels[0]?.objects.find((o) => o.type === 'player');
     const lives = player?.props['lives'];
-    return typeof lives === 'number' ? lives : Number(BLOCK_SPECS.player.props.find((p) => p.key === 'lives')?.default);
+    return typeof lives === 'number'
+      ? lives
+      : Number(BLOCK_SPECS.player.props.find((p) => p.key === 'lives')?.default);
   }
 }

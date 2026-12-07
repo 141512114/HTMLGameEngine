@@ -1,7 +1,20 @@
 import type { Tilemap } from './tilemap';
 
-export interface Body { x: number; y: number; w: number; h: number; vx: number; vy: number }
-export interface Solid { x: number; y: number; w: number; h: number; oneWay: boolean }
+export interface Body {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  vx: number;
+  vy: number;
+}
+export interface Solid {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  oneWay: boolean;
+}
 export interface MoveResult {
   hitLeft: boolean;
   hitRight: boolean;
@@ -14,8 +27,20 @@ const EPS = 1e-6;
 const GROUND_PROBE = 1;
 
 /** Moves axis by axis (x, then y); mutates body.x/y and zeroes vx on a horizontal hit, vy on a vertical hit. */
-export function moveAndCollide(body: Body, dx: number, dy: number, map: Tilemap, solids: readonly Solid[]): MoveResult {
-  const res: MoveResult = { hitLeft: false, hitRight: false, hitTop: false, onGround: false, groundSolid: null };
+export function moveAndCollide(
+  body: Body,
+  dx: number,
+  dy: number,
+  map: Tilemap,
+  solids: readonly Solid[],
+): MoveResult {
+  const res: MoveResult = {
+    hitLeft: false,
+    hitRight: false,
+    hitTop: false,
+    onGround: false,
+    groundSolid: null,
+  };
   const ts = map.tileSize;
   const maxStep = ts / 2;
 
@@ -46,8 +71,10 @@ export function moveAndCollide(body: Body, dx: number, dy: number, map: Tilemap,
       let top = Infinity;
       let ground: Solid | null = null;
       for (const b of blockersY(body, map, solids, prevBottom)) {
-        if (b.top < top) { top = b.top; ground = b.solid; }
-        else if (b.top === top && b.solid) ground = b.solid;
+        if (b.top < top) {
+          top = b.top;
+          ground = b.solid;
+        } else if (b.top === top && b.solid) ground = b.solid;
       }
       if (top !== Infinity && body.y + body.h > top) {
         body.y = top - body.h;
@@ -58,7 +85,8 @@ export function moveAndCollide(body: Body, dx: number, dy: number, map: Tilemap,
       }
     } else {
       let bottom = -Infinity;
-      for (const b of blockersY(body, map, solids, Infinity, true)) bottom = Math.max(bottom, b.bottom);
+      for (const b of blockersY(body, map, solids, Infinity, true))
+        bottom = Math.max(bottom, b.bottom);
       if (bottom > body.y) {
         body.y = bottom;
         body.vy = 0;
@@ -78,12 +106,19 @@ export function moveAndCollide(body: Body, dx: number, dy: number, map: Tilemap,
       found = true;
       if (b.solid) ground = b.solid;
     }
-    if (found) { res.onGround = true; res.groundSolid = ground; }
+    if (found) {
+      res.onGround = true;
+      res.groundSolid = ground;
+    }
   }
   return res;
 }
 
-interface Blocker { top: number; bottom: number; solid: Solid | null }
+interface Blocker {
+  top: number;
+  bottom: number;
+  solid: Solid | null;
+}
 
 function overlaps(a: Body, x: number, y: number, w: number, h: number): boolean {
   return a.x + a.w > x + EPS && a.x < x + w - EPS && a.y + a.h > y + EPS && a.y < y + h - EPS;
@@ -108,7 +143,13 @@ function blockersX(body: Body, map: Tilemap, solids: readonly Solid[]): [number,
 }
 
 /** Vertical blockers; one-way solids only count when falling and the body was above them (prevBottom). */
-function blockersY(body: Body, map: Tilemap, solids: readonly Solid[], prevBottom: number, up = false): Blocker[] {
+function blockersY(
+  body: Body,
+  map: Tilemap,
+  solids: readonly Solid[],
+  prevBottom: number,
+  up = false,
+): Blocker[] {
   const ts = map.tileSize;
   const out: Blocker[] = [];
   const [tx0, tx1] = tileRange(body.x, body.x + body.w, ts);

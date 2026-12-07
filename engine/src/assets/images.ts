@@ -39,22 +39,36 @@ export async function loadImages(
     if (!p) sheets.set(file, (p = loadImage(resolveFile(file))));
     return p;
   };
-  const entries = await Promise.all(project.assets.map(async (a): Promise<[string, ImageAsset] | null> => {
-    if (a.kind === 'image') {
-      const image = await loadImage(a.dataUrl);
-      return [a.id, {
-        image, frameWidth: a.frameWidth, frameHeight: a.frameHeight,
-        columns: Math.max(1, Math.floor(image.width / a.frameWidth)), animations: a.animations,
-      }];
-    }
-    const def = BUILTIN_ASSETS[a.builtinId];
-    const sheet = def && BUILTIN_SHEETS[def.sheet];
-    if (!def || !sheet) return null;
-    const image = await sheetImage(sheet.file);
-    return [a.id, {
-      image, frameWidth: sheet.frameWidth, frameHeight: sheet.frameHeight,
-      columns: Math.max(1, Math.floor(image.width / sheet.frameWidth)), animations: def.animations,
-    }];
-  }));
+  const entries = await Promise.all(
+    project.assets.map(async (a): Promise<[string, ImageAsset] | null> => {
+      if (a.kind === 'image') {
+        const image = await loadImage(a.dataUrl);
+        return [
+          a.id,
+          {
+            image,
+            frameWidth: a.frameWidth,
+            frameHeight: a.frameHeight,
+            columns: Math.max(1, Math.floor(image.width / a.frameWidth)),
+            animations: a.animations,
+          },
+        ];
+      }
+      const def = BUILTIN_ASSETS[a.builtinId];
+      const sheet = def && BUILTIN_SHEETS[def.sheet];
+      if (!def || !sheet) return null;
+      const image = await sheetImage(sheet.file);
+      return [
+        a.id,
+        {
+          image,
+          frameWidth: sheet.frameWidth,
+          frameHeight: sheet.frameHeight,
+          columns: Math.max(1, Math.floor(image.width / sheet.frameWidth)),
+          animations: def.animations,
+        },
+      ];
+    }),
+  );
   return new Map(entries.filter((e): e is [string, ImageAsset] => e !== null));
 }

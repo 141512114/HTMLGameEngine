@@ -7,9 +7,19 @@ import { BLOCK_SPECS } from './specs';
 export function createDeco(obj: PlacedObject, world: World): Entity {
   const ts = world.settings.tileSize;
   return {
-    id: obj.id, type: 'deco', asset: obj.asset ?? BLOCK_SPECS.deco.defaultAsset, anim: 'idle', facing: 1,
-    removed: false, solid: null,
-    x: obj.x, y: obj.y, w: ts, h: ts, vx: 0, vy: 0,
+    id: obj.id,
+    type: 'deco',
+    asset: obj.asset ?? BLOCK_SPECS.deco.defaultAsset,
+    anim: 'idle',
+    facing: 1,
+    removed: false,
+    solid: null,
+    x: obj.x,
+    y: obj.y,
+    w: ts,
+    h: ts,
+    vx: 0,
+    vy: 0,
     update() {},
   };
 }

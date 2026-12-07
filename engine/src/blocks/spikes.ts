@@ -9,9 +9,19 @@ const H = 0.5; // bottom half of the cell
 export function createSpikes(obj: PlacedObject, world: World): Entity {
   const ts = world.settings.tileSize;
   return {
-    id: obj.id, type: 'spikes', asset: obj.asset ?? BLOCK_SPECS.spikes.defaultAsset, anim: 'idle', facing: 1,
-    removed: false, solid: null,
-    x: obj.x + (ts * (1 - W)) / 2, y: obj.y + ts * (1 - H), w: ts * W, h: ts * H, vx: 0, vy: 0,
+    id: obj.id,
+    type: 'spikes',
+    asset: obj.asset ?? BLOCK_SPECS.spikes.defaultAsset,
+    anim: 'idle',
+    facing: 1,
+    removed: false,
+    solid: null,
+    x: obj.x + (ts * (1 - W)) / 2,
+    y: obj.y + ts * (1 - H),
+    w: ts * W,
+    h: ts * H,
+    vx: 0,
+    vy: 0,
     update() {},
     onPlayerTouch(w) {
       w.die();

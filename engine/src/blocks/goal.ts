@@ -7,9 +7,19 @@ export function createGoal(obj: PlacedObject, world: World): Entity {
   const ts = world.settings.tileSize;
   let reached = false; // once per level instance
   return {
-    id: obj.id, type: 'goal', asset: obj.asset ?? BLOCK_SPECS.goal.defaultAsset, anim: 'idle', facing: 1,
-    removed: false, solid: null,
-    x: obj.x, y: obj.y, w: ts, h: ts, vx: 0, vy: 0,
+    id: obj.id,
+    type: 'goal',
+    asset: obj.asset ?? BLOCK_SPECS.goal.defaultAsset,
+    anim: 'idle',
+    facing: 1,
+    removed: false,
+    solid: null,
+    x: obj.x,
+    y: obj.y,
+    w: ts,
+    h: ts,
+    vx: 0,
+    vy: 0,
     update() {},
     onPlayerTouch(w) {
       if (reached) return;

@@ -5,7 +5,16 @@ import type { TextKey } from '../i18n/de';
 import { t } from '../i18n/de';
 import { FORMAT_VERSION } from './types';
 import type {
-  Animation, AssetRef, BlockType, KeyBindings, Level, Level3, PlacedObject, ProjectFile, PropValue, Settings,
+  Animation,
+  AssetRef,
+  BlockType,
+  KeyBindings,
+  Level,
+  Level3,
+  PlacedObject,
+  ProjectFile,
+  PropValue,
+  Settings,
 } from './types';
 
 /** Single source: the tile size of the bundled Kenney sheet. */
@@ -57,7 +66,9 @@ function clamp(n: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, n));
 }
 function level3(v: unknown, fallback: Level3): Level3 {
-  return typeof v === 'number' && Number.isFinite(v) ? (clamp(Math.round(v), 1, 3) as Level3) : fallback;
+  return typeof v === 'number' && Number.isFinite(v)
+    ? (clamp(Math.round(v), 1, 3) as Level3)
+    : fallback;
 }
 
 function migrate(raw: unknown, migrations: Migrations): unknown {
@@ -97,7 +108,13 @@ function loadAnimation(v: unknown): Animation {
   if (!isObj(v)) return invalid();
   const fps = num(v.fps);
   if (fps <= 0) invalid();
-  return { frames: arr(v.frames).map((f) => { const n = num(f); return Number.isInteger(n) && n >= 0 ? n : invalid(); }), fps };
+  return {
+    frames: arr(v.frames).map((f) => {
+      const n = num(f);
+      return Number.isInteger(n) && n >= 0 ? n : invalid();
+    }),
+    fps,
+  };
 }
 
 function loadAsset(v: unknown): AssetRef {
@@ -109,8 +126,13 @@ function loadAsset(v: unknown): AssetRef {
     const animations: Record<string, Animation> = {};
     for (const [name, anim] of Object.entries(v.animations)) animations[name] = loadAnimation(anim);
     return {
-      id, kind: 'image', name: str(v.name), dataUrl: str(v.dataUrl),
-      frameWidth: posInt(v.frameWidth), frameHeight: posInt(v.frameHeight), animations,
+      id,
+      kind: 'image',
+      name: str(v.name),
+      dataUrl: str(v.dataUrl),
+      frameWidth: posInt(v.frameWidth),
+      frameHeight: posInt(v.frameHeight),
+      animations,
     };
   }
   return invalid();
@@ -122,7 +144,9 @@ function loadProp(spec: PropSpec, v: unknown): PropValue {
     case 'level3':
       return level3(v, d as Level3);
     case 'int':
-      return typeof v === 'number' && Number.isFinite(v) ? clamp(Math.round(v), spec.min ?? -Infinity, spec.max ?? Infinity) : d;
+      return typeof v === 'number' && Number.isFinite(v)
+        ? clamp(Math.round(v), spec.min ?? -Infinity, spec.max ?? Infinity)
+        : d;
     case 'bool':
       return typeof v === 'boolean' ? v : d;
     case 'choice':
@@ -138,7 +162,13 @@ function loadObject(v: unknown, assetIds: Set<string>): PlacedObject {
   const given = isObj(v.props) ? v.props : v.props === undefined ? {} : invalid();
   const props: Record<string, PropValue> = {};
   for (const p of spec.props) props[p.key] = loadProp(p, given[p.key]);
-  const obj: PlacedObject = { id: str(v.id), type: type as PlacedObject['type'], x: num(v.x), y: num(v.y), props };
+  const obj: PlacedObject = {
+    id: str(v.id),
+    type: type as PlacedObject['type'],
+    x: num(v.x),
+    y: num(v.y),
+    props,
+  };
   if (v.asset !== undefined) {
     const asset = str(v.asset);
     if (!assetIds.has(asset)) invalid();
@@ -192,17 +222,25 @@ export function createEmptyProject(title: string): ProjectFile {
   return {
     formatVersion: FORMAT_VERSION,
     meta: { title },
-    settings: { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT, tileSize: DEFAULT_TILE_SIZE, gravity: 2, keys: structuredClone(DEFAULT_KEYS) },
+    settings: {
+      width: DEFAULT_WIDTH,
+      height: DEFAULT_HEIGHT,
+      tileSize: DEFAULT_TILE_SIZE,
+      gravity: 2,
+      keys: structuredClone(DEFAULT_KEYS),
+    },
     assets: [],
-    levels: [{
-      id: 'level-1',
-      name: t('level.first'),
-      widthTiles,
-      heightTiles,
-      tiles: new Array<string | null>(widthTiles * heightTiles).fill(null),
-      objects: [],
-      background: null,
-      music: null,
-    }],
+    levels: [
+      {
+        id: 'level-1',
+        name: t('level.first'),
+        widthTiles,
+        heightTiles,
+        tiles: new Array<string | null>(widthTiles * heightTiles).fill(null),
+        objects: [],
+        background: null,
+        music: null,
+      },
+    ],
   };
 }

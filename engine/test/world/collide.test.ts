@@ -14,7 +14,16 @@ function makeLevel(): Level {
   tiles[3 * w + 7] = 'g';
   tiles[4 * w + 7] = 'g';
   tiles[1 * w + 2] = 'g';
-  return { id: 'l', name: 'l', widthTiles: w, heightTiles: h, tiles, objects: [], background: null, music: null };
+  return {
+    id: 'l',
+    name: 'l',
+    widthTiles: w,
+    heightTiles: h,
+    tiles,
+    objects: [],
+    background: null,
+    music: null,
+  };
 }
 
 const map = new Tilemap(makeLevel(), TS);
@@ -104,7 +113,8 @@ describe('moveAndCollide', () => {
   it('does not tunnel with dy = 0.9 tile per step', () => {
     const b = body(20, 10, 0, 0);
     let landed = false;
-    for (let i = 0; i < 20 && !landed; i++) landed = moveAndCollide(b, 0, TS * 0.9, map, []).onGround;
+    for (let i = 0; i < 20 && !landed; i++)
+      landed = moveAndCollide(b, 0, TS * 0.9, map, []).onGround;
     expect(landed).toBe(true);
     expect(b.y + b.h).toBe(5 * TS);
   });
@@ -118,7 +128,10 @@ describe('moveAndCollide', () => {
 
   it('has no floor below the level', () => {
     const b = body(20, 5 * TS + 10, 0, 100); // already beneath the floor tiles' top? use open column
-    const open = new Tilemap({ ...makeLevel(), tiles: makeLevel().tiles.map((t, i) => (i >= 50 ? null : t)) }, TS);
+    const open = new Tilemap(
+      { ...makeLevel(), tiles: makeLevel().tiles.map((t, i) => (i >= 50 ? null : t)) },
+      TS,
+    );
     const r = moveAndCollide(b, 0, 200, open, []);
     expect(r.onGround).toBe(false);
     expect(b.y).toBeCloseTo(5 * TS + 210, 6);

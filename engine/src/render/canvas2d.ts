@@ -2,12 +2,19 @@ import type { ImageAsset } from '../assets/images';
 import type { Renderer } from './renderer';
 
 /** Draws in game pixels; the canvas is scaled by an integer factor that fits the window, smoothing off. */
-export function createCanvas2dRenderer(canvas: HTMLCanvasElement, width: number, height: number): Renderer {
+export function createCanvas2dRenderer(
+  canvas: HTMLCanvasElement,
+  width: number,
+  height: number,
+): Renderer {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D is not available');
   return {
     begin(clearColor) {
-      const scale = Math.max(1, Math.floor(Math.min(window.innerWidth / width, window.innerHeight / height)));
+      const scale = Math.max(
+        1,
+        Math.floor(Math.min(window.innerWidth / width, window.innerHeight / height)),
+      );
       if (canvas.width !== width * scale || canvas.height !== height * scale) {
         canvas.width = width * scale;
         canvas.height = height * scale;
@@ -26,10 +33,30 @@ export function createCanvas2dRenderer(canvas: HTMLCanvasElement, width: number,
         ctx.save();
         ctx.translate(dx + img.frameWidth, dy);
         ctx.scale(-1, 1);
-        ctx.drawImage(img.image, sx, sy, img.frameWidth, img.frameHeight, 0, 0, img.frameWidth, img.frameHeight);
+        ctx.drawImage(
+          img.image,
+          sx,
+          sy,
+          img.frameWidth,
+          img.frameHeight,
+          0,
+          0,
+          img.frameWidth,
+          img.frameHeight,
+        );
         ctx.restore();
       } else {
-        ctx.drawImage(img.image, sx, sy, img.frameWidth, img.frameHeight, dx, dy, img.frameWidth, img.frameHeight);
+        ctx.drawImage(
+          img.image,
+          sx,
+          sy,
+          img.frameWidth,
+          img.frameHeight,
+          dx,
+          dy,
+          img.frameWidth,
+          img.frameHeight,
+        );
       }
     },
     fillRect(x, y, w, h, color) {

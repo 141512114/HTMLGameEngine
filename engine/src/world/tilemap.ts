@@ -4,7 +4,10 @@ export class Tilemap {
   readonly widthPx: number;
   readonly heightPx: number;
 
-  constructor(private readonly level: Level, readonly tileSize: number) {
+  constructor(
+    private readonly level: Level,
+    readonly tileSize: number,
+  ) {
     this.widthPx = level.widthTiles * tileSize;
     this.heightPx = level.heightTiles * tileSize;
   }

@@ -1,11 +1,27 @@
 import { BLOCK_SPECS } from '../src/blocks/specs';
 import { DEFAULT_TILE_SIZE } from '../src/format/load';
 import { FORMAT_VERSION } from '../src/format/types';
-import type { AssetRef, BlockType, Level, PlacedObject, ProjectFile, PropValue } from '../src/format/types';
+import type {
+  AssetRef,
+  BlockType,
+  Level,
+  PlacedObject,
+  ProjectFile,
+  PropValue,
+} from '../src/format/types';
 
 /** Builtin asset IDs the demo uses; Task 8 must define all of them. */
 export const DEMO_BUILTIN_IDS = [
-  'player', 'grass', 'dirt', 'coin', 'enemy-slime', 'spikes', 'flag', 'platform', 'bush', 'bg-sky',
+  'player',
+  'grass',
+  'dirt',
+  'coin',
+  'enemy-slime',
+  'spikes',
+  'flag',
+  'platform',
+  'bush',
+  'bg-sky',
 ] as const;
 
 const W = 60;
@@ -15,7 +31,19 @@ function defaults(type: BlockType): Record<string, PropValue> {
   return Object.fromEntries(BLOCK_SPECS[type].props.map((p) => [p.key, p.default]));
 }
 
-function makeLevel(id: string, name: string, gaps: number[], build: (set: (type: Exclude<BlockType, 'ground'>, x: number, y: number, props?: Record<string, PropValue>) => void) => void): Level {
+function makeLevel(
+  id: string,
+  name: string,
+  gaps: number[],
+  build: (
+    set: (
+      type: Exclude<BlockType, 'ground'>,
+      x: number,
+      y: number,
+      props?: Record<string, PropValue>,
+    ) => void,
+  ) => void,
+): Level {
   const tiles: (string | null)[] = new Array<string | null>(W * H).fill(null);
   for (let x = 0; x < W; x++) {
     if (gaps.includes(x)) continue;
@@ -24,9 +52,24 @@ function makeLevel(id: string, name: string, gaps: number[], build: (set: (type:
   }
   const objects: PlacedObject[] = [];
   build((type, x, y, props = {}) => {
-    objects.push({ id: `${id}-${type}-${objects.length + 1}`, type, x: x * DEFAULT_TILE_SIZE, y: y * DEFAULT_TILE_SIZE, props: { ...defaults(type), ...props } });
+    objects.push({
+      id: `${id}-${type}-${objects.length + 1}`,
+      type,
+      x: x * DEFAULT_TILE_SIZE,
+      y: y * DEFAULT_TILE_SIZE,
+      props: { ...defaults(type), ...props },
+    });
   });
-  return { id, name, widthTiles: W, heightTiles: H, tiles, objects, background: 'bg-sky', music: null };
+  return {
+    id,
+    name,
+    widthTiles: W,
+    heightTiles: H,
+    tiles,
+    objects,
+    background: 'bg-sky',
+    music: null,
+  };
 }
 
 export function createDemoProject(): ProjectFile {
@@ -56,8 +99,15 @@ export function createDemoProject(): ProjectFile {
     formatVersion: FORMAT_VERSION,
     meta: { title: 'Beispielspiel' },
     settings: {
-      width: 480, height: 270, tileSize: DEFAULT_TILE_SIZE, gravity: 2,
-      keys: { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], jump: ['Space', 'ArrowUp', 'KeyW'] },
+      width: 480,
+      height: 270,
+      tileSize: DEFAULT_TILE_SIZE,
+      gravity: 2,
+      keys: {
+        left: ['ArrowLeft', 'KeyA'],
+        right: ['ArrowRight', 'KeyD'],
+        jump: ['Space', 'ArrowUp', 'KeyW'],
+      },
     },
     assets,
     levels: [level1, level2],

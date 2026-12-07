@@ -9,7 +9,12 @@ function build() {
   const project = createEmptyProject('x');
   project.meta.title = TITLE;
   project.levels[0]!.name = 'Übergröße </script><i>';
-  const html = buildStandaloneHtml({ title: TITLE, runtimeJs: 'window.__ran = 1;', project, files: { 'a.png': 'data:image/png;base64,AAAA' } });
+  const html = buildStandaloneHtml({
+    title: TITLE,
+    runtimeJs: 'window.__ran = 1;',
+    project,
+    files: { 'a.png': 'data:image/png;base64,AAAA' },
+  });
   return { project, html };
 }
 
@@ -25,7 +30,9 @@ describe('buildStandaloneHtml', () => {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     expect(doc.title).toBe(TITLE);
     expect(JSON.parse(doc.getElementById('game-data')!.textContent!)).toEqual(project);
-    expect(JSON.parse(doc.getElementById('game-files')!.textContent!)).toEqual({ 'a.png': 'data:image/png;base64,AAAA' });
+    expect(JSON.parse(doc.getElementById('game-files')!.textContent!)).toEqual({
+      'a.png': 'data:image/png;base64,AAAA',
+    });
     expect(doc.getElementById('game')!.tagName).toBe('CANVAS');
     expect(doc.querySelectorAll('script').length).toBe(3);
   });

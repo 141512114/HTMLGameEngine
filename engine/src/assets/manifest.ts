@@ -1,11 +1,16 @@
 import type { Animation } from '../format/types';
 import type { SoundName } from '../world/world';
 
-export interface BuiltinSheet { file: string; frameWidth: number; frameHeight: number }
+export interface BuiltinSheet {
+  file: string;
+  frameWidth: number;
+  frameHeight: number;
+}
 export interface BuiltinAsset {
   sheet: string;
   animations: Record<string, Animation>;
-  category: 'tile' | 'player' | 'enemy' | 'coin' | 'spikes' | 'goal' | 'platform' | 'deco' | 'background';
+  category:
+    'tile' | 'player' | 'enemy' | 'coin' | 'spikes' | 'goal' | 'platform' | 'deco' | 'background';
 }
 
 // Kenney "Pixel Platformer" (CC0). Packed sheets without spacing; frame = row * columns + column.
@@ -22,7 +27,8 @@ const still = (frame: number): Record<string, Animation> => ({ idle: { frames: [
 
 export const BUILTIN_ASSETS: Record<string, BuiltinAsset> = {
   player: {
-    sheet: 'characters', category: 'player',
+    sheet: 'characters',
+    category: 'player',
     animations: {
       idle: { frames: [0], fps: 1 },
       run: { frames: [0, 1], fps: 8 },
@@ -30,7 +36,8 @@ export const BUILTIN_ASSETS: Record<string, BuiltinAsset> = {
     },
   },
   'enemy-slime': {
-    sheet: 'characters', category: 'enemy',
+    sheet: 'characters',
+    category: 'enemy',
     animations: { idle: { frames: [18], fps: 1 }, run: { frames: [18, 19], fps: 6 } },
   },
   grass: { sheet: 'tiles', category: 'tile', animations: still(1) },

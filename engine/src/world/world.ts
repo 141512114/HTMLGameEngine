@@ -37,7 +37,8 @@ export class World {
       if (obj.type === 'player') this.player = entity;
     }
     // The player always updates first.
-    if (this.player) this.entities.sort((a, b) => Number(b === this.player) - Number(a === this.player));
+    if (this.player)
+      this.entities.sort((a, b) => Number(b === this.player) - Number(a === this.player));
   }
 
   /** Entities report game events (coin, sound, ...) through this. */
@@ -76,7 +77,11 @@ export class World {
       for (const o of this.entities) {
         if (this.dead) break;
         if (o === player || o.removed || !o.onPlayerTouch) continue;
-        const hit = player.x < o.x + o.w && player.x + player.w > o.x && player.y < o.y + o.h && player.y + player.h > o.y;
+        const hit =
+          player.x < o.x + o.w &&
+          player.x + player.w > o.x &&
+          player.y < o.y + o.h &&
+          player.y + player.h > o.y;
         if (hit) o.onPlayerTouch(this, player, stomp(o));
       }
     }

@@ -1,7 +1,16 @@
 import { BLOCK_SPECS } from './specs';
 import {
-  ACCEL_TIME, BRAKE_TIME, BUFFER_STEPS, COYOTE_STEPS, GRAVITY, JUMP_CUT, JUMP_HEIGHT, MAX_FALL, RUN_SPEED,
-  asLevel3, jumpSpeed,
+  ACCEL_TIME,
+  BRAKE_TIME,
+  BUFFER_STEPS,
+  COYOTE_STEPS,
+  GRAVITY,
+  JUMP_CUT,
+  JUMP_HEIGHT,
+  MAX_FALL,
+  RUN_SPEED,
+  asLevel3,
+  jumpSpeed,
 } from './physics';
 import { STEP } from '../core/loop';
 import { moveAndCollide } from '../world/collide';
@@ -36,9 +45,19 @@ export function createPlayer(obj: PlacedObject, world: World): Entity {
   const w = ts * HITBOX_W;
   const h = ts * HITBOX_H;
   const e: Entity = {
-    id: obj.id, type: 'player', asset: obj.asset ?? BLOCK_SPECS.player.defaultAsset, anim: 'idle', facing: 1,
-    removed: false, solid: null,
-    x: obj.x + (ts - w) / 2, y: obj.y + ts - h, w, h, vx: 0, vy: 0,
+    id: obj.id,
+    type: 'player',
+    asset: obj.asset ?? BLOCK_SPECS.player.defaultAsset,
+    anim: 'idle',
+    facing: 1,
+    removed: false,
+    solid: null,
+    x: obj.x + (ts - w) / 2,
+    y: obj.y + ts - h,
+    w,
+    h,
+    vx: 0,
+    vy: 0,
     update(world) {
       const input = world.input;
 
@@ -70,7 +89,13 @@ export function createPlayer(obj: PlacedObject, world: World): Entity {
       // Vertical: exact integration of constant gravity (average velocity), so the apex does not depend on the step.
       const vy0 = e.vy;
       e.vy = Math.min(maxFall, e.vy + gravity * STEP);
-      const res = moveAndCollide(e, e.vx * STEP, ((vy0 + e.vy) / 2) * STEP, world.tilemap, world.solids());
+      const res = moveAndCollide(
+        e,
+        e.vx * STEP,
+        ((vy0 + e.vy) / 2) * STEP,
+        world.tilemap,
+        world.solids(),
+      );
       if (e.vy >= 0) jumping = false;
       grounded = res.onGround;
       if (res.onGround && buffer > 0) {

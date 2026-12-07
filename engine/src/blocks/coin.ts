@@ -11,9 +11,19 @@ export function createCoin(obj: PlacedObject, world: World): Entity {
   const size = ts * SIZE;
   const points = numProp(obj, 'points');
   const e: Entity = {
-    id: obj.id, type: 'coin', asset: obj.asset ?? BLOCK_SPECS.coin.defaultAsset, anim: 'idle', facing: 1,
-    removed: false, solid: null,
-    x: obj.x + (ts - size) / 2, y: obj.y + (ts - size) / 2, w: size, h: size, vx: 0, vy: 0,
+    id: obj.id,
+    type: 'coin',
+    asset: obj.asset ?? BLOCK_SPECS.coin.defaultAsset,
+    anim: 'idle',
+    facing: 1,
+    removed: false,
+    solid: null,
+    x: obj.x + (ts - size) / 2,
+    y: obj.y + (ts - size) / 2,
+    w: size,
+    h: size,
+    vx: 0,
+    vy: 0,
     update() {},
     onPlayerTouch(w) {
       e.removed = true;

@@ -23,19 +23,38 @@ export function createPlatform(obj: PlacedObject, world: World): Entity {
   const speed = PLATFORM_SPEED[levelProp(obj, 'speed')] * ts;
   const startX = obj.x;
   const startY = obj.y;
-  const solid: Solid = { x: obj.x, y: obj.y, w: numProp(obj, 'widthTiles') * ts, h: ts * HEIGHT, oneWay: boolProp(obj, 'oneWay') };
+  const solid: Solid = {
+    x: obj.x,
+    y: obj.y,
+    w: numProp(obj, 'widthTiles') * ts,
+    h: ts * HEIGHT,
+    oneWay: boolProp(obj, 'oneWay'),
+  };
   let travelled = 0;
 
   const e: Entity = {
-    id: obj.id, type: 'platform', asset: obj.asset ?? BLOCK_SPECS.platform.defaultAsset, anim: 'idle', facing: 1,
-    removed: false, solid,
-    x: solid.x, y: solid.y, w: solid.w, h: solid.h, vx: 0, vy: 0,
+    id: obj.id,
+    type: 'platform',
+    asset: obj.asset ?? BLOCK_SPECS.platform.defaultAsset,
+    anim: 'idle',
+    facing: 1,
+    removed: false,
+    solid,
+    x: solid.x,
+    y: solid.y,
+    w: solid.w,
+    h: solid.h,
+    vx: 0,
+    vy: 0,
     update(w) {
       if (move === 'none') return;
       const player = w.player;
       // Rider: standing on top before the move (decided before the platform moves).
-      const rides = player !== null && player.vy >= 0 &&
-        player.x < solid.x + solid.w && player.x + player.w > solid.x &&
+      const rides =
+        player !== null &&
+        player.vy >= 0 &&
+        player.x < solid.x + solid.w &&
+        player.x + player.w > solid.x &&
         Math.abs(player.y + player.h - solid.y) <= RIDER_TOLERANCE;
 
       travelled += speed * STEP;
@@ -52,9 +71,12 @@ export function createPlatform(obj: PlacedObject, world: World): Entity {
       if (!player) return;
       // Carried in the same step (the platform updates after the player), so there is no lag.
       // A non-rider the solid now overlaps is pushed along (instead of being left inside it).
-      const inside = !solid.oneWay &&
-        player.x < solid.x + solid.w && player.x + player.w > solid.x &&
-        player.y < solid.y + solid.h && player.y + player.h > solid.y;
+      const inside =
+        !solid.oneWay &&
+        player.x < solid.x + solid.w &&
+        player.x + player.w > solid.x &&
+        player.y < solid.y + solid.h &&
+        player.y + player.h > solid.y;
       if (rides || inside) moveAndCollide(player, dx, dy, w.tilemap, w.solids());
     },
   };

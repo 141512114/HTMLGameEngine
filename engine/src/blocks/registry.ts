@@ -10,7 +10,10 @@ import { createPlayer } from './player';
 import { createSpikes } from './spikes';
 import { BLOCK_SPECS, type BlockSpec } from './specs';
 
-export interface BlockDef { spec: BlockSpec; create(obj: PlacedObject, world: World): Entity }
+export interface BlockDef {
+  spec: BlockSpec;
+  create(obj: PlacedObject, world: World): Entity;
+}
 
 /** Static table of all blocks with behavior. Types missing here are skipped by World. */
 export const BLOCKS: Partial<Record<BlockType, BlockDef>> = {

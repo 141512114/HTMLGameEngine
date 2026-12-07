@@ -8,7 +8,10 @@ import type { Renderer } from './renderer';
 const SKY = '#d7f1f1';
 
 function frameAt(img: ImageAsset, anim: string, timeSeconds: number): number {
-  const a = img.animations[anim] ?? (anim === 'fall' ? img.animations['jump'] : undefined) ?? img.animations['idle'];
+  const a =
+    img.animations[anim] ??
+    (anim === 'fall' ? img.animations['jump'] : undefined) ??
+    img.animations['idle'];
   if (!a || a.frames.length === 0) return 0;
   return a.frames[Math.floor(timeSeconds * a.fps) % a.frames.length] ?? 0;
 }
@@ -18,19 +21,33 @@ function frameAt(img: ImageAsset, anim: string, timeSeconds: number): number {
  * hitbox (about 0.7 x 0.9 tile), so they overhang to the sides and top instead of being squeezed.
  * Coins are centered on the hitbox; platforms repeat their tile across the full width.
  */
-function drawEntity(r: Renderer, e: Entity, img: ImageAsset, camX: number, camY: number, time: number): void {
+function drawEntity(
+  r: Renderer,
+  e: Entity,
+  img: ImageAsset,
+  camX: number,
+  camY: number,
+  time: number,
+): void {
   const frame = frameAt(img, e.anim, time);
   if (e.type === 'platform') {
     const n = Math.max(1, Math.round(e.w / img.frameWidth));
-    for (let i = 0; i < n; i++) r.drawFrame(img, frame, e.x + i * img.frameWidth - camX, e.y - camY, false);
+    for (let i = 0; i < n; i++)
+      r.drawFrame(img, frame, e.x + i * img.frameWidth - camX, e.y - camY, false);
     return;
   }
   const x = e.x + e.w / 2 - img.frameWidth / 2 - camX;
-  const y = (e.type === 'coin' ? e.y + e.h / 2 - img.frameHeight / 2 : e.y + e.h - img.frameHeight) - camY;
+  const y =
+    (e.type === 'coin' ? e.y + e.h / 2 - img.frameHeight / 2 : e.y + e.h - img.frameHeight) - camY;
   r.drawFrame(img, frame, x, y, e.facing === -1);
 }
 
-export function drawSession(r: Renderer, s: GameSession, images: Map<string, ImageAsset>, timeSeconds: number): void {
+export function drawSession(
+  r: Renderer,
+  s: GameSession,
+  images: Map<string, ImageAsset>,
+  timeSeconds: number,
+): void {
   const { world } = s;
   const { width, height } = world.settings;
   const ts = world.tilemap.tileSize;
@@ -47,11 +64,13 @@ export function drawSession(r: Renderer, s: GameSession, images: Map<string, Ima
   if (bg) {
     const frame = frameAt(bg, 'idle', 0);
     const offset = -Math.floor((camX * 0.5) % bg.frameWidth);
-    for (let x = offset - bg.frameWidth; x < width; x += bg.frameWidth) r.drawFrame(bg, frame, x, height - bg.frameHeight, false);
+    for (let x = offset - bg.frameWidth; x < width; x += bg.frameWidth)
+      r.drawFrame(bg, frame, x, height - bg.frameHeight, false);
   }
 
   const layerOf = new Map<string, string>();
-  for (const o of world.level.objects) if (o.type === 'deco') layerOf.set(o.id, String(o.props['layer'] ?? 'back'));
+  for (const o of world.level.objects)
+    if (o.type === 'deco') layerOf.set(o.id, String(o.props['layer'] ?? 'back'));
   const drawEntities = (pick: (e: Entity) => boolean): void => {
     for (const e of world.entities) {
       const img = images.get(e.asset);
@@ -72,7 +91,8 @@ export function drawSession(r: Renderer, s: GameSession, images: Map<string, Ima
     for (let tx = x0; tx <= x1; tx++) {
       const id = tiles[ty * widthTiles + tx];
       const img = id ? images.get(id) : undefined;
-      if (img) r.drawFrame(img, frameAt(img, 'idle', timeSeconds), tx * ts - camX, ty * ts - camY, false);
+      if (img)
+        r.drawFrame(img, frameAt(img, 'idle', timeSeconds), tx * ts - camX, ty * ts - camY, false);
     }
   }
 

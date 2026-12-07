@@ -9,7 +9,14 @@ const W = 30;
 const H = 20;
 const FLOOR_ROW = 15;
 
-interface Opts { speed?: Level3; jumpHeight?: Level3; gravity?: Level3; gap?: [number, number]; playerX?: number; playerRow?: number }
+interface Opts {
+  speed?: Level3;
+  jumpHeight?: Level3;
+  gravity?: Level3;
+  gap?: [number, number];
+  playerX?: number;
+  playerRow?: number;
+}
 
 function setup(o: Opts = {}): { world: World; ts: number; floorY: number } {
   const project: ProjectFile = createEmptyProject('t');
@@ -23,10 +30,15 @@ function setup(o: Opts = {}): { world: World; ts: number; floorY: number } {
     level.tiles[FLOOR_ROW * W + x] = 'g';
   }
   const ts = project.settings.tileSize;
-  level.objects = [{
-    id: 'p', type: 'player', x: (o.playerX ?? 3) * ts, y: (o.playerRow ?? FLOOR_ROW - 1) * ts,
-    props: { speed: o.speed ?? 2, jumpHeight: o.jumpHeight ?? 2, lives: 3 },
-  }];
+  level.objects = [
+    {
+      id: 'p',
+      type: 'player',
+      x: (o.playerX ?? 3) * ts,
+      y: (o.playerRow ?? FLOOR_ROW - 1) * ts,
+      props: { speed: o.speed ?? 2, jumpHeight: o.jumpHeight ?? 2, lives: 3 },
+    },
+  ];
   return { world: new World(project, 0), ts, floorY: FLOOR_ROW * ts };
 }
 
@@ -42,7 +54,10 @@ function settle(world: World): void {
 function runUp(world: World, steps: (i: number) => InputState, n: number): number {
   const p = world.player!;
   let minY = p.y;
-  for (let i = 0; i < n; i++) { world.step(steps(i)); minY = Math.min(minY, p.y); }
+  for (let i = 0; i < n; i++) {
+    world.step(steps(i));
+    minY = Math.min(minY, p.y);
+  }
   return minY;
 }
 
@@ -94,7 +109,11 @@ describe('player jump', () => {
     const { world, ts } = setup({ jumpHeight: 3 });
     settle(world);
     const y0 = world.player!.y;
-    const minY = runUp(world, (i) => (i === 0 ? inp(['jump'], ['jump']) : i === 1 ? inp() : idle), 120);
+    const minY = runUp(
+      world,
+      (i) => (i === 0 ? inp(['jump'], ['jump']) : i === 1 ? inp() : idle),
+      120,
+    );
     expect((y0 - minY) / ts).toBeLessThan(0.6 * JUMP_HEIGHT[3]);
     expect(y0 - minY).toBeGreaterThan(0);
   });
@@ -105,7 +124,10 @@ describe('player jump', () => {
     const air = (s: ReturnType<typeof setup>): number => {
       let n = 0;
       s.world.step(inp(['jump'], ['jump']));
-      while (s.world.player!.y + s.world.player!.h < s.floorY - 0.001 && n < 500) { s.world.step(inp(['jump'])); n++; }
+      while (s.world.player!.y + s.world.player!.h < s.floorY - 0.001 && n < 500) {
+        s.world.step(inp(['jump']));
+        n++;
+      }
       return n;
     };
     expect(GRAVITY[1]).toBeLessThan(GRAVITY[3]);
@@ -172,7 +194,8 @@ describe('world', () => {
   it('reports life-lost once when falling out of the level', () => {
     const { world } = setup({ gap: [0, W - 1] });
     let lost = 0;
-    for (let i = 0; i < 300; i++) lost += world.step(idle).filter((e) => e.kind === 'life-lost').length;
+    for (let i = 0; i < 300; i++)
+      lost += world.step(idle).filter((e) => e.kind === 'life-lost').length;
     expect(lost).toBe(1);
   });
 });

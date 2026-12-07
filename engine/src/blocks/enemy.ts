@@ -24,9 +24,19 @@ export function createEnemy(obj: PlacedObject, world: World): Entity {
     w.solids().some((s) => px >= s.x && px < s.x + s.w && py >= s.y && py < s.y + s.h);
 
   const e: Entity = {
-    id: obj.id, type: 'enemy', asset: obj.asset ?? BLOCK_SPECS.enemy.defaultAsset, anim: 'run', facing: -1,
-    removed: false, solid: null,
-    x: obj.x + (ts - size) / 2, y: obj.y + ts - size, w: size, h: size, vx: 0, vy: 0,
+    id: obj.id,
+    type: 'enemy',
+    asset: obj.asset ?? BLOCK_SPECS.enemy.defaultAsset,
+    anim: 'run',
+    facing: -1,
+    removed: false,
+    solid: null,
+    x: obj.x + (ts - size) / 2,
+    y: obj.y + ts - size,
+    w: size,
+    h: size,
+    vx: 0,
+    vy: 0,
     update(w) {
       // Edge detection: the point just ahead of the leading edge and just below the feet must be solid.
       if (turnAtEdges && grounded) {
@@ -35,7 +45,13 @@ export function createEnemy(obj: PlacedObject, world: World): Entity {
       }
       const vy0 = e.vy;
       e.vy = Math.min(MAX_FALL * ts, e.vy + gravity * STEP);
-      const res = moveAndCollide(e, dir * speed * STEP, ((vy0 + e.vy) / 2) * STEP, w.tilemap, w.solids());
+      const res = moveAndCollide(
+        e,
+        dir * speed * STEP,
+        ((vy0 + e.vy) / 2) * STEP,
+        w.tilemap,
+        w.solids(),
+      );
       grounded = res.onGround;
       if (res.hitLeft || res.hitRight) dir = dir === 1 ? -1 : 1;
       e.vx = dir * speed;

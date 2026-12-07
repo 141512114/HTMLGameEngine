@@ -28,10 +28,16 @@ function showError(canvas: HTMLCanvasElement, lines: string[]): void {
   ctx.font = 'bold 16px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  lines.forEach((line, i) => ctx.fillText(line, canvas.width / 2, canvas.height / 2 + (i - (lines.length - 1) / 2) * 24));
+  lines.forEach((line, i) =>
+    ctx.fillText(line, canvas.width / 2, canvas.height / 2 + (i - (lines.length - 1) / 2) * 24),
+  );
 }
 
-export async function startGame(canvas: HTMLCanvasElement, project: unknown, opts: StartOptions): Promise<GameHandle> {
+export async function startGame(
+  canvas: HTMLCanvasElement,
+  project: unknown,
+  opts: StartOptions,
+): Promise<GameHandle> {
   let loaded;
   let images;
   try {
@@ -39,7 +45,10 @@ export async function startGame(canvas: HTMLCanvasElement, project: unknown, opt
     images = await loadImages(loaded, opts.resolveFile);
   } catch (err) {
     console.error(err);
-    showError(canvas, err instanceof ProjectError ? [t('game.loadFailed'), err.message] : [t('game.loadFailed')]);
+    showError(
+      canvas,
+      err instanceof ProjectError ? [t('game.loadFailed'), err.message] : [t('game.loadFailed')],
+    );
     return { stop() {} };
   }
 

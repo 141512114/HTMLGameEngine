@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { FORMAT_VERSION } from '../../src/format/types';
-import { DEFAULT_TILE_SIZE, ProjectError, createEmptyProject, loadProject } from '../../src/format/load';
+import {
+  DEFAULT_TILE_SIZE,
+  ProjectError,
+  createEmptyProject,
+  loadProject,
+} from '../../src/format/load';
 import { createDemoProject } from '../../examples/demo';
 
 function demo(): any {
@@ -31,7 +36,9 @@ describe('loadProject', () => {
   it('drops unknown props and unknown extra fields', () => {
     const raw = demo();
     raw.extra = 1;
-    raw.levels[0].objects = [{ id: 'c1', type: 'coin', x: 1, y: 1, props: { points: 5, bogus: 1 }, junk: true }];
+    raw.levels[0].objects = [
+      { id: 'c1', type: 'coin', x: 1, y: 1, props: { points: 5, bogus: 1 }, junk: true },
+    ];
     const p = loadProject(raw) as any;
     expect(p.extra).toBeUndefined();
     expect(p.levels[0].objects[0].props).toEqual({ points: 5 });
@@ -54,12 +61,31 @@ describe('loadProject', () => {
     const badTile = demo();
     badTile.levels[0].tiles[0] = 'nope';
     const badAsset = demo();
-    badAsset.levels[0].objects.push({ id: 'x', type: 'coin', x: 0, y: 0, props: {}, asset: 'nope' });
+    badAsset.levels[0].objects.push({
+      id: 'x',
+      type: 'coin',
+      x: 0,
+      y: 0,
+      props: {},
+      asset: 'nope',
+    });
     const badBackground = demo();
     badBackground.levels[0].background = 'nope';
     const noVersion = demo();
     delete noVersion.formatVersion;
-    for (const raw of [null, 'x', {}, [], badLevel, badType, groundObject, badTile, badAsset, badBackground, noVersion]) {
+    for (const raw of [
+      null,
+      'x',
+      {},
+      [],
+      badLevel,
+      badType,
+      groundObject,
+      badTile,
+      badAsset,
+      badBackground,
+      noVersion,
+    ]) {
       expect(errorKey(() => loadProject(raw))).toBe('project.invalid');
     }
   });
@@ -80,7 +106,9 @@ describe('migrations', () => {
   it('applies migration v0 → v1', () => {
     const raw = demo();
     raw.formatVersion = 0;
-    const migrated = loadProject(raw, { 0: (p) => ({ ...p, meta: { ...p.meta, title: 'migrated' } }) });
+    const migrated = loadProject(raw, {
+      0: (p) => ({ ...p, meta: { ...p.meta, title: 'migrated' } }),
+    });
     expect(migrated.meta.title).toBe('migrated');
     expect(migrated.formatVersion).toBe(1);
   });

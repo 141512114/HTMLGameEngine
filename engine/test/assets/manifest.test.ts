@@ -2,7 +2,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createDemoProject, DEMO_BUILTIN_IDS } from '../../examples/demo';
 import { BLOCK_SPECS } from '../../src/blocks/specs';
-import { BUILTIN_ASSETS, BUILTIN_SHEETS, BUILTIN_SOUNDS, TILE_SIZE } from '../../src/assets/manifest';
+import {
+  BUILTIN_ASSETS,
+  BUILTIN_SHEETS,
+  BUILTIN_SOUNDS,
+  TILE_SIZE,
+} from '../../src/assets/manifest';
 import { usedFiles } from '../../src/assets/images';
 
 const DIR = new URL('../../assets/builtin/', import.meta.url);
@@ -14,13 +19,16 @@ function pngSize(file: string): { w: number; h: number } {
 
 describe('builtin manifest', () => {
   it('defines every default block asset and demo asset', () => {
-    for (const spec of Object.values(BLOCK_SPECS)) expect(BUILTIN_ASSETS[spec.defaultAsset], spec.defaultAsset).toBeDefined();
+    for (const spec of Object.values(BLOCK_SPECS))
+      expect(BUILTIN_ASSETS[spec.defaultAsset], spec.defaultAsset).toBeDefined();
     for (const id of DEMO_BUILTIN_IDS) expect(BUILTIN_ASSETS[id], id).toBeDefined();
   });
 
   it('has all files on disk', () => {
-    for (const s of Object.values(BUILTIN_SHEETS)) expect(existsSync(new URL(s.file, DIR)), s.file).toBe(true);
-    for (const f of Object.values(BUILTIN_SOUNDS)) expect(existsSync(new URL(f, DIR)), f).toBe(true);
+    for (const s of Object.values(BUILTIN_SHEETS))
+      expect(existsSync(new URL(s.file, DIR)), s.file).toBe(true);
+    for (const f of Object.values(BUILTIN_SOUNDS))
+      expect(existsSync(new URL(f, DIR)), f).toBe(true);
   });
 
   it('keeps all animation frames inside the sheet', () => {
