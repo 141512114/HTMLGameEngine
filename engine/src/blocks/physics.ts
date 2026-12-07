@@ -19,3 +19,7 @@ export function jumpSpeed(gravity: number, height: number): number {
 export function asLevel3(v: unknown, fallback: Level3): Level3 {
   return v === 1 || v === 2 || v === 3 ? v : fallback;
 }
+
+export const ENEMY_SPEED: Record<Level3, number> = { 1: 1.5, 2: 2.5, 3: 3.5 }; // tiles/s
+export const PLATFORM_SPEED: Record<Level3, number> = { 1: 1, 2: 2, 3: 3 }; // tiles/s
+export const STOMP_HEIGHT = 1.5; // tiles, apex of the bounce after stomping an enemy
