@@ -29,6 +29,8 @@ export type AssetRef =
       frameWidth: number;
       frameHeight: number;
       animations: Record<string, Animation>;
+      /** The art looks to the left (absent = right). */
+      facesLeft?: boolean;
     };
 export interface PlacedObject {
   id: string;

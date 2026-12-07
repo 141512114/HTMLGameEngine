@@ -5,6 +5,7 @@ import {
   ProjectError,
   createEmptyProject,
   loadProject,
+  clampProp,
 } from '../../src/format/load';
 import { BLOCK_SPECS } from '../../src/blocks/specs';
 import { createDemoProject } from '../../examples/demo';
@@ -169,5 +170,30 @@ describe('createEmptyProject', () => {
     expect(p.levels).toHaveLength(1);
     expect(p.levels[0]!.tiles.length).toBe(600);
     expect(loadProject(JSON.parse(JSON.stringify(p)))).toEqual(p);
+  });
+});
+
+describe('image facing and clampProp', () => {
+  it('keeps facesLeft on uploaded images and defaults to absent', () => {
+    const raw = demo();
+    const img = (id: string, extra: object) => ({
+      id,
+      kind: 'image',
+      name: id,
+      dataUrl: 'data:image/png;base64,AA==',
+      frameWidth: 16,
+      frameHeight: 16,
+      animations: {},
+      ...extra,
+    });
+    raw.assets.push(img('u1', { facesLeft: true }), img('u2', {}));
+    const assets = loadProject(raw).assets;
+    expect(assets.find((a) => a.id === 'u1')).toMatchObject({ facesLeft: true });
+    expect(assets.find((a) => a.id === 'u2')).not.toHaveProperty('facesLeft', true);
+  });
+
+  it('clamps a single prop like the loader', () => {
+    expect(clampProp('player', 'lives', 99)).toBe(9);
+    expect(clampProp('player', 'lives', 'x')).toBe(3);
   });
 });
