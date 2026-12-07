@@ -1,0 +1,76 @@
+import {
+  computed,
+  effect,
+  inject,
+  Injectable,
+  signal,
+  untracked,
+  type Signal,
+} from '@angular/core';
+import {
+  BUILTIN_ASSETS,
+  createEmptyProject,
+  loadImages,
+  type ImageAsset,
+  type ProjectFile,
+} from '@hge/engine';
+import { Store } from './store';
+
+/** The builtin Kenney sheets are served next to the editor (`public/builtin`). */
+export function resolveFile(file: string): string {
+  return `builtin/${file}`;
+}
+
+/** First frame of the still pose, as shown on the stage and in the library. */
+export function firstFrame(img: ImageAsset): number {
+  return (img.animations['idle'] ?? Object.values(img.animations)[0])?.frames[0] ?? 0;
+}
+
+async function load(project: ProjectFile): Promise<Map<string, ImageAsset>> {
+  try {
+    return await loadImages(project, resolveFile);
+  } catch {
+    // A picture that cannot be decoded only leaves a gap; uploads are checked before they
+    // enter the project. Without image decoding (tests) nothing is shown at all.
+    return new Map();
+  }
+}
+
+/** Decoded pictures for the stage (project assets) and the library (all builtins). */
+@Injectable({ providedIn: 'root' })
+export class Images {
+  private readonly store = inject(Store);
+  private readonly projectState = signal<Map<string, ImageAsset>>(new Map());
+  private readonly builtinState = signal<Map<string, ImageAsset>>(new Map());
+  private loads = 0;
+
+  /** Key = AssetRef.id of the current project. */
+  readonly project: Signal<Map<string, ImageAsset>> = this.projectState.asReadonly();
+  /** Key = builtin id, independent of the project. */
+  readonly builtin: Signal<Map<string, ImageAsset>> = this.builtinState.asReadonly();
+
+  // Reload only when the set of assets changes, not on every edit.
+  private readonly assetKey = computed(() =>
+    this.store
+      .project()
+      .assets.map((a) => a.id)
+      .join('\n'),
+  );
+
+  constructor() {
+    const all: ProjectFile = {
+      ...createEmptyProject(''),
+      assets: Object.keys(BUILTIN_ASSETS).map((id) => ({ id, kind: 'builtin', builtinId: id })),
+    };
+    void load(all).then((map) => this.builtinState.set(map));
+
+    effect(() => {
+      this.assetKey();
+      const project = untracked(() => this.store.project());
+      const run = ++this.loads;
+      void load(project).then((map) => {
+        if (run === this.loads) this.projectState.set(map);
+      });
+    });
+  }
+}

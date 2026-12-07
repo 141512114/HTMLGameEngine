@@ -106,4 +106,14 @@ describe('Store', () => {
     store.setTool('paint');
     expect(store.tool()).toBe('paint');
   });
+
+  it('switches to the brush when a tile is picked and sets zoom and grid', () => {
+    store.setPaintTile('dirt');
+    expect(store.paintTile()).toBe('dirt');
+    expect(store.tool()).toBe('paint');
+    store.setZoom(4);
+    expect(store.zoom()).toBe(4);
+    store.setGrid(false);
+    expect(store.grid()).toBe(false);
+  });
 });

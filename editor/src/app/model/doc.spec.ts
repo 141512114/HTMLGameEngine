@@ -130,6 +130,14 @@ describe('doc', () => {
     expect(lv(erased, 0).tiles[0]).toBeNull();
   });
 
+  it('a stroke that changes no cell returns the same project', () => {
+    const p = frozen();
+    expect(paint(p, 0, [{ tx: 0, ty: 0 }], null)).toBe(p);
+    expect(paint(p, 0, [{ tx: -1, ty: 0 }], 'grass')).toBe(p);
+    const painted = paint(p, 0, [{ tx: 0, ty: 0 }], 'grass');
+    expect(paint(deepFreeze(painted), 0, [{ tx: 0, ty: 0 }], 'grass')).toBe(painted);
+  });
+
   it('undo after a brush stroke restores all cells; push after undo drops redo', () => {
     const h = new History(createEmptyProject('t'));
     const cells = [0, 1, 2, 3, 4].map((tx) => ({ tx, ty: 2 }));

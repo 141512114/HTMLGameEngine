@@ -67,6 +67,20 @@ export class Store {
     this.toolState.set(tool);
   }
 
+  /** Picks a tile and switches to the brush. */
+  setPaintTile(id: string): void {
+    this.paintTileState.set(id);
+    this.toolState.set('paint');
+  }
+
+  setZoom(zoom: Zoom): void {
+    this.zoomState.set(zoom);
+  }
+
+  setGrid(on: boolean): void {
+    this.gridState.set(on);
+  }
+
   setLevel(index: number): void {
     if (index === this.levelState()) return;
     this.levelState.set(index);

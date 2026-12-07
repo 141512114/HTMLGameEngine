@@ -22,6 +22,21 @@ export const de = {
   'editor.properties': 'Eigenschaften',
   'editor.propertiesEmpty': 'Klicke auf der Bühne etwas an, um es einzustellen.',
   'editor.levels': 'Level',
+  'editor.libraryHint': 'Zieh einen Baustein auf die Bühne.',
+  'editor.groundHint': 'Wähle einen Boden und male damit auf der Bühne.',
+  'editor.selectTool': 'Auswählen und verschieben',
+  'editor.paintTile': '{name} malen',
+  'editor.eraser': 'Radierer',
+  'editor.myImages': 'Eigene Bilder',
+  'editor.myImagesHint':
+    'Ein eigenes Bild gibst du einem Baustein in den Eigenschaften im Feld „Bild“.',
+  'editor.view': 'Ansicht',
+  'editor.zoomLevel': '{n}×',
+  'editor.zoomLabel': '{n}-fach vergrößern',
+  'editor.grid': 'Raster',
+  'editor.image': 'Bild',
+  'editor.imageDefault': 'Standard',
+  'editor.delete': 'Löschen',
   'demo.title': 'Beispielspiel',
   'demo.level1': 'Wiese',
   'demo.level2': 'Schlucht',
@@ -52,6 +67,8 @@ export const de = {
   'move.vertical': 'senkrecht',
   'layer.back': 'hinten',
   'layer.front': 'vorne',
+  'tile.grass': 'Gras',
+  'tile.dirt': 'Erde',
 } as const;
 
 export type TextKey = keyof typeof de;

@@ -104,6 +104,18 @@ h2 {
   flex: none;
 }
 
+/* Narrow buttons in a row, e.g. the zoom steps. */
+.button--small {
+  padding: 0 var(--space-3);
+}
+
+/* A pressed toggle or the active tool. */
+.button[aria-pressed='true'],
+.button[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--grass);
+  color: var(--paper);
+}
+
 .button--play {
   min-height: 48px;
   padding: 0 var(--space-5);

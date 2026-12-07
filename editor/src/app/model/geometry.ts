@@ -5,6 +5,15 @@ export function snapToTile(px: number, py: number, tileSize: number): { x: numbe
   return { x: Math.floor(px / tileSize) * tileSize, y: Math.floor(py / tileSize) * tileSize };
 }
 
+/** Level pixel under a point on the stage, which is shown `zoom` times enlarged. */
+export function pointToLevel(
+  offsetX: number,
+  offsetY: number,
+  zoom: number,
+): { x: number; y: number } {
+  return { x: offsetX / zoom, y: offsetY / zoom };
+}
+
 /** Keeps an object of `widthTiles` tiles (top-left, pixels) fully inside the level. */
 export function clampToLevel(
   x: number,

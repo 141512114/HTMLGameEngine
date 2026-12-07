@@ -160,12 +160,17 @@ export function paint(
   tile: string | null,
 ): ProjectFile {
   const target = levelAt(p, level);
-  const base = tile === null ? p : withBuiltin(p, tile);
   const tiles = [...target.tiles];
+  let changed = false;
   for (const { tx, ty } of cells) {
     if (tx < 0 || ty < 0 || tx >= target.widthTiles || ty >= target.heightTiles) continue;
-    tiles[ty * target.widthTiles + tx] = tile;
+    const i = ty * target.widthTiles + tx;
+    if (tiles[i] === tile) continue;
+    tiles[i] = tile;
+    changed = true;
   }
+  if (!changed) return p;
+  const base = tile === null ? p : withBuiltin(p, tile);
   return withLevel(base, level, (l) => ({ ...l, tiles }));
 }
 

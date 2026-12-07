@@ -1,5 +1,5 @@
 import { DEFAULT_TILE_SIZE, createEmptyProject, type Level, type PlacedObject } from '@hge/engine';
-import { clampToLevel, objectAt, snapToTile } from './geometry';
+import { clampToLevel, objectAt, pointToLevel, snapToTile } from './geometry';
 
 const TS = DEFAULT_TILE_SIZE;
 const level = (): Level => {
@@ -44,5 +44,12 @@ describe('geometry', () => {
     const l = { ...level(), objects: [obj('p', 'platform', 2 * TS, 2 * TS, 3)] };
     expect(objectAt(l, 2 * TS + 2 * TS + 5, 2 * TS + 4, TS)?.id).toBe('p');
     expect(objectAt(l, 2 * TS + 3 * TS, 2 * TS + 4, TS)).toBeNull();
+  });
+
+  it('converts a point on the zoomed stage to level pixels', () => {
+    for (const zoom of [1, 2, 3, 4]) {
+      expect(pointToLevel(36 * zoom, 18 * zoom, zoom)).toEqual({ x: 36, y: 18 });
+    }
+    expect(pointToLevel(5, 3, 2)).toEqual({ x: 2.5, y: 1.5 });
   });
 });
