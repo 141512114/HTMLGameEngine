@@ -82,4 +82,40 @@ describe('Input', () => {
     const e = emptyInput();
     expect(e.held.size + e.pressed.size + e.released.size).toBe(0);
   });
+
+  it('keeps an action held while another bound key is still down', () => {
+    const t = new EventTarget();
+    const input = new Input(t, keys);
+    key(t, 'keydown', 'ArrowRight');
+    key(t, 'keydown', 'KeyD');
+    input.snapshot();
+    key(t, 'keyup', 'ArrowRight');
+    let s = input.snapshot();
+    expect(s.held.has('right')).toBe(true);
+    expect(s.released.has('right')).toBe(false);
+    key(t, 'keyup', 'KeyD');
+    s = input.snapshot();
+    expect(s.held.has('right')).toBe(false);
+    expect(s.released.has('right')).toBe(true);
+  });
+
+  it('does not produce a new pressed when a second bound key goes down', () => {
+    const t = new EventTarget();
+    const input = new Input(t, keys);
+    key(t, 'keydown', 'ArrowRight');
+    input.snapshot();
+    key(t, 'keydown', 'KeyD');
+    const s = input.snapshot();
+    expect(s.pressed.size).toBe(0);
+    expect(s.held.has('right')).toBe(true);
+  });
+
+  it('returns an empty snapshot after dispose', () => {
+    const t = new EventTarget();
+    const input = new Input(t, keys);
+    key(t, 'keydown', 'Space');
+    input.dispose();
+    const s = input.snapshot();
+    expect(s.held.size + s.pressed.size + s.released.size).toBe(0);
+  });
 });

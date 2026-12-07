@@ -21,7 +21,7 @@ interface KeyLike {
 const ACTIONS: Action[] = ['left', 'right', 'jump'];
 
 export class Input {
-  private readonly held = new Set<Action>();
+  private readonly codes = new Set<string>();
   private pressed = new Set<Action>();
   private released = new Set<Action>();
 
@@ -37,7 +37,7 @@ export class Input {
   /** Returns the current state and clears pressed/released. */
   snapshot(): InputState {
     const state: InputState = {
-      held: new Set(this.held),
+      held: new Set(this.heldActions()),
       pressed: this.pressed,
       released: this.released,
     };
@@ -50,11 +50,17 @@ export class Input {
     this.target.removeEventListener('keydown', this.onDown);
     this.target.removeEventListener('keyup', this.onUp);
     this.target.removeEventListener('blur', this.onBlur);
-    this.held.clear();
+    this.codes.clear();
+    this.pressed.clear();
+    this.released.clear();
   }
 
   private actionFor(code: string): Action | undefined {
     return ACTIONS.find((a) => this.keys[a].includes(code));
+  }
+
+  private isHeld(action: Action): boolean {
+    return this.keys[action].some((c) => this.codes.has(c));
   }
 
   private readonly onDown = (e: Event): void => {
@@ -62,9 +68,10 @@ export class Input {
     const action = this.actionFor(ev.code);
     if (!action) return;
     ev.preventDefault();
-    if (ev.repeat || this.held.has(action)) return;
-    this.held.add(action);
-    this.pressed.add(action);
+    if (ev.repeat) return;
+    const wasHeld = this.isHeld(action);
+    this.codes.add(ev.code);
+    if (!wasHeld) this.pressed.add(action);
   };
 
   private readonly onUp = (e: Event): void => {
@@ -72,12 +79,16 @@ export class Input {
     const action = this.actionFor(ev.code);
     if (!action) return;
     ev.preventDefault();
-    if (!this.held.delete(action)) return;
-    this.released.add(action);
+    if (!this.codes.delete(ev.code)) return;
+    if (!this.isHeld(action)) this.released.add(action);
   };
 
   private readonly onBlur = (): void => {
-    for (const a of this.held) this.released.add(a);
-    this.held.clear();
+    for (const a of this.heldActions()) this.released.add(a);
+    this.codes.clear();
   };
+
+  private heldActions(): Action[] {
+    return ACTIONS.filter((a) => this.isHeld(a));
+  }
 }
