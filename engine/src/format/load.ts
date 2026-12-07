@@ -21,7 +21,8 @@ export class ProjectError extends Error {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const MIGRATIONS: Record<number, (p: any) => any> = {};
+export type Migrations = Record<number, (p: any) => any>;
+export const MIGRATIONS: Migrations = {}; // empty until the format changes
 
 const DEFAULT_KEYS: KeyBindings = {
   left: ['ArrowLeft', 'KeyA'],
@@ -58,14 +59,14 @@ function level3(v: unknown, fallback: Level3): Level3 {
   return typeof v === 'number' && Number.isFinite(v) ? (clamp(Math.round(v), 1, 3) as Level3) : fallback;
 }
 
-function migrate(raw: unknown): unknown {
+function migrate(raw: unknown, migrations: Migrations): unknown {
   if (!isObj(raw)) return invalid();
   const version = raw.formatVersion;
-  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) return invalid();
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 0) return invalid();
   if (version > FORMAT_VERSION) throw new ProjectError('project.tooNew');
   let current: unknown = raw;
   for (let v = version; v < FORMAT_VERSION; v++) {
-    const step = MIGRATIONS[v];
+    const step = migrations[v];
     if (!step) return invalid();
     current = step(current);
   }
@@ -169,8 +170,8 @@ function loadLevel(v: unknown, assetIds: Set<string>): Level {
   };
 }
 
-export function loadProject(raw: unknown): ProjectFile {
-  const p = migrate(raw);
+export function loadProject(raw: unknown, migrations: Migrations = MIGRATIONS): ProjectFile {
+  const p = migrate(raw, migrations);
   if (!isObj(p) || !isObj(p.meta)) return invalid();
   const assets = arr(p.assets).map(loadAsset);
   const assetIds = new Set(assets.map((a) => a.id));

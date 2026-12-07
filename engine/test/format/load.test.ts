@@ -76,6 +76,21 @@ describe('loadProject', () => {
   });
 });
 
+describe('migrations', () => {
+  it('applies migration v0 → v1', () => {
+    const raw = demo();
+    raw.formatVersion = 0;
+    const migrated = loadProject(raw, { 0: (p) => ({ ...p, meta: { ...p.meta, title: 'migrated' } }) });
+    expect(migrated.meta.title).toBe('migrated');
+    expect(migrated.formatVersion).toBe(1);
+  });
+  it('rejects a version without migration path', () => {
+    const raw = demo();
+    raw.formatVersion = 0;
+    expect(errorKey(() => loadProject(raw))).toBe('project.invalid');
+  });
+});
+
 describe('loadProject fixed stage-1 settings', () => {
   it('overrides tileSize, width and height regardless of the file', () => {
     const raw = demo();
