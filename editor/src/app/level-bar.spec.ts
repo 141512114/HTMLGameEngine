@@ -81,4 +81,18 @@ describe('LevelBar', () => {
     expect(names().slice(0, 2)).toEqual([a, b]);
     expect(store.levelIndex()).toBe(0);
   });
+
+  it('focuses the rename field when it opens', async () => {
+    document.body.appendChild(el);
+    tab(0).dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    await fixture.whenStable();
+    const input = el.querySelector('input');
+    expect(document.activeElement).toBe(input);
+    el.remove();
+  });
+
+  it('keeps the add button outside the tab list', () => {
+    expect(el.querySelector('[role="tablist"] button[aria-label="Neues Level"]')).toBeNull();
+    expect(button('Neues Level')).toBeTruthy();
+  });
 });

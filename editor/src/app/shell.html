@@ -1,67 +1,69 @@
-<header class="top">
-  <h1 class="title">
-    <span class="mark"><img src="builtin/tilemap-characters_packed.png" alt="" /></span>{{
-    'editor.title' | t }}
-  </h1>
+<div class="editor" [attr.inert]="store.playing() ? '' : null">
+  <header class="top">
+    <h1 class="title">
+      <span class="mark"><img src="builtin/tilemap-characters_packed.png" alt="" /></span>{{
+      'editor.title' | t }}
+    </h1>
 
-  <div class="tools" role="toolbar" [attr.aria-label]="'editor.toolbar' | t">
-    <button type="button" class="button" [disabled]="!store.canUndo()" (click)="store.undo()">
+    <div class="tools" role="toolbar" [attr.aria-label]="'editor.toolbar' | t">
+      <button type="button" class="button" [disabled]="!store.canUndo()" (click)="store.undo()">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            d="M8 4 3 9l5 5M3.5 9H12a5 5 0 0 1 0 10h-2"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        {{ 'editor.undo' | t }}
+      </button>
+      <button type="button" class="button" [disabled]="!store.canRedo()" (click)="store.redo()">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            d="m12 4 5 5-5 5M16.5 9H8a5 5 0 0 0 0 10h2"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        {{ 'editor.redo' | t }}
+      </button>
+      <button type="button" class="button" (click)="store.newEmptyProject()">
+        {{ 'editor.newProject' | t }}
+      </button>
+    </div>
+
+    <button
+      #playButton
+      type="button"
+      class="button button--play"
+      [title]="'editor.playHint' | t"
+      (click)="play()"
+    >
       <svg viewBox="0 0 20 20" aria-hidden="true">
         <path
-          d="M8 4 3 9l5 5M3.5 9H12a5 5 0 0 1 0 10h-2"
-          fill="none"
+          d="M5 3.5v13l11-6.5z"
+          fill="currentColor"
           stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
+          stroke-width="2"
           stroke-linejoin="round"
         />
       </svg>
-      {{ 'editor.undo' | t }}
+      {{ 'editor.play' | t }}
     </button>
-    <button type="button" class="button" [disabled]="!store.canRedo()" (click)="store.redo()">
-      <svg viewBox="0 0 20 20" aria-hidden="true">
-        <path
-          d="m12 4 5 5-5 5M16.5 9H8a5 5 0 0 0 0 10h2"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-      {{ 'editor.redo' | t }}
-    </button>
-    <button type="button" class="button" (click)="store.newEmptyProject()">
-      {{ 'editor.newProject' | t }}
-    </button>
-  </div>
+  </header>
 
-  <button
-    #playButton
-    type="button"
-    class="button button--play"
-    [title]="'editor.playHint' | t"
-    (click)="play()"
-  >
-    <svg viewBox="0 0 20 20" aria-hidden="true">
-      <path
-        d="M5 3.5v13l11-6.5z"
-        fill="currentColor"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linejoin="round"
-      />
-    </svg>
-    {{ 'editor.play' | t }}
-  </button>
-</header>
-
-<app-library class="library" />
-<main class="centre">
-  <app-stage class="stage" />
-  <app-level-bar />
-</main>
-<app-properties class="properties" />
+  <app-library class="library" />
+  <main class="centre">
+    <app-stage class="stage" />
+    <app-level-bar />
+  </main>
+  <app-properties class="properties" />
+</div>
 
 @if (store.playing()) {
 <app-play-overlay (closed)="onPlayClosed()" />

@@ -23,13 +23,14 @@ export const START_GAME = new InjectionToken<typeof startGame>('START_GAME', {
 @Component({
   selector: 'app-play-overlay',
   imports: [TextPipe],
-  host: { role: 'dialog', 'aria-modal': 'true', '[attr.aria-label]': 'label' },
+  host: { role: 'dialog', 'aria-modal': 'true', tabindex: '-1', '[attr.aria-label]': 'label' },
   template: `
     <canvas #screen></canvas>
     <p class="hint">{{ 'editor.playExit' | t }}</p>
   `,
   styles: `
     :host {
+      outline: none;
       position: fixed;
       inset: 0;
       z-index: 1000;
@@ -56,6 +57,7 @@ export const START_GAME = new InjectionToken<typeof startGame>('START_GAME', {
 export class PlayOverlay implements OnDestroy {
   protected readonly label = t('editor.playScreen');
   private readonly store = inject(Store);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly startGame = inject(START_GAME);
   private readonly screen = viewChild.required<ElementRef<HTMLCanvasElement>>('screen');
   /** Emits after the game ended on Escape. */
@@ -65,7 +67,10 @@ export class PlayOverlay implements OnDestroy {
   private destroyed = false;
 
   constructor() {
-    afterNextRender(() => void this.start());
+    afterNextRender(() => {
+      this.host.nativeElement.focus();
+      void this.start();
+    });
   }
 
   private async start(): Promise<void> {

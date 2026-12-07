@@ -1,29 +1,31 @@
-<div class="tabs" role="tablist">
-  @for (level of store.project().levels; track level.id; let i = $index) { @if (editing() === i) {
-  <input
-    class="rename"
-    type="text"
-    maxlength="40"
-    [value]="level.name"
-    [attr.aria-label]="'editor.levelRename' | t"
-    #field
-    (keydown.enter)="commit(field)"
-    (keydown.escape)="cancel($event)"
-    (blur)="commit(field)"
-  />
-  } @else {
-  <button
-    type="button"
-    role="tab"
-    class="tab"
-    [attr.aria-selected]="i === store.levelIndex()"
-    [title]="'editor.levelRename' | t"
-    (click)="store.setLevel(i)"
-    (dblclick)="startRename(i)"
-  >
-    {{ level.name }}
-  </button>
-  } }
+<div class="tabs">
+  <div class="tablist" role="tablist">
+    @for (level of store.project().levels; track level.id; let i = $index) { @if (editing() === i) {
+    <input
+      class="rename"
+      type="text"
+      maxlength="40"
+      [value]="level.name"
+      [attr.aria-label]="'editor.levelRename' | t"
+      #field
+      (keydown.enter)="commit(field)"
+      (keydown.escape)="cancel($event)"
+      (blur)="commit(field)"
+    />
+    } @else {
+    <button
+      type="button"
+      role="tab"
+      class="tab"
+      [attr.aria-selected]="i === store.levelIndex()"
+      [title]="'editor.levelRename' | t"
+      (click)="store.setLevel(i)"
+      (dblclick)="startRename(i)"
+    >
+      {{ level.name }}
+    </button>
+    } }
+  </div>
   <button
     type="button"
     class="button button--small"

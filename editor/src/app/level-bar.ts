@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { t } from '@hge/engine';
 import { TextPipe } from './i18n';
 import { addLevel, canDeleteLevel, deleteLevel, moveLevel, renameLevel } from './model/doc';
@@ -17,6 +17,16 @@ export class LevelBar {
   protected readonly label = t('editor.levels');
   /** Index of the tab being renamed, or null. */
   protected readonly editing = signal<number | null>(null);
+  private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
+
+  constructor() {
+    // Focus and select the rename field as soon as it renders.
+    effect(() => {
+      const input = this.field()?.nativeElement;
+      input?.focus();
+      input?.select();
+    });
+  }
 
   protected canDelete(): boolean {
     return canDeleteLevel(this.store.project());
