@@ -4,7 +4,7 @@ import {
   asLevel3, jumpSpeed,
 } from './physics';
 import { STEP } from '../core/loop';
-import { moveAndCollide, type Solid } from '../world/collide';
+import { moveAndCollide } from '../world/collide';
 import type { Entity } from '../world/entity';
 import type { Level3, PlacedObject } from '../format/types';
 import type { World } from '../world/world';
@@ -32,7 +32,6 @@ export function createPlayer(obj: PlacedObject, world: World): Entity {
   let buffer = 0;
   let jumping = false; // rising from a jump (enables the variable-height cut)
   let grounded = false;
-  let ground: Solid | null = null;
 
   const w = ts * HITBOX_W;
   const h = ts * HITBOX_H;
@@ -42,12 +41,6 @@ export function createPlayer(obj: PlacedObject, world: World): Entity {
     x: obj.x + (ts - w) / 2, y: obj.y + ts - h, w, h, vx: 0, vy: 0,
     update(world) {
       const input = world.input;
-
-      // Carried by a moving platform it stood on (see Entity.carry).
-      if (ground) {
-        const platform = world.entities.find((o) => o.solid === ground);
-        if (platform?.carry) moveAndCollide(e, platform.carry.dx, platform.carry.dy, world.tilemap, world.solids());
-      }
 
       coyote = grounded ? COYOTE_STEPS : Math.max(0, coyote - 1);
       buffer = input.pressed.has('jump') ? BUFFER_STEPS : Math.max(0, buffer - 1);
@@ -80,7 +73,6 @@ export function createPlayer(obj: PlacedObject, world: World): Entity {
       const res = moveAndCollide(e, e.vx * STEP, ((vy0 + e.vy) / 2) * STEP, world.tilemap, world.solids());
       if (e.vy >= 0) jumping = false;
       grounded = res.onGround;
-      ground = res.groundSolid;
       if (res.onGround && buffer > 0) {
         jump(); // buffered press: jump on the landing step
         grounded = false; // already rising: no coyote refill, no second jump
