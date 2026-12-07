@@ -2,6 +2,7 @@ export const de = {
   'game.won': 'Geschafft!',
   'game.over': 'Game Over',
   'game.restartHint': 'Leertaste: nochmal spielen',
+  'game.loadFailed': 'Das Spiel konnte nicht geladen werden.',
   'game.noPlayer': 'In diesem Level fehlt ein Spieler.',
   'hud.score': 'Punkte: {n}',
   'hud.lives': 'Leben: {n}',

@@ -24,7 +24,7 @@ function makeLevel(id: string, name: string, gaps: number[], build: (set: (type:
   }
   const objects: PlacedObject[] = [];
   build((type, x, y, props = {}) => {
-    objects.push({ id: `${id}-${type}-${objects.length + 1}`, type, x, y, props: { ...defaults(type), ...props } });
+    objects.push({ id: `${id}-${type}-${objects.length + 1}`, type, x: x * DEFAULT_TILE_SIZE, y: y * DEFAULT_TILE_SIZE, props: { ...defaults(type), ...props } });
   });
   return { id, name, widthTiles: W, heightTiles: H, tiles, objects, background: 'bg-sky', music: null };
 }

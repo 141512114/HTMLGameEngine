@@ -4,3 +4,8 @@ export { BLOCK_SPECS } from './blocks/specs';
 export type { BlockSpec, PropSpec, PropKind } from './blocks/specs';
 export { de, t } from './i18n/de';
 export type { TextKey } from './i18n/de';
+export { startGame } from './game/start';
+export type { StartOptions, GameHandle } from './game/start';
+export { usedFiles } from './assets/images';
+export { buildStandaloneHtml } from './export/standalone';
+export { createDemoProject } from '../examples/demo';
