@@ -7,6 +7,11 @@ import type { Renderer } from './renderer';
 
 const SKY = '#d7f1f1';
 
+/** Mirror the sprite when the entity looks the other way than the art does. */
+export function isMirrored(facing: 1 | -1, facesLeft: boolean): boolean {
+  return facesLeft ? facing === 1 : facing === -1;
+}
+
 function frameAt(img: ImageAsset, anim: string, timeSeconds: number): number {
   const a =
     img.animations[anim] ??
@@ -39,7 +44,7 @@ function drawEntity(
   const x = e.x + e.w / 2 - img.frameWidth / 2 - camX;
   const y =
     (e.type === 'coin' ? e.y + e.h / 2 - img.frameHeight / 2 : e.y + e.h - img.frameHeight) - camY;
-  r.drawFrame(img, frame, x, y, e.facing === -1);
+  r.drawFrame(img, frame, x, y, isMirrored(e.facing, img.facesLeft));
 }
 
 export function drawSession(

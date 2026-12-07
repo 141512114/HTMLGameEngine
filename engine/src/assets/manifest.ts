@@ -9,6 +9,8 @@ export interface BuiltinSheet {
 export interface BuiltinAsset {
   sheet: string;
   animations: Record<string, Animation>;
+  /** The art looks to the left; Kenney characters do. Default: right. */
+  facesLeft?: boolean;
   category:
     'tile' | 'player' | 'enemy' | 'coin' | 'spikes' | 'goal' | 'platform' | 'deco' | 'background';
 }
@@ -29,6 +31,7 @@ export const BUILTIN_ASSETS: Record<string, BuiltinAsset> = {
   player: {
     sheet: 'characters',
     category: 'player',
+    facesLeft: true,
     animations: {
       idle: { frames: [0], fps: 1 },
       run: { frames: [0, 1], fps: 8 },
@@ -38,6 +41,7 @@ export const BUILTIN_ASSETS: Record<string, BuiltinAsset> = {
   'enemy-slime': {
     sheet: 'characters',
     category: 'enemy',
+    facesLeft: true,
     animations: { idle: { frames: [18], fps: 1 }, run: { frames: [18, 19], fps: 6 } },
   },
   grass: { sheet: 'tiles', category: 'tile', animations: still(1) },

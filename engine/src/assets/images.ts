@@ -7,6 +7,8 @@ export interface ImageAsset {
   frameHeight: number;
   columns: number;
   animations: Record<string, Animation>;
+  /** The art looks to the left, so it must be mirrored when the entity faces right. */
+  facesLeft: boolean;
 }
 
 /** Builtin files the project needs: referenced sheets plus all sounds. */
@@ -51,6 +53,7 @@ export async function loadImages(
             frameHeight: a.frameHeight,
             columns: Math.max(1, Math.floor(image.width / a.frameWidth)),
             animations: a.animations,
+            facesLeft: false,
           },
         ];
       }
@@ -66,6 +69,7 @@ export async function loadImages(
           frameHeight: sheet.frameHeight,
           columns: Math.max(1, Math.floor(image.width / sheet.frameWidth)),
           animations: def.animations,
+          facesLeft: def.facesLeft ?? false,
         },
       ];
     }),
