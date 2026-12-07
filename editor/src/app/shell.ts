@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, viewChild } from '@angular/core';
+import { afterNextRender, Component, ElementRef, inject, Injector, viewChild } from '@angular/core';
 import { TextPipe } from './i18n';
 import { LevelBar } from './level-bar';
 import { Library } from './library';
@@ -18,15 +18,16 @@ import { Store } from './store';
 })
 export class Shell {
   protected readonly store = inject(Store);
+  private readonly injector = inject(Injector);
   private readonly playButton = viewChild.required<ElementRef<HTMLButtonElement>>('playButton');
 
   protected play(): void {
     this.store.setPlaying(true);
   }
 
-  /** The game ended: hand the keyboard back to the button that started it. */
+  /** The game ended: hand the keyboard back to the Play button once the inert lock is gone. */
   protected onPlayClosed(): void {
-    this.playButton().nativeElement.focus();
+    afterNextRender(() => this.playButton().nativeElement.focus(), { injector: this.injector });
   }
 
   protected onKeydown(event: KeyboardEvent): void {
