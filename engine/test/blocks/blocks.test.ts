@@ -68,11 +68,13 @@ describe('enemy', () => {
     expect(Math.abs(find(world, 'e')!.x - x0)).toBeCloseTo(ENEMY_SPEED[2] * ts, 0);
   });
   it('turns at a wall', () => {
-    const { world } = setup([enemy(15)], { player: [1, FLOOR - 1], walls: [[13, FLOOR - 1], [17, FLOOR - 1]] });
+    const { world, ts } = setup([enemy(15)], { player: [1, FLOOR - 1], walls: [[13, FLOOR - 1], [17, FLOOR - 1]] });
     const e = find(world, 'e')!;
     const xs: number[] = [];
     for (let i = 0; i < 240; i++) { world.step(idle); xs.push(e.x); }
-    expect(Math.min(...xs)).toBeGreaterThan(13 * 18 - 1);
+    // walls occupy columns 13 and 17: the enemy stays strictly between them
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(14 * ts - 1e-6);
+    expect(Math.max(...xs) + e.w).toBeLessThanOrEqual(17 * ts + 1e-6);
     expect(xs[xs.length - 1]).not.toBe(xs[0]);
     // moved both left and right
     let left = false, right = false;
@@ -122,6 +124,22 @@ describe('spikes, goal, deco', () => {
     expect(ev).toContainEqual({ kind: 'life-lost' });
     expect(ev).toContainEqual({ kind: 'sound', name: 'hit' });
   });
+  it('standing on spikes loses a life exactly once', () => {
+    const { world } = setup([{ id: 's', type: 'spikes', tx: 3, ty: FLOOR - 1, props: {} }]);
+    const ev = run(world, 30);
+    expect(ev.filter((e) => e.kind === 'life-lost')).toHaveLength(1);
+    expect(ev.filter((e) => e.kind === 'sound' && e.name === 'hit')).toHaveLength(1);
+  });
+  it('several hazards in the same step lose a life exactly once', () => {
+    const { world } = setup([
+      { id: 's1', type: 'spikes', tx: 3, ty: FLOOR - 1, props: {} },
+      { id: 's2', type: 'spikes', tx: 3, ty: FLOOR - 1, props: {} },
+      { id: 'e', type: 'enemy', tx: 3, ty: FLOOR - 1, props: { speed: 1, turnAtEdges: true } },
+    ]);
+    const ev = run(world, 30);
+    expect(ev.filter((e) => e.kind === 'life-lost')).toHaveLength(1);
+    expect(ev.filter((e) => e.kind === 'sound' && e.name === 'hit')).toHaveLength(1);
+  });
   it('goal completes the level only once while the player stays', () => {
     const { world } = setup([{ id: 'g', type: 'goal', tx: 3, ty: FLOOR - 1, props: {} }]);
     const ev = run(world, 30);
@@ -129,10 +147,10 @@ describe('spikes, goal, deco', () => {
     expect(ev).toContainEqual({ kind: 'sound', name: 'goal' });
   });
   it('deco has no events and is not solid', () => {
-    const { world } = setup([{ id: 'd', type: 'deco', tx: 3, ty: FLOOR - 1, props: { layer: 'back' } }]);
+    const { world, ts } = setup([{ id: 'd', type: 'deco', tx: 3, ty: FLOOR - 1, props: { layer: 'back' } }]);
     expect(run(world, 30)).toEqual([]);
     expect(find(world, 'd')!.solid).toBeNull();
-    expect(world.player!.y).toBeCloseTo(FLOOR * 18 - world.player!.h, 5);
+    expect(world.player!.y).toBeCloseTo(FLOOR * ts - world.player!.h, 5);
   });
 });
 

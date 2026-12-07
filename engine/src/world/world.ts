@@ -45,6 +45,14 @@ export class World {
     this.events.push(event);
   }
 
+  /** The player dies: `life-lost` is reported once per World (the game restarts the level with a new World). */
+  die(withHitSound = true): void {
+    if (this.dead) return;
+    this.dead = true;
+    this.emit({ kind: 'life-lost' });
+    if (withHitSound) this.emit({ kind: 'sound', name: 'hit' });
+  }
+
   solids(): Solid[] {
     const out: Solid[] = [];
     for (const e of this.entities) if (e.solid && !e.removed) out.push(e.solid);
@@ -66,6 +74,7 @@ export class World {
     if (player && playerActive) {
       const stomp = (o: Entity): boolean => player.vy > 0 && prevBottom <= o.y;
       for (const o of this.entities) {
+        if (this.dead) break;
         if (o === player || o.removed || !o.onPlayerTouch) continue;
         const hit = player.x < o.x + o.w && player.x + player.w > o.x && player.y < o.y + o.h && player.y + player.h > o.y;
         if (hit) o.onPlayerTouch(this, player, stomp(o));
@@ -77,8 +86,7 @@ export class World {
     }
 
     if (player && playerActive && player.y > this.tilemap.heightPx) {
-      this.dead = true; // reported once; the game restarts the level with a new World
-      this.emit({ kind: 'life-lost' });
+      this.die(false);
     }
     return this.events;
   }

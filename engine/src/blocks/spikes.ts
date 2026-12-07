@@ -14,8 +14,7 @@ export function createSpikes(obj: PlacedObject, world: World): Entity {
     x: obj.x + (ts * (1 - W)) / 2, y: obj.y + ts * (1 - H), w: ts * W, h: ts * H, vx: 0, vy: 0,
     update() {},
     onPlayerTouch(w) {
-      w.emit({ kind: 'life-lost' });
-      w.emit({ kind: 'sound', name: 'hit' });
+      w.die();
     },
   };
 }

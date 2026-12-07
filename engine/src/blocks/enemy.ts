@@ -48,8 +48,7 @@ export function createEnemy(obj: PlacedObject, world: World): Entity {
         player.vy = -bounce;
         w.emit({ kind: 'sound', name: 'stomp' });
       } else {
-        w.emit({ kind: 'life-lost' });
-        w.emit({ kind: 'sound', name: 'hit' });
+        w.die();
       }
     },
   };
