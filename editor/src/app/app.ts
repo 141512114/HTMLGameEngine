@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
-import { TextPipe } from './i18n';
+import { Shell } from './shell';
 
 @Component({
-  imports: [TextPipe],
+  imports: [Shell],
   selector: 'app-root',
-  template: `<h1>{{ 'editor.title' | t }}</h1>`,
+  template: `<app-shell />`,
 })
 export class App {}
