@@ -79,7 +79,7 @@ export function createDemoProject(): ProjectFile {
   const level1 = makeLevel('level-1', t('demo.level1'), [20, 21], (set) => {
     set('player', 2, ground - 1);
     set('platform', 12, ground - 3);
-    set('platform', 24, ground - 4, { move: 'horizontal', distanceTiles: 3 });
+    set('platform', 24, ground - 3, { move: 'horizontal', distanceTiles: 3 });
     for (const x of [5, 6, 7, 13, 14]) set('coin', x, x > 10 ? ground - 4 : ground - 2);
     set('enemy', 32, ground - 1);
     set('spikes', 40, ground - 1);

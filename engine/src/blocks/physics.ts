@@ -4,7 +4,7 @@ import type { Level3 } from '../format/types';
 export const GRAVITY: Record<Level3, number> = { 1: 60, 2: 90, 3: 120 }; // tiles/s²
 export const MAX_FALL = 20; // tiles/s
 export const RUN_SPEED: Record<Level3, number> = { 1: 4, 2: 6, 3: 8 }; // tiles/s
-export const JUMP_HEIGHT: Record<Level3, number> = { 1: 2, 2: 3, 3: 4 }; // tiles
+export const JUMP_HEIGHT: Record<Level3, number> = { 1: 3, 2: 4, 3: 5 }; // tiles
 export const COYOTE_STEPS = 6;
 export const BUFFER_STEPS = 6;
 export const JUMP_CUT = 0.5; // vy factor when jump is released while rising
