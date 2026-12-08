@@ -12,4 +12,9 @@ describe('App', () => {
     const heading = (fixture.nativeElement as HTMLElement).querySelector('h1');
     expect(heading?.textContent?.trim()).toBe('Spielbaukasten');
   });
+
+  it('takes the tab title from the text file', () => {
+    TestBed.createComponent(App);
+    expect(document.title).toBe('Spielbaukasten');
+  });
 });
