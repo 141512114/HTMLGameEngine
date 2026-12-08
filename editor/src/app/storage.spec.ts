@@ -1,6 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { createDemoProject, createEmptyProject } from '@hge/engine';
-import { MemoryBackend, ProjectStorage, STORAGE_BACKEND, type StorageBackend } from './storage';
+import {
+  IndexedDbBackend,
+  MemoryBackend,
+  ProjectStorage,
+  STORAGE_BACKEND,
+  type StorageBackend,
+} from './storage';
 
 describe('ProjectStorage', () => {
   let backend: MemoryBackend;
@@ -165,5 +171,34 @@ describe('ProjectStorage on IndexedDB', () => {
     expect(opened).toHaveLength(2);
     succeed(opened[1], fakeDb());
     await second;
+  });
+});
+
+describe('IndexedDbBackend that never answers', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('gives up after a few seconds, so the list ends up empty and unavailable', async () => {
+    // An open request that never fires success, error or blocked.
+    const open = vi.fn(() => ({}));
+    vi.stubGlobal('indexedDB', { open });
+    TestBed.configureTestingModule({
+      providers: [{ provide: STORAGE_BACKEND, useValue: new IndexedDbBackend() }],
+    });
+    const storage = TestBed.inject(ProjectStorage);
+
+    const list = storage.list();
+    await vi.advanceTimersByTimeAsync(2_999);
+    expect(storage.available()).toBe(true);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await list).toEqual([]);
+    expect(storage.available()).toBe(false);
+
+    // The next call tries to open again instead of waiting on the dead request.
+    void storage.list();
+    expect(open).toHaveBeenCalledTimes(2);
   });
 });

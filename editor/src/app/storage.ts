@@ -25,9 +25,11 @@ export interface StorageBackend {
 
 const DB_NAME = 'hge-editor';
 const STORE_NAME = 'projects';
+/** How long opening the database may take before the browser counts as not keeping projects. */
+const OPEN_TIMEOUT_MS = 3000;
 
 /** IndexedDB behind `StorageBackend`. Every failure, including a missing IndexedDB, rejects. */
-class IndexedDbBackend implements StorageBackend {
+export class IndexedDbBackend implements StorageBackend {
   private db: Promise<IDBDatabase> | null = null;
 
   all(): Promise<ProjectRecord[]> {
@@ -50,10 +52,21 @@ class IndexedDbBackend implements StorageBackend {
     this.db ??= new Promise<IDBDatabase>((resolve, reject) => {
       // Throws in the executor (no IndexedDB, blocked by privacy settings) become a rejection.
       const request = indexedDB.open(DB_NAME, 1);
+      let timedOut = false;
+      // Some browsers never answer (private mode quirks): fail instead of hanging the start screen.
+      const timer = setTimeout(() => {
+        timedOut = true;
+        reject(new Error('IndexedDB open timed out'));
+      }, OPEN_TIMEOUT_MS);
       request.onupgradeneeded = () =>
         request.result.createObjectStore(STORE_NAME, { keyPath: 'id' });
       request.onsuccess = () => {
+        clearTimeout(timer);
         const db = request.result;
+        if (timedOut) {
+          db.close(); // too late, nobody waits for it any more
+          return;
+        }
         // A closed connection (site data cleared, another tab upgrading) is opened anew next time.
         db.onclose = () => this.forget();
         db.onversionchange = () => {
@@ -62,9 +75,15 @@ class IndexedDbBackend implements StorageBackend {
         };
         resolve(db);
       };
-      request.onerror = () => reject(request.error ?? new Error('IndexedDB open failed'));
+      request.onerror = () => {
+        clearTimeout(timer);
+        reject(request.error ?? new Error('IndexedDB open failed'));
+      };
       // Another tab holds an older version open: fail instead of waiting for it.
-      request.onblocked = () => reject(new Error('IndexedDB open blocked'));
+      request.onblocked = () => {
+        clearTimeout(timer);
+        reject(new Error('IndexedDB open blocked'));
+      };
     }).catch((error: unknown) => {
       this.db = null; // try again next time
       throw error;
