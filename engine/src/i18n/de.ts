@@ -17,6 +17,7 @@ export const de = {
   'editor.newProject': 'Neues Projekt',
   'editor.openDemo': 'Beispiel öffnen',
   'editor.myProjects': 'Meine Projekte',
+  'editor.gameTitle': 'Spieltitel',
   'editor.projectOpen': 'Öffnen',
   'editor.projectOpenNamed': '„{title}“ öffnen',
   'editor.projectDeleteNamed': '„{title}“ löschen',

@@ -22,6 +22,7 @@ import {
   renameLevel,
   setObjectAsset,
   setProp,
+  setTitle,
 } from './doc';
 import { History } from './history';
 
@@ -223,5 +224,12 @@ describe('doc', () => {
     expect(newProjectId(1_700_000_000_000, 0.5)).toMatch(/^proj-1700000000000-[a-z0-9]+$/);
     expect(newProjectId(1, 0.1)).not.toBe(newProjectId(1, 0.2));
     expect(newProjectId()).toMatch(/^proj-\d+-[a-z0-9]+$/);
+  });
+
+  it('sets the trimmed game title and keeps the old one when empty or unchanged', () => {
+    const p = frozen(createEmptyProject('Alt'));
+    expect(setTitle(p, '  Mein Hüpfspiel  ').meta.title).toBe('Mein Hüpfspiel');
+    expect(setTitle(p, '   ')).toBe(p);
+    expect(setTitle(p, ' Alt ')).toBe(p);
   });
 });

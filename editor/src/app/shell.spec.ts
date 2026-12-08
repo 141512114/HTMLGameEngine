@@ -1,3 +1,4 @@
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { createDemoProject, t } from '@hge/engine';
 import { Autosave } from './autosave';
@@ -126,13 +127,14 @@ describe('Shell page guards', () => {
 
   it('says in the header when autosave is off', async () => {
     const { el, store } = await mount();
-    const status = el.querySelector('[role="status"]');
-    expect(status?.textContent?.trim()).toBe('');
+    expect(el.querySelector('.saving')).toBeNull();
     vi.spyOn(TestBed.inject(ProjectStorage), 'save').mockRejectedValue(new Error('full'));
     store.change((p) => renameLevel(p, 0, 'Neu'));
     await TestBed.inject(Autosave).flush();
     TestBed.tick();
-    expect(status?.textContent).toContain(t('editor.autosaveOff'));
+    expect(el.querySelector('.saving[role="alert"]')?.textContent).toContain(
+      t('editor.autosaveOff'),
+    );
     el.remove();
   });
 
@@ -152,5 +154,27 @@ describe('Shell page guards', () => {
   it('no longer offers a new project in the editor header', async () => {
     const { el } = await mount();
     expect(el.querySelector('.top')?.textContent).not.toContain(t('editor.newProject'));
+  });
+
+  it('renames the game from the title field as an undoable change', async () => {
+    const { el, store } = await mount();
+    const field = el.querySelector<HTMLInputElement>('input.game-title');
+    expect(field?.value).toBe(t('demo.title'));
+    expect(field?.labels?.[0]?.textContent?.trim()).toBe(t('editor.gameTitle'));
+
+    field!.value = '  Mein Hüpfspiel ';
+    field!.dispatchEvent(new Event('change'));
+    expect(store.project().meta.title).toBe('Mein Hüpfspiel');
+    expect(store.canUndo()).toBe(true);
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    field!.value = '  ';
+    field!.dispatchEvent(new Event('change'));
+    expect(store.project().meta.title).toBe('Mein Hüpfspiel');
+    expect(field?.value).toBe('Mein Hüpfspiel');
+
+    store.undo();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(field?.value).toBe(t('demo.title'));
   });
 });

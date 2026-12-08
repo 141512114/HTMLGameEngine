@@ -194,6 +194,13 @@ export function addLevel(p: ProjectFile): ProjectFile {
   return { ...base, levels: [...base.levels, level] };
 }
 
+/** Sets the game title; an empty or unchanged title keeps the project as it is. */
+export function setTitle(p: ProjectFile, title: string): ProjectFile {
+  const trimmed = title.trim();
+  if (trimmed === '' || trimmed === p.meta.title) return p;
+  return { ...p, meta: { ...p.meta, title: trimmed } };
+}
+
 export function renameLevel(p: ProjectFile, level: number, name: string): ProjectFile {
   const trimmed = name.trim();
   if (trimmed === '' || trimmed === levelAt(p, level).name) return p;

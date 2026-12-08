@@ -3,6 +3,7 @@ import { Autosave } from './autosave';
 import { TextPipe } from './i18n';
 import { LevelBar } from './level-bar';
 import { Library } from './library';
+import { setTitle } from './model/doc';
 import { PlayOverlay } from './play-overlay';
 import { Properties } from './properties';
 import { handleShortcut } from './shortcuts';
@@ -32,6 +33,12 @@ export class Shell {
   protected async showProjects(): Promise<void> {
     await this.autosave.flush();
     this.store.showStart();
+  }
+
+  /** Commits the title on Enter or blur; an empty title brings the old one back. */
+  protected setTitle(field: HTMLInputElement): void {
+    this.store.change((p) => setTitle(p, field.value));
+    field.value = this.store.project().meta.title;
   }
 
   protected play(): void {

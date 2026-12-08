@@ -18,6 +18,17 @@
       {{ 'editor.myProjects' | t }}
     </button>
 
+    <label class="game">
+      <span>{{ 'editor.gameTitle' | t }}</span>
+      <input
+        #titleField
+        type="text"
+        class="game-title"
+        [value]="store.project().meta.title"
+        (change)="setTitle(titleField)"
+      />
+    </label>
+
     <div class="tools" role="toolbar" [attr.aria-label]="'editor.toolbar' | t">
       <button type="button" class="button" [disabled]="!store.canUndo()" (click)="store.undo()">
         <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -47,10 +58,6 @@
       </button>
     </div>
 
-    <p class="saving" role="status">
-      @if (autosave.autosaveOff()) { {{ 'editor.autosaveOff' | t }} }
-    </p>
-
     <button
       #playButton
       type="button"
@@ -69,6 +76,10 @@
       </svg>
       {{ 'editor.play' | t }}
     </button>
+
+    @if (autosave.autosaveOff()) {
+    <p class="saving" role="alert">{{ 'editor.autosaveOff' | t }}</p>
+    }
   </header>
 
   <app-library class="library" />

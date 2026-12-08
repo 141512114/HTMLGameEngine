@@ -22,8 +22,32 @@
   grid-area: top;
   display: flex;
   align-items: center;
-  gap: var(--space-5);
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
   padding-bottom: var(--space-1);
+}
+
+/* Header labels stay on one line. */
+.top .button {
+  white-space: nowrap;
+}
+
+.game {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.game-title {
+  width: 180px;
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
 }
 
 .tools {
@@ -32,9 +56,9 @@
   margin-right: auto;
 }
 
-/* Only filled when autosave fails; a quiet line, not an alarm. */
+/* Only there when autosave fails: a quiet line of its own below the buttons. */
 .saving {
-  max-width: 300px;
+  flex-basis: 100%;
   margin: 0;
   color: var(--dirt-dark);
   font-size: var(--text-m);
