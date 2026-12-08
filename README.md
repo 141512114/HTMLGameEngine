@@ -13,6 +13,10 @@ Then open http://localhost:4200. The editor is in German. Drag blocks (player, p
 
 `editor/public/builtin` is a symlink to `engine/assets/builtin`, so the editor and the game share one set of images. On Windows, clone with `git clone -c core.symlinks=true <url>` (or run `git config --global core.symlinks true` once before cloning). Creating symlinks there also needs Developer Mode or administrator rights.
 
+## Online
+
+The editor is published at <https://141512114.github.io/HTMLGameEngine/>. This works once the repository is public and Pages uses "GitHub Actions" as its source.
+
 ## Development
 
 ```sh
