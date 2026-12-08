@@ -32,6 +32,11 @@ describe('parseProjectFile', () => {
     expect(parseProjectFile('{"a":1}')).toEqual({ ok: false, reason: 'project.invalid' });
   });
 
+  it('ignores a leading byte order mark', () => {
+    const demo = createDemoProject();
+    expect(parseProjectFile('\uFEFF' + JSON.stringify(demo))).toEqual({ ok: true, project: demo });
+  });
+
   it('reads a saved project back', () => {
     const demo = createDemoProject();
     expect(parseProjectFile(JSON.stringify(demo, null, 2))).toEqual({ ok: true, project: demo });

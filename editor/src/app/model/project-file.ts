@@ -13,7 +13,7 @@ export type ParsedProjectFile = { ok: true; project: ProjectFile } | { ok: false
 export function parseProjectFile(text: string): ParsedProjectFile {
   let data: unknown;
   try {
-    data = JSON.parse(text);
+    data = JSON.parse(text.replace(/^\uFEFF/, ''));
   } catch {
     return { ok: false, reason: 'editor.fileNotJson' };
   }
