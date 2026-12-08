@@ -54,6 +54,18 @@ describe('zipStored', () => {
     }
   });
 
+  it('clamps the DOS year to 1980 to 2107', () => {
+    const dosYear = (d: Date): number =>
+      (new DataView(zipStored([{ name: 'a', data: new Uint8Array() }], d).buffer).getUint16(
+        12,
+        true,
+      ) >>
+        9) +
+      1980;
+    expect(dosYear(new Date(3000, 0, 1))).toBe(2107);
+    expect(dosYear(new Date(1970, 0, 1))).toBe(1980);
+  });
+
   it('sets the UTF-8 flag and stores without compression', () => {
     const zip = zipStored([{ name: 'ä.txt', data: ascii('x') }]);
     const view = new DataView(zip.buffer);

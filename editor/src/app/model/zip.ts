@@ -11,9 +11,9 @@ export function crc32(data: Uint8Array): number {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-/** MS-DOS date and time fields; years before 1980 are clamped. */
+/** MS-DOS date and time fields; years outside 1980 to 2107 are clamped. */
 function dosDateTime(d: Date): { time: number; date: number } {
-  const year = Math.max(d.getFullYear(), 1980);
+  const year = Math.min(Math.max(d.getFullYear(), 1980), 2107);
   return {
     time: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
     date: ((year - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(),

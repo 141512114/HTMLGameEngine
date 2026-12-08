@@ -4,7 +4,9 @@ import {
   ElementRef,
   inject,
   Injector,
+  effect,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { Autosave } from './autosave';
@@ -44,11 +46,17 @@ export class Shell {
   private readonly downloader = inject(DOWNLOADER);
   private readonly exportSource = inject(EXPORT_SOURCE);
   protected readonly exportFailed = signal(false);
+  protected readonly exporting = signal(false);
   private readonly playButton = viewChild.required<ElementRef<HTMLButtonElement>>('playButton');
   private readonly titleField = viewChild.required<ElementRef<HTMLInputElement>>('titleField');
 
   constructor() {
     afterNextRender(() => this.titleField().nativeElement.focus());
+    // An old export error is not about the project the child is looking at any more.
+    effect(() => {
+      this.store.project();
+      untracked(() => this.exportFailed.set(false));
+    });
   }
 
   /** Saves at once, then shows the project overview, also when the browser storage hangs. */
@@ -68,6 +76,8 @@ export class Shell {
 
   /** Downloads the game as a ZIP with one `index.html`; says so when the files cannot be loaded. */
   protected async exportGame(): Promise<void> {
+    if (this.exporting()) return;
+    this.exporting.set(true);
     const project = this.store.project();
     this.exportFailed.set(false);
     try {
@@ -76,6 +86,8 @@ export class Shell {
     } catch (error) {
       console.error(error);
       this.exportFailed.set(true);
+    } finally {
+      this.exporting.set(false);
     }
   }
 

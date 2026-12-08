@@ -282,6 +282,41 @@ describe('Shell export', () => {
     el.remove();
   });
 
+  it('exports only once on a quick double click and shows the busy state', async () => {
+    let release = (): void => undefined;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const { el, fixture } = await mount({
+      ...source,
+      text: () => gate.then(() => 'void 0;'),
+    });
+    const button = exportButton(el);
+    button.click();
+    button.click();
+    fixture.detectChanges();
+    expect(button.disabled).toBe(true);
+    expect(save).not.toHaveBeenCalled();
+    release();
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    await fixture.whenStable();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(exportButton(el).disabled).toBe(false);
+    el.remove();
+  });
+
+  it('forgets the export error when the project changes', async () => {
+    const { el, fixture } = await mount({
+      ...source,
+      text: () => Promise.reject(new Error('offline')),
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    exportButton(el).click();
+    await vi.waitFor(() => expect(el.querySelector('[role="alert"]')).not.toBeNull());
+    TestBed.inject(Store).change((p) => renameLevel(p, 0, 'Neu'));
+    await fixture.whenStable();
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+    el.remove();
+  });
+
   it('keeps undo and redo as labelled icon buttons', async () => {
     const { el } = await mount(source);
     for (const key of ['editor.undo', 'editor.redo'] as const) {

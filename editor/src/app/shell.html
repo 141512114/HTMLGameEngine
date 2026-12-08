@@ -70,7 +70,13 @@
       </button>
     </div>
 
-    <button type="button" class="button" [title]="'editor.exportHint' | t" (click)="exportGame()">
+    <button
+      type="button"
+      class="button"
+      [disabled]="exporting()"
+      [title]="'editor.exportHint' | t"
+      (click)="exportGame()"
+    >
       <svg viewBox="0 0 20 20" aria-hidden="true">
         <path
           d="M10 3v9M6 8.5l4 4 4-4M4 16h12"
@@ -81,7 +87,7 @@
           stroke-linejoin="round"
         />
       </svg>
-      {{ 'editor.export' | t }}
+      {{ (exporting() ? 'editor.exporting' : 'editor.export') | t }}
     </button>
 
     <button

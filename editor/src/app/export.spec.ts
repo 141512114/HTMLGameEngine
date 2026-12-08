@@ -94,6 +94,27 @@ describe('exportGame', () => {
     expect(data.meta.title).toBe(title);
   });
 
+  it('keeps an own image in the project only: not loaded, embedded once, kept after parsing', async () => {
+    const dataUrl =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==';
+    const own = {
+      id: 'mine',
+      kind: 'image' as const,
+      name: 'Eigen',
+      dataUrl,
+      frameWidth: 1,
+      frameHeight: 1,
+      animations: {},
+    };
+    const src = source();
+    const text = await html(await exportGame({ ...demo, assets: [...demo.assets, own] }, src));
+    expect(src.asked.filter((p) => p.includes('mine') || p.includes('Eigen'))).toEqual([]);
+    expect(text.split(dataUrl).length - 1).toBe(1);
+    const doc = new DOMParser().parseFromString(text, 'text/html');
+    const data = JSON.parse(doc.getElementById('game-data')?.textContent ?? '{}') as typeof demo;
+    expect(data.assets.find((a) => a.id === 'mine')).toEqual(own);
+  });
+
   it('fails with a message and no ZIP when a file cannot be loaded', async () => {
     const failing = source({
       bytes: (path) => Promise.reject(new Error(`missing ${path}`)),

@@ -38,6 +38,7 @@ export const de = {
     'Dein Browser lässt hier kein Speichern zu. Du kannst trotzdem bauen, aber beim Schließen geht alles verloren.',
   'editor.play': 'Spielen',
   'editor.export': 'Spiel exportieren',
+  'editor.exporting': 'Exportiere …',
   'editor.exportHint':
     'Speichert das Spiel als ZIP mit einer index.html zum Hochladen oder Weitergeben.',
   'editor.exportFailed':
