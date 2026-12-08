@@ -4,6 +4,8 @@ import { History } from './model/history';
 
 export type Tool = 'select' | 'paint' | 'erase';
 export type Zoom = 1 | 2 | 3 | 4;
+/** What the app shows: the project overview or the editor. */
+export type Screen = 'start' | 'editor';
 
 /** The editor's single source of truth. The project only ever changes through `change`. */
 @Injectable({ providedIn: 'root' })
@@ -12,6 +14,7 @@ export class Store {
   // History is a plain class; bumping this signal lets computeds re-read it.
   private readonly revision = signal(0);
 
+  private readonly screenState = signal<Screen>('start');
   private readonly projectIdState = signal('proj-initial');
   private readonly levelState = signal(0);
   private readonly selectionState = signal<string | null>(null);
@@ -33,6 +36,7 @@ export class Store {
     this.revision();
     return this.history.canRedo;
   });
+  readonly screen: Signal<Screen> = this.screenState.asReadonly();
   /** Id under which the current project is stored. */
   readonly projectId: Signal<string> = this.projectIdState.asReadonly();
   readonly levelIndex: Signal<number> = this.levelState.asReadonly();
@@ -62,8 +66,8 @@ export class Store {
   }
 
   /**
-   * Replaces the project and starts a fresh history: opening cannot be undone. The caller has
-   * already checked the project with `loadProject`.
+   * Replaces the project, starts a fresh history (opening cannot be undone) and shows the editor.
+   * The caller has already checked the project with `loadProject`.
    */
   open(project: ProjectFile, id: string): void {
     this.history = new History(project);
@@ -71,7 +75,13 @@ export class Store {
     this.levelState.set(0);
     this.selectionState.set(null);
     this.toolState.set('select');
+    this.screenState.set('editor');
     this.afterHistoryMove();
+  }
+
+  /** Back to the project overview. */
+  showStart(): void {
+    this.screenState.set('start');
   }
 
   select(id: string | null): void {

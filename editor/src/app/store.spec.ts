@@ -40,6 +40,14 @@ describe('Store', () => {
     expect(store.canRedo()).toBe(false);
   });
 
+  it('starts on the start screen and shows the editor once a project is open', () => {
+    expect(store.screen()).toBe('start');
+    store.open(createEmptyProject('Offen'), 'proj-7');
+    expect(store.screen()).toBe('editor');
+    store.showStart();
+    expect(store.screen()).toBe('start');
+  });
+
   it('changes the project and undoes and redoes the change', () => {
     const before = store.project();
     store.change((p) => renameLevel(p, 0, 'Neu'));

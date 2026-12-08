@@ -1,8 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { createDemoProject, t } from '@hge/engine';
+import { Autosave } from './autosave';
 import { BLOCK_MIME } from './drag';
 import { renameLevel } from './model/doc';
 import { START_GAME } from './play-overlay';
 import { Shell } from './shell';
+import { MemoryBackend, ProjectStorage, STORAGE_BACKEND } from './storage';
 import { Store } from './store';
 
 describe('Shell while playing', () => {
@@ -64,11 +67,16 @@ describe('Shell while playing', () => {
 describe('Shell page guards', () => {
   const mount = async (): Promise<{ el: HTMLElement; store: Store }> => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    TestBed.configureTestingModule({
+      providers: [{ provide: STORAGE_BACKEND, useValue: new MemoryBackend() }],
+    });
+    const store = TestBed.inject(Store);
+    store.open(createDemoProject(), 'proj-test');
     const fixture = TestBed.createComponent(Shell);
     const el = fixture.nativeElement as HTMLElement;
     document.body.appendChild(el);
     await fixture.whenStable();
-    return { el, store: TestBed.inject(Store) };
+    return { el, store };
   };
   afterEach(() => vi.restoreAllMocks());
 
@@ -93,16 +101,38 @@ describe('Shell page guards', () => {
     el.remove();
   });
 
-  it('warns before unloading only when there is something to undo', async () => {
+  const unload = (): Event => {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return event;
+  };
+
+  it('does not warn before unloading while autosave works', async () => {
     const { el, store } = await mount();
-    const unload = (): Event => {
-      const event = new Event('beforeunload', { cancelable: true });
-      window.dispatchEvent(event);
-      return event;
-    };
+    store.change((p) => renameLevel(p, 0, 'Neu'));
+    expect(unload().defaultPrevented).toBe(false);
+    el.remove();
+  });
+
+  it('warns before unloading with unsaved edits once autosave is off', async () => {
+    const { el, store } = await mount();
+    vi.spyOn(TestBed.inject(ProjectStorage), 'save').mockRejectedValue(new Error('full'));
     expect(unload().defaultPrevented).toBe(false);
     store.change((p) => renameLevel(p, 0, 'Neu'));
+    await TestBed.inject(Autosave).flush();
     expect(unload().defaultPrevented).toBe(true);
+    el.remove();
+  });
+
+  it('says in the header when autosave is off', async () => {
+    const { el, store } = await mount();
+    const status = el.querySelector('[role="status"]');
+    expect(status?.textContent?.trim()).toBe('');
+    vi.spyOn(TestBed.inject(ProjectStorage), 'save').mockRejectedValue(new Error('full'));
+    store.change((p) => renameLevel(p, 0, 'Neu'));
+    await TestBed.inject(Autosave).flush();
+    TestBed.tick();
+    expect(status?.textContent).toContain(t('editor.autosaveOff'));
     el.remove();
   });
 });

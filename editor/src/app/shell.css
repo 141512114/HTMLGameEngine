@@ -58,6 +58,15 @@
   margin-left: var(--space-3);
 }
 
+/* Only filled when autosave fails; a quiet line, not an alarm. */
+.saving {
+  max-width: 300px;
+  margin: 0;
+  color: var(--dirt-dark);
+  font-size: var(--text-m);
+  font-weight: 600;
+}
+
 .library {
   grid-area: library;
 }

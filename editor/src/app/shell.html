@@ -37,6 +37,10 @@
       </button>
     </div>
 
+    <p class="saving" role="status">
+      @if (autosave.autosaveOff()) { {{ 'editor.autosaveOff' | t }} }
+    </p>
+
     <button
       #playButton
       type="button"

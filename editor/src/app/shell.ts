@@ -1,4 +1,5 @@
 import { afterNextRender, Component, ElementRef, inject, Injector, viewChild } from '@angular/core';
+import { Autosave } from './autosave';
 import { TextPipe } from './i18n';
 import { LevelBar } from './level-bar';
 import { Library } from './library';
@@ -23,6 +24,7 @@ import { Store } from './store';
 })
 export class Shell {
   protected readonly store = inject(Store);
+  protected readonly autosave = inject(Autosave);
   private readonly injector = inject(Injector);
   private readonly playButton = viewChild.required<ElementRef<HTMLButtonElement>>('playButton');
 
@@ -44,9 +46,9 @@ export class Shell {
     if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
   }
 
-  /** Interim data-loss guard until autosave exists: ask before leaving with unsaved edits. */
+  /** Data-loss guard for when autosave fails: ask before leaving with edits. */
   protected onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (!this.store.canUndo()) return;
+    if (!this.autosave.autosaveOff() || !this.store.canUndo()) return;
     event.preventDefault();
     event.returnValue = '';
   }

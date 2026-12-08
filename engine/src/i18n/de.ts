@@ -16,6 +16,8 @@ export const de = {
   'editor.redo': 'Wiederholen',
   'editor.newProject': 'Neues leeres Projekt',
   'editor.play': 'Spielen',
+  'editor.autosaveOff':
+    'Speichern klappt gerade nicht. Deine Änderungen gehen beim Schließen verloren.',
   'editor.playHint': 'Spielt das aktuelle Level. Mit Escape geht es zurück.',
   'editor.library': 'Bausteine',
   'editor.stage': 'Bühne',
