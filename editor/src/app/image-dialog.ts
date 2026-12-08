@@ -27,6 +27,7 @@ export class ImageDialog {
   private readonly store = inject(Store);
   private readonly reader = inject(ImageReader);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('file');
   private reads = 0;
 
   protected readonly poses = POSES;
@@ -74,6 +75,8 @@ export class ImageDialog {
     this.activePose.set('idle');
     this.picked.set(EMPTY);
     this.facesLeft.set(false);
+    // Clear the chosen file, or picking the same file again would fire no change event.
+    this.fileInput().nativeElement.value = '';
     const el = this.dialog().nativeElement;
     if (el.open) return;
     // jsdom has no showModal; the attribute is enough there.

@@ -8,6 +8,7 @@ describe('ImageDialog', () => {
   let el: HTMLElement;
   let fixture: ReturnType<typeof TestBed.createComponent<ImageDialog>>;
   let dims = { width: 32, height: 32 };
+  let fail = false;
 
   const save = (): HTMLButtonElement => el.querySelector('.save') as HTMLButtonElement;
   const choose = async (file: File): Promise<void> => {
@@ -19,12 +20,16 @@ describe('ImageDialog', () => {
 
   beforeEach(async () => {
     dims = { width: 32, height: 32 };
+    fail = false;
     TestBed.configureTestingModule({
       providers: [
         {
           provide: ImageReader,
           useValue: {
-            read: () => Promise.resolve({ dataUrl: 'data:image/png;base64,AAAA', ...dims }),
+            read: () =>
+              fail
+                ? Promise.reject(new Error('corrupt'))
+                : Promise.resolve({ dataUrl: 'data:image/png;base64,AAAA', ...dims }),
           },
         },
       ],
@@ -86,5 +91,45 @@ describe('ImageDialog', () => {
     await fixture.whenStable();
     const added = store.project().assets.at(-1);
     expect(added?.kind === 'image' && added.animations['run']?.frames).toEqual([1]);
+  });
+
+  it('explains a corrupt png without touching the project', async () => {
+    fail = true;
+    const before = store.project();
+    await choose(new File(['x'], 'a.png', { type: 'image/png' }));
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('lässt sich nicht öffnen');
+    expect(save().disabled).toBe(true);
+    expect(store.project()).toBe(before);
+  });
+
+  it('resets everything and the file field when opened again after cancel', async () => {
+    await choose(new File(['x'], 'held.png', { type: 'image/png' }));
+    const input = el.querySelector<HTMLInputElement>('input[type="file"]') as HTMLInputElement;
+    const writes: string[] = [];
+    Object.defineProperty(input, 'value', { set: (v: string) => writes.push(v), get: () => '' });
+    (el.querySelector('.actions .button') as HTMLButtonElement).click();
+    fixture.componentInstance.open();
+    await fixture.whenStable();
+    expect(writes).toContain('');
+    expect(el.querySelector('#image-name')).toBeNull();
+    expect(save().disabled).toBe(true);
+    await choose(new File(['x'], 'held.png', { type: 'image/png' }));
+    expect(save().disabled).toBe(false);
+  });
+
+  it('drops picked frames when the frame size changes', async () => {
+    dims = { width: 64, height: 32 };
+    await choose(new File(['x'], 'a.png', { type: 'image/png' }));
+    (el.querySelectorAll('input[name="kind"]')[1] as HTMLInputElement).click();
+    await fixture.whenStable();
+    (el.querySelectorAll('.cell')[1] as HTMLElement).click();
+    const width = el.querySelector<HTMLInputElement>('#image-frame-width') as HTMLInputElement;
+    width.value = '64';
+    width.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    save().click();
+    await fixture.whenStable();
+    const added = store.project().assets.at(-1);
+    expect(added?.kind === 'image' && added.animations['idle']?.frames).toEqual([0]);
   });
 });

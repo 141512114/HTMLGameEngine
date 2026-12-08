@@ -3,7 +3,14 @@
 
   <div class="field">
     <label for="image-file">{{ 'editor.imageFile' | t }}</label>
-    <input id="image-file" class="input" type="file" accept="image/png" (change)="onFile($event)" />
+    <input
+      #file
+      id="image-file"
+      class="input"
+      type="file"
+      accept="image/png"
+      (change)="onFile($event)"
+    />
   </div>
 
   @if (error(); as key) {
