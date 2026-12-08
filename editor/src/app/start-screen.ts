@@ -9,9 +9,11 @@ import {
   viewChild,
   type OnInit,
 } from '@angular/core';
-import { createDemoProject, createEmptyProject, t } from '@hge/engine';
+import { createDemoProject, createEmptyProject, t, type TextKey } from '@hge/engine';
+import { DOWNLOADER } from './downloader';
 import { formatDateTime, TextPipe } from './i18n';
 import { newProjectId } from './model/doc';
+import { fileNameFor, parseProjectFile } from './model/project-file';
 import { ProjectStorage, type ProjectSummary } from './storage';
 import { Store } from './store';
 
@@ -19,6 +21,12 @@ import { Store } from './store';
 export const CONFIRM = new InjectionToken<(message: string) => boolean>('CONFIRM', {
   providedIn: 'root',
   factory: () => (message) => window.confirm(message),
+});
+
+/** Reads a chosen file as text; tests replace it. */
+export const FILE_TEXT = new InjectionToken<(file: File) => Promise<string>>('FILE_TEXT', {
+  providedIn: 'root',
+  factory: () => (file) => file.text(),
 });
 
 /** The project overview the editor starts on: open, delete or start a project. */
@@ -32,11 +40,14 @@ export class StartScreen implements OnInit {
   private readonly store = inject(Store);
   protected readonly storage = inject(ProjectStorage);
   private readonly confirm = inject(CONFIRM);
+  private readonly downloader = inject(DOWNLOADER);
+  private readonly fileText = inject(FILE_TEXT);
 
   /** Null while the list is loading. */
   protected readonly projects = signal<ProjectSummary[] | null>(null);
   protected readonly empty = computed(() => this.projects()?.length === 0);
-  protected readonly broken = signal(false);
+  /** The reason the last open or save did not work, shown above the list. */
+  protected readonly notice = signal<TextKey | null>(null);
   protected readonly formatDateTime = formatDateTime;
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   /** Bumped by every action, so a slow open does not replace a project started after it. */
@@ -62,14 +73,52 @@ export class StartScreen implements OnInit {
 
   protected async open(summary: ProjectSummary): Promise<void> {
     const action = ++this.action;
-    this.broken.set(false);
+    this.notice.set(null);
     const project = await this.storage.load(summary.id);
     if (action !== this.action) return;
     if (!project) {
-      this.broken.set(true);
+      this.notice.set('editor.projectBroken');
       return;
     }
     this.store.open(project, summary.id);
+  }
+
+  /** Opens the chosen project file as a new project. A bad file changes nothing but the notice. */
+  protected async openFile(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    input.value = ''; // choosing the same file again must fire again
+    if (!file) return;
+    const action = ++this.action;
+    this.notice.set(null);
+    let text: string;
+    try {
+      text = await this.fileText(file);
+    } catch {
+      if (action === this.action) this.notice.set('editor.fileUnreadable');
+      return;
+    }
+    if (action !== this.action) return;
+    const parsed = parseProjectFile(text);
+    if (!parsed.ok) {
+      this.notice.set(parsed.reason);
+      return;
+    }
+    // Autosave stores it, since the id is new.
+    this.store.open(parsed.project, newProjectId());
+  }
+
+  protected async saveFile(summary: ProjectSummary): Promise<void> {
+    this.notice.set(null);
+    const project = await this.storage.load(summary.id);
+    if (!project) {
+      this.notice.set('editor.fileSaveFailed');
+      return;
+    }
+    const json = JSON.stringify(project, null, 2);
+    this.downloader.save(
+      new Blob([json], { type: 'application/json' }),
+      fileNameFor(project.meta.title, 'json'),
+    );
   }
 
   protected async remove(summary: ProjectSummary): Promise<void> {
@@ -80,7 +129,7 @@ export class StartScreen implements OnInit {
   }
 
   private async refresh(): Promise<void> {
-    this.broken.set(false);
+    this.notice.set(null);
     this.projects.set(await this.storage.list());
   }
 }

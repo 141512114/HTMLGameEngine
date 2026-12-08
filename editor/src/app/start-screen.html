@@ -18,12 +18,21 @@
         <button type="button" class="button" [class.button--primary]="empty()" (click)="openDemo()">
           {{ 'editor.openDemo' | t }}
         </button>
-        <!-- Task 3: the "Datei öffnen" button goes here. -->
+        <button type="button" class="button" (click)="fileInput.click()">
+          {{ 'editor.fileOpen' | t }}
+        </button>
+        <input
+          #fileInput
+          type="file"
+          accept=".json,application/json"
+          hidden
+          (change)="openFile(fileInput)"
+        />
       </div>
     </div>
 
-    @if (broken()) {
-    <p class="notice" role="alert">{{ 'editor.projectBroken' | t }}</p>
+    @if (notice(); as key) {
+    <p class="notice" role="alert">{{ key | t }}</p>
     }
 
     <div class="body" [attr.aria-busy]="projects() === null">
@@ -53,6 +62,14 @@
             (click)="open(p)"
           >
             {{ 'editor.projectOpen' | t }}
+          </button>
+          <button
+            type="button"
+            class="button button--small"
+            [attr.aria-label]="'editor.fileSaveNamed' | t: { title: p.title }"
+            (click)="saveFile(p)"
+          >
+            {{ 'editor.fileSave' | t }}
           </button>
           <button
             type="button"

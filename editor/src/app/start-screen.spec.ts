@@ -1,12 +1,17 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { createDemoProject, createEmptyProject, t, type ProjectFile } from '@hge/engine';
 import { formatDateTime } from './i18n';
-import { CONFIRM, StartScreen } from './start-screen';
+import { DOWNLOADER } from './downloader';
+import { fileNameFor } from './model/project-file';
+import { CONFIRM, FILE_TEXT, StartScreen } from './start-screen';
 import { MemoryBackend, ProjectStorage, STORAGE_BACKEND, type StorageBackend } from './storage';
 import { Store } from './store';
 
 describe('StartScreen', () => {
   const confirm = vi.fn<(message: string) => boolean>();
+  const save = vi.fn<(blob: Blob, name: string) => void>();
+  /** Stands in for file.text(): the "file" is just its text. */
+  const fileText = vi.fn<(file: File) => Promise<string>>();
   let storage: ProjectStorage;
 
   const setup = (backend: StorageBackend = new MemoryBackend()): void => {
@@ -14,6 +19,8 @@ describe('StartScreen', () => {
       providers: [
         { provide: STORAGE_BACKEND, useValue: backend },
         { provide: CONFIRM, useValue: confirm },
+        { provide: DOWNLOADER, useValue: { save } },
+        { provide: FILE_TEXT, useValue: fileText },
       ],
     });
     storage = TestBed.inject(ProjectStorage);
@@ -36,7 +43,28 @@ describe('StartScreen', () => {
     return found;
   };
 
-  beforeEach(() => confirm.mockReset());
+  beforeEach(() => {
+    confirm.mockReset();
+    save.mockReset();
+    fileText.mockReset();
+  });
+  /** jsdom's Blob has no text(). */
+  const readBlob = (blob: Blob): Promise<string> =>
+    new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.readAsText(blob);
+    });
+  /** Chooses a file in the hidden file input. */
+  const choose = (el: HTMLElement, text: Promise<string> | string): void => {
+    fileText.mockReturnValue(Promise.resolve(text));
+    const input = el.querySelector<HTMLInputElement>('input[type="file"]')!;
+    Object.defineProperty(input, 'files', {
+      configurable: true,
+      value: [new File([''], 'spiel.json')],
+    });
+    input.dispatchEvent(new Event('change'));
+  };
   afterEach(() => vi.useRealTimers());
 
   it('lists the saved projects with their time of change, newest first', async () => {
@@ -169,6 +197,90 @@ describe('StartScreen', () => {
     button(rows(el)[0]!, t('editor.delete')).click();
     await settle();
     expect(el.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('opens a project file under a new id, saves it and shows the editor', async () => {
+    setup();
+    const store = TestBed.inject(Store);
+    const el = await mount();
+    const demo = createDemoProject();
+    choose(el, JSON.stringify(demo));
+    await settle();
+    expect(store.screen()).toBe('editor');
+    expect(store.project()).toEqual(demo);
+    expect(store.projectId()).toMatch(/^proj-\d+-/);
+    expect(el.querySelector('input[type="file"]')?.getAttribute('accept')).toContain('.json');
+  });
+
+  it.each([
+    ['nicht json', 'editor.fileNotJson'],
+    ['{"a":1}', 'project.invalid'],
+    [JSON.stringify({ ...createEmptyProject('X'), formatVersion: 99 }), 'project.tooNew'],
+  ] as const)(
+    'keeps everything as it is when a file is no usable project (%s)',
+    async (text, key) => {
+      setup();
+      await storage.save('proj-a', createEmptyProject('Bleibt'));
+      const store = TestBed.inject(Store);
+      const open = vi.spyOn(store, 'open');
+      const el = await mount();
+      choose(el, text);
+      await settle();
+      expect(open).not.toHaveBeenCalled();
+      expect(store.screen()).toBe('start');
+      expect(rows(el)).toHaveLength(1);
+      expect(await storage.list()).toHaveLength(1);
+      expect(el.querySelector('[role="alert"]')?.textContent).toContain(t(key));
+    },
+  );
+
+  it('says so when a file cannot be read', async () => {
+    setup();
+    const el = await mount();
+    fileText.mockReturnValue(Promise.reject(new Error('read')));
+    const input = el.querySelector<HTMLInputElement>('input[type="file"]')!;
+    Object.defineProperty(input, 'files', { configurable: true, value: [new File([''], 'a')] });
+    input.dispatchEvent(new Event('change'));
+    await settle();
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain(t('editor.fileUnreadable'));
+  });
+
+  it('ignores a slow file read once another project was started', async () => {
+    setup();
+    const store = TestBed.inject(Store);
+    const el = await mount();
+    let finish: (text: string) => void = () => undefined;
+    choose(el, new Promise<string>((r) => (finish = r)));
+    button(el, t('editor.newProject')).click();
+    const id = store.projectId();
+    finish(JSON.stringify(createDemoProject()));
+    await settle();
+    expect(store.projectId()).toBe(id);
+    expect(store.project()).toEqual(createEmptyProject(t('project.untitled')));
+  });
+
+  it('downloads a stored project as a .json file named after its title', async () => {
+    setup();
+    const project = createEmptyProject('Mein Spiel: Teil 1');
+    await storage.save('proj-a', project);
+    const el = await mount();
+    button(rows(el)[0]!, t('editor.fileSave')).click();
+    await settle();
+    expect(save).toHaveBeenCalledTimes(1);
+    const [blob, name] = save.mock.calls[0]!;
+    expect(name).toBe(fileNameFor('Mein Spiel: Teil 1', 'json'));
+    expect(JSON.parse(await readBlob(blob))).toEqual(project);
+  });
+
+  it('says so when a project cannot be saved as a file', async () => {
+    const backend = new MemoryBackend();
+    await backend.put({ id: 'proj-x', title: 'Kaputt', updatedAt: 1, project: { meta: 1 } });
+    setup(backend);
+    const el = await mount();
+    button(rows(el)[0]!, t('editor.fileSave')).click();
+    await settle();
+    expect(save).not.toHaveBeenCalled();
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain(t('editor.fileSaveFailed'));
   });
 
   it('moves the focus to its heading', async () => {

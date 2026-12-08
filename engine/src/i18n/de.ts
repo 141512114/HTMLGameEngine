@@ -27,6 +27,13 @@ export const de = {
   'editor.projectsEmpty':
     'Hier landen deine Spiele. Öffne das Beispiel und bau es um, oder fang mit einem leeren Projekt an.',
   'editor.projectBroken': 'Dieses Projekt lässt sich nicht öffnen. Es ist beschädigt.',
+  'editor.fileOpen': 'Datei öffnen',
+  'editor.fileSave': 'Als Datei speichern',
+  'editor.fileSaveNamed': '„{title}“ als Datei speichern',
+  'editor.fileNotJson':
+    'Das ist keine Projektdatei. Wähle eine .json-Datei, die du hier gespeichert hast.',
+  'editor.fileUnreadable': 'Die Datei lässt sich nicht lesen.',
+  'editor.fileSaveFailed': 'Das Projekt lässt sich nicht als Datei speichern.',
   'editor.storageOff':
     'Dein Browser lässt hier kein Speichern zu. Du kannst trotzdem bauen, aber beim Schließen geht alles verloren.',
   'editor.play': 'Spielen',
