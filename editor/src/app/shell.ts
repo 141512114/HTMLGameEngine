@@ -12,7 +12,12 @@ import { Store } from './store';
 @Component({
   selector: 'app-shell',
   imports: [TextPipe, Library, Stage, LevelBar, Properties, PlayOverlay],
-  host: { '(document:keydown)': 'onKeydown($event)' },
+  host: {
+    '(document:keydown)': 'onKeydown($event)',
+    '(document:dragover)': 'onFileDrag($event)',
+    '(document:drop)': 'onFileDrag($event)',
+    '(window:beforeunload)': 'onBeforeUnload($event)',
+  },
   templateUrl: './shell.html',
   styleUrl: './shell.css',
 })
@@ -32,5 +37,17 @@ export class Shell {
 
   protected onKeydown(event: KeyboardEvent): void {
     if (handleShortcut(this.store, event)) event.preventDefault();
+  }
+
+  /** A dropped file would make the browser open it and drop the in-memory project. */
+  protected onFileDrag(event: DragEvent): void {
+    if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
+  }
+
+  /** Interim data-loss guard until autosave exists: ask before leaving with unsaved edits. */
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (!this.store.canUndo()) return;
+    event.preventDefault();
+    event.returnValue = '';
   }
 }

@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { BLOCK_MIME } from './drag';
+import { renameLevel } from './model/doc';
 import { START_GAME } from './play-overlay';
 import { Shell } from './shell';
 import { Store } from './store';
@@ -55,6 +57,52 @@ describe('Shell while playing', () => {
     expect(editor.hasAttribute('inert')).toBe(false);
     expect(inertWhenFocused).toEqual([false]);
     expect(document.activeElement).toBe(play);
+    el.remove();
+  });
+});
+
+describe('Shell page guards', () => {
+  const mount = async (): Promise<{ el: HTMLElement; store: Store }> => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const fixture = TestBed.createComponent(Shell);
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    await fixture.whenStable();
+    return { el, store: TestBed.inject(Store) };
+  };
+  afterEach(() => vi.restoreAllMocks());
+
+  const drag = (type: string, types: string[]): Event => {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'dataTransfer', { value: { types } });
+    document.body.dispatchEvent(event);
+    return event;
+  };
+
+  it('stops the browser from opening dropped files', async () => {
+    const { el } = await mount();
+    expect(drag('dragover', ['Files']).defaultPrevented).toBe(true);
+    expect(drag('drop', ['Files']).defaultPrevented).toBe(true);
+    el.remove();
+  });
+
+  it('leaves block drags from the library alone', async () => {
+    const { el } = await mount();
+    expect(drag('dragover', [BLOCK_MIME]).defaultPrevented).toBe(false);
+    expect(drag('drop', [BLOCK_MIME]).defaultPrevented).toBe(false);
+    el.remove();
+  });
+
+  it('warns before unloading only when there is something to undo', async () => {
+    const { el, store } = await mount();
+    const unload = (): Event => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event;
+    };
+    expect(unload().defaultPrevented).toBe(false);
+    store.change((p) => renameLevel(p, 0, 'Neu'));
+    expect(unload().defaultPrevented).toBe(true);
     el.remove();
   });
 });
