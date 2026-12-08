@@ -8,3 +8,10 @@ export class TextPipe implements PipeTransform {
     return t(key, vars);
   }
 }
+
+const LOCALE = 'de-DE';
+
+/** A point in time for people, e.g. „08.12.2026, 14:03“. */
+export function formatDateTime(ms: number): string {
+  return new Date(ms).toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'short' });
+}

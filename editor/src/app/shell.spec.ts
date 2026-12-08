@@ -135,4 +135,22 @@ describe('Shell page guards', () => {
     expect(status?.textContent).toContain(t('editor.autosaveOff'));
     el.remove();
   });
+
+  it('saves at once and goes back to the projects with "Meine Projekte"', async () => {
+    const { el, store } = await mount();
+    const save = vi.spyOn(TestBed.inject(ProjectStorage), 'save');
+    store.change((p) => renameLevel(p, 0, 'Neu'));
+    const back = [...el.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === t('editor.myProjects'),
+    );
+    back?.click();
+    expect(save).toHaveBeenCalledWith('proj-test', store.project());
+    await new Promise((r) => setTimeout(r));
+    expect(store.screen()).toBe('start');
+  });
+
+  it('no longer offers a new project in the editor header', async () => {
+    const { el } = await mount();
+    expect(el.querySelector('.top')?.textContent).not.toContain(t('editor.newProject'));
+  });
 });

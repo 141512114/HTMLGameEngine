@@ -16,6 +16,7 @@ import {
   deleteObject,
   moveLevel,
   moveObject,
+  newProjectId,
   paint,
   placeObject,
   renameLevel,
@@ -216,5 +217,11 @@ describe('doc', () => {
     const p = frozen();
     expect(lv(renameLevel(p, 0, '  Start  ')).name).toBe('Start');
     expect(renameLevel(p, 0, '   ')).toBe(p);
+  });
+
+  it('makes project ids from time and chance', () => {
+    expect(newProjectId(1_700_000_000_000, 0.5)).toMatch(/^proj-1700000000000-[a-z0-9]+$/);
+    expect(newProjectId(1, 0.1)).not.toBe(newProjectId(1, 0.2));
+    expect(newProjectId()).toMatch(/^proj-\d+-[a-z0-9]+$/);
   });
 });

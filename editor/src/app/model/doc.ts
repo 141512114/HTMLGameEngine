@@ -31,6 +31,11 @@ export function uniqueId(prefix: string, existing: string[]): string {
   return `${prefix}-${n}`;
 }
 
+/** Id under which a project is stored in the browser: `proj-<time>-<chance>`. */
+export function newProjectId(now = Date.now(), random = Math.random()): string {
+  return `proj-${now}-${random.toString(36).slice(2, 8) || '0'}`;
+}
+
 function levelAt(p: ProjectFile, index: number): Level {
   const level = p.levels[index];
   if (!level) throw new Error(`No level at index ${index}`);

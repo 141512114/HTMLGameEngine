@@ -5,6 +5,19 @@
       'editor.title' | t }}
     </h1>
 
+    <button type="button" class="button" (click)="showProjects()">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path
+          d="M3 5.5h5l2 2h7v8.5H3z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linejoin="round"
+        />
+      </svg>
+      {{ 'editor.myProjects' | t }}
+    </button>
+
     <div class="tools" role="toolbar" [attr.aria-label]="'editor.toolbar' | t">
       <button type="button" class="button" [disabled]="!store.canUndo()" (click)="store.undo()">
         <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -31,9 +44,6 @@
           />
         </svg>
         {{ 'editor.redo' | t }}
-      </button>
-      <button type="button" class="button" (click)="store.newEmptyProject()">
-        {{ 'editor.newProject' | t }}
       </button>
     </div>
 

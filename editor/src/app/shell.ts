@@ -28,6 +28,12 @@ export class Shell {
   private readonly injector = inject(Injector);
   private readonly playButton = viewChild.required<ElementRef<HTMLButtonElement>>('playButton');
 
+  /** Saves at once, then shows the project overview. */
+  protected async showProjects(): Promise<void> {
+    await this.autosave.flush();
+    this.store.showStart();
+  }
+
   protected play(): void {
     this.store.setPlaying(true);
   }

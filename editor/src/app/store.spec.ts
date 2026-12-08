@@ -112,18 +112,6 @@ describe('Store', () => {
     expect(store.selection()).toBeNull();
   });
 
-  it('starts an empty project as an undoable step', () => {
-    store.select(firstObjectId(store));
-    store.newEmptyProject();
-    expect(store.project().levels).toHaveLength(1);
-    expect(store.project().levels[0]?.objects).toHaveLength(0);
-    expect(store.selection()).toBeNull();
-    expect(store.levelIndex()).toBe(0);
-
-    store.undo();
-    expect(store.project()).toEqual(createDemoProject());
-  });
-
   it('switches the tool', () => {
     expect(store.tool()).toBe('select');
     store.setTool('paint');

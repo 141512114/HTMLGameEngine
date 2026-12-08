@@ -1,5 +1,5 @@
 import { computed, Injectable, signal, type Signal } from '@angular/core';
-import { createDemoProject, createEmptyProject, t, type ProjectFile } from '@hge/engine';
+import { createDemoProject, type ProjectFile } from '@hge/engine';
 import { History } from './model/history';
 
 export type Tool = 'select' | 'paint' | 'erase';
@@ -116,10 +116,6 @@ export class Store {
     this.levelState.set(index);
     this.selectionState.set(null);
     this.reconcile();
-  }
-
-  newEmptyProject(): void {
-    this.change(() => createEmptyProject(t('project.untitled')));
   }
 
   private afterHistoryMove(): void {

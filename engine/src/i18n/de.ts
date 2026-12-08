@@ -14,7 +14,20 @@ export const de = {
   'editor.toolbar': 'Werkzeuge',
   'editor.undo': 'Rückgängig',
   'editor.redo': 'Wiederholen',
-  'editor.newProject': 'Neues leeres Projekt',
+  'editor.newProject': 'Neues Projekt',
+  'editor.openDemo': 'Beispiel öffnen',
+  'editor.myProjects': 'Meine Projekte',
+  'editor.projectOpen': 'Öffnen',
+  'editor.projectOpenNamed': '„{title}“ öffnen',
+  'editor.projectDeleteNamed': '„{title}“ löschen',
+  'editor.projectDeleteConfirm':
+    '„{title}“ endgültig löschen? Das lässt sich nicht rückgängig machen.',
+  'editor.projectChanged': 'Zuletzt geändert: {date}',
+  'editor.projectsEmpty':
+    'Hier landen deine Spiele. Öffne das Beispiel und bau es um, oder fang mit einem leeren Projekt an.',
+  'editor.projectBroken': 'Dieses Projekt lässt sich nicht öffnen. Es ist beschädigt.',
+  'editor.storageOff':
+    'Dein Browser lässt hier kein Speichern zu. Du kannst trotzdem bauen, aber beim Schließen geht alles verloren.',
   'editor.play': 'Spielen',
   'editor.autosaveOff':
     'Speichern klappt gerade nicht. Deine Änderungen gehen beim Schließen verloren.',

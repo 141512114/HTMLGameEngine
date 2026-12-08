@@ -149,6 +149,29 @@ h2 {
   background: var(--paper);
 }
 
+/* The app name with the Kenney player, on the start screen and in the editor header. */
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--dirt-dark);
+  font-size: var(--text-xl);
+  font-weight: 800;
+}
+
+/* The Kenney player: frame 0 of the character sheet (24 px frames), cropped at 2x. */
+.mark {
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+}
+
+.mark img {
+  display: block;
+  width: 432px;
+  image-rendering: pixelated;
+}
+
 /* A flat work surface. */
 .panel {
   display: flex;
