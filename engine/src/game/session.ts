@@ -8,7 +8,7 @@ export type Screen = 'playing' | 'game-over' | 'won' | 'no-player';
 /**
  * Game flow: lives, level progression and end screens.
  * In `game-over` and `won` the world is not stepped; a pressed `jump` restarts
- * from level 0 with full lives and score 0 (in `won` this is a simple replay).
+ * from the start level with that level's lives and score 0 (in `won` this is a simple replay).
  */
 export class GameSession {
   private _world: World;
@@ -17,6 +17,7 @@ export class GameSession {
   private _lives: number;
   private _levelIndex: number;
   private levelStartScore = 0;
+  private readonly startLevel: number;
 
   constructor(
     private readonly project: ProjectFile,
@@ -24,6 +25,7 @@ export class GameSession {
   ) {
     const last = Math.max(0, project.levels.length - 1);
     this._levelIndex = Math.min(Math.max(0, Math.trunc(startLevel) || 0), last);
+    this.startLevel = this._levelIndex;
     this._lives = this.fullLives();
     this._world = new World(project, this._levelIndex);
     this.updateScreen();
@@ -87,11 +89,11 @@ export class GameSession {
     this._score = 0;
     this.levelStartScore = 0;
     this._lives = this.fullLives();
-    this.loadLevel(0);
+    this.loadLevel(this.startLevel);
   }
 
   private fullLives(): number {
-    const player = this.project.levels[0]?.objects.find((o) => o.type === 'player');
+    const player = this.project.levels[this.startLevel]?.objects.find((o) => o.type === 'player');
     const lives = player?.props['lives'];
     return typeof lives === 'number'
       ? lives

@@ -53,7 +53,7 @@ export async function loadImages(
             frameHeight: a.frameHeight,
             columns: Math.max(1, Math.floor(image.width / a.frameWidth)),
             animations: a.animations,
-            facesLeft: false,
+            facesLeft: a.facesLeft ?? false,
           },
         ];
       }

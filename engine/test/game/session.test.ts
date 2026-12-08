@@ -74,6 +74,22 @@ describe('GameSession', () => {
     expect(s.levelIndex).toBe(0);
   });
 
+  it('takes lives from the first player of the start level, also after a restart', () => {
+    const s = new GameSession(
+      project(
+        level('a', (ts) => [player(ts, 'p', 3, 3)]),
+        level('b', (ts) => [player(ts, 'p', 3, 1)], false),
+      ),
+      1,
+    );
+    expect(s.lives).toBe(1);
+    runUntilDeath(s);
+    expect(s.screen).toBe('game-over');
+    s.step(inp([], ['jump']));
+    expect(s.levelIndex).toBe(1);
+    expect(s.lives).toBe(1);
+  });
+
   it('collecting a coin raises the score and returns the sound', () => {
     const s = new GameSession(project(level('a', (ts) => [player(ts), coin(ts, 3)])));
     const sounds = s.step(idle);

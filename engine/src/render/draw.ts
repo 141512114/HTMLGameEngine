@@ -1,7 +1,9 @@
 import type { ImageAsset } from '../assets/images';
 import type { GameSession } from '../game/session';
 import { t } from '../i18n/de';
+import type { Level, ProjectFile } from '../format/types';
 import type { Entity } from '../world/entity';
+import { World } from '../world/world';
 import { computeCamera } from './camera';
 import type { Renderer } from './renderer';
 
@@ -47,25 +49,23 @@ function drawEntity(
   r.drawFrame(img, frame, x, y, isMirrored(e.facing, img.facesLeft));
 }
 
-export function drawSession(
+/** Background, back decoration, tiles, entities and front decoration; no clearing, no HUD. */
+export function drawWorld(
   r: Renderer,
-  s: GameSession,
+  world: World,
+  level: Level,
   images: Map<string, ImageAsset>,
+  cam: { x: number; y: number },
   timeSeconds: number,
+  view: { width: number; height: number } = world.settings,
 ): void {
-  const { world } = s;
-  const { width, height } = world.settings;
+  const { width, height } = view;
   const ts = world.tilemap.tileSize;
-  r.begin(SKY);
-
-  const cam = world.player
-    ? computeCamera(world.player, width, height, world.tilemap.widthPx, world.tilemap.heightPx)
-    : { x: 0, y: 0 };
   const camX = Math.round(cam.x);
   const camY = Math.round(cam.y);
 
   // Background: repeated horizontally with parallax, bottom-aligned.
-  const bg = world.level.background ? images.get(world.level.background) : undefined;
+  const bg = level.background ? images.get(level.background) : undefined;
   if (bg) {
     const frame = frameAt(bg, 'idle', 0);
     const offset = -Math.floor((camX * 0.5) % bg.frameWidth);
@@ -74,7 +74,7 @@ export function drawSession(
   }
 
   const layerOf = new Map<string, string>();
-  for (const o of world.level.objects)
+  for (const o of level.objects)
     if (o.type === 'deco') layerOf.set(o.id, String(o.props['layer'] ?? 'back'));
   const drawEntities = (pick: (e: Entity) => boolean): void => {
     for (const e of world.entities) {
@@ -87,7 +87,7 @@ export function drawSession(
 
   drawEntities((e) => isDeco(e) && !isFront(e));
 
-  const { widthTiles, heightTiles, tiles } = world.level;
+  const { widthTiles, heightTiles, tiles } = level;
   const x0 = Math.max(0, Math.floor(camX / ts));
   const x1 = Math.min(widthTiles - 1, Math.floor((camX + width) / ts));
   const y0 = Math.max(0, Math.floor(camY / ts));
@@ -104,6 +104,21 @@ export function drawSession(
   drawEntities((e) => !isDeco(e) && e !== world.player);
   drawEntities((e) => e === world.player);
   drawEntities((e) => isDeco(e) && isFront(e));
+}
+
+export function drawSession(
+  r: Renderer,
+  s: GameSession,
+  images: Map<string, ImageAsset>,
+  timeSeconds: number,
+): void {
+  const { world } = s;
+  const { width, height } = world.settings;
+  r.begin(SKY);
+  const cam = world.player
+    ? computeCamera(world.player, width, height, world.tilemap.widthPx, world.tilemap.heightPx)
+    : { x: 0, y: 0 };
+  drawWorld(r, world, world.level, images, cam, timeSeconds);
 
   r.text(t('hud.score', { n: s.score }), 6, 4, 'left');
   r.text(t('hud.lives', { n: s.lives }), 6, 16, 'left');
@@ -118,5 +133,19 @@ export function drawSession(
       r.text(t('game.restartHint'), cx, height / 2 + 4, 'center');
     }
   }
+  r.end();
+}
+
+/** Draws a whole level at scale 1 (camera 0/0, canvas = level size); no HUD, no simulation step. */
+export function drawLevelView(
+  r: Renderer,
+  project: ProjectFile,
+  levelIndex: number,
+  images: Map<string, ImageAsset>,
+): void {
+  const world = new World(project, levelIndex);
+  const view = { width: world.tilemap.widthPx, height: world.tilemap.heightPx };
+  r.begin(SKY);
+  drawWorld(r, world, world.level, images, { x: 0, y: 0 }, 0, view);
   r.end();
 }

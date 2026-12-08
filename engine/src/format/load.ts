@@ -125,7 +125,7 @@ function loadAsset(v: unknown): AssetRef {
     if (!isObj(v.animations)) return invalid();
     const animations: Record<string, Animation> = {};
     for (const [name, anim] of Object.entries(v.animations)) animations[name] = loadAnimation(anim);
-    return {
+    const asset: AssetRef = {
       id,
       kind: 'image',
       name: str(v.name),
@@ -134,6 +134,8 @@ function loadAsset(v: unknown): AssetRef {
       frameHeight: posInt(v.frameHeight),
       animations,
     };
+    if (v.facesLeft === true) asset.facesLeft = true;
+    return asset;
   }
   return invalid();
 }
@@ -152,6 +154,12 @@ function loadProp(spec: PropSpec, v: unknown): PropValue {
     case 'choice':
       return typeof v === 'string' && spec.options?.some((o) => o.value === v) ? v : d;
   }
+}
+
+/** Clamp one prop value of a block type to its spec; unknown keys are an error. */
+export function clampProp(type: BlockType, key: string, value: unknown): PropValue {
+  const spec = BLOCK_SPECS[type].props.find((p) => p.key === key);
+  return spec ? loadProp(spec, value) : invalid();
 }
 
 function loadObject(v: unknown, assetIds: Set<string>): PlacedObject {

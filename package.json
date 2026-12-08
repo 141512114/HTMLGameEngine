@@ -5,7 +5,8 @@
   "type": "module",
   "license": "MIT",
   "workspaces": [
-    "engine"
+    "engine",
+    "editor"
   ],
   "scripts": {
     "test": "npm run test --workspaces --if-present",
@@ -13,8 +14,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "typecheck": "tsc -p engine --noEmit",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build:demo -w engine"
+    "typecheck": "tsc -p engine --noEmit && tsc -p editor/tsconfig.app.json --noEmit && tsc -p editor/tsconfig.spec.json --noEmit",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build:demo -w engine && npm run build -w editor"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

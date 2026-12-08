@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  height: 100dvh;
+  min-width: 1280px;
+  min-height: 720px;
+}
+
+/* Wraps the whole editor so it can be made inert while the game runs. */
+.editor {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr) 272px;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    'top top top'
+    'library centre properties';
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding-bottom: var(--space-1);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--dirt-dark);
+  font-size: var(--text-xl);
+  font-weight: 800;
+}
+
+/* The Kenney player: frame 0 of the character sheet (24 px frames), cropped at 2x. */
+.mark {
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+}
+
+.mark img {
+  display: block;
+  width: 432px;
+  image-rendering: pixelated;
+}
+
+.tools {
+  display: flex;
+  gap: var(--space-2);
+  margin-right: auto;
+}
+
+.tools .button:last-child {
+  margin-left: var(--space-3);
+}
+
+.library {
+  grid-area: library;
+}
+
+.centre {
+  grid-area: centre;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  min-height: 0;
+}
+
+.properties {
+  grid-area: properties;
+}

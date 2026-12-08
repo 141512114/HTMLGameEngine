@@ -1,19 +1,28 @@
 import type { Renderer } from './renderer';
 
+export interface Canvas2dOptions {
+  /** `window` (default) scales by an integer factor that fits the window; `none` keeps factor 1. */
+  fit?: 'window' | 'none';
+}
+
 /** Draws in game pixels; the canvas is scaled by an integer factor that fits the window, smoothing off. */
 export function createCanvas2dRenderer(
   canvas: HTMLCanvasElement,
   width: number,
   height: number,
+  opts: Canvas2dOptions = {},
 ): Renderer {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D is not available');
   return {
     begin(clearColor) {
-      const scale = Math.max(
-        1,
-        Math.floor(Math.min(window.innerWidth / width, window.innerHeight / height)),
-      );
+      const scale =
+        opts.fit === 'none'
+          ? 1
+          : Math.max(
+              1,
+              Math.floor(Math.min(window.innerWidth / width, window.innerHeight / height)),
+            );
       if (canvas.width !== width * scale || canvas.height !== height * scale) {
         canvas.width = width * scale;
         canvas.height = height * scale;

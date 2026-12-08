@@ -1,0 +1,135 @@
+<dialog #dialog class="dialog" aria-labelledby="image-title">
+  <h2 id="image-title" class="title">{{ 'editor.imageTitle' | t }}</h2>
+
+  <div class="field">
+    <label for="image-file">{{ 'editor.imageFile' | t }}</label>
+    <input
+      #file
+      id="image-file"
+      class="input"
+      type="file"
+      accept="image/png"
+      (change)="onFile($event)"
+    />
+  </div>
+
+  @if (error(); as key) {
+  <p class="error" role="alert">{{ key | t }}</p>
+  } @if (dataUrl()) {
+  <div class="field">
+    <label for="image-name">{{ 'editor.imageName' | t }}</label>
+    <input
+      id="image-name"
+      class="input"
+      type="text"
+      [value]="name()"
+      (input)="name.set($any($event.target).value)"
+    />
+  </div>
+
+  <fieldset class="field choice">
+    <legend>{{ 'editor.imageKind' | t }}</legend>
+    <label class="pill">
+      <input
+        type="radio"
+        name="kind"
+        [checked]="kind() === 'single'"
+        (change)="setKind('single')"
+      />
+      <span>{{ 'editor.imageSingle' | t }}</span>
+    </label>
+    <label class="pill">
+      <input type="radio" name="kind" [checked]="kind() === 'sheet'" (change)="setKind('sheet')" />
+      <span>{{ 'editor.imageSheet' | t }}</span>
+    </label>
+  </fieldset>
+
+  @if (kind() === 'sheet') {
+  <div class="sizes">
+    <div class="field">
+      <label for="image-frame-width">{{ 'editor.imageFrameWidth' | t }}</label>
+      <input
+        id="image-frame-width"
+        class="input"
+        type="number"
+        min="1"
+        [value]="frameWidth()"
+        (input)="setFrameSize('width', $event)"
+      />
+    </div>
+    <div class="field">
+      <label for="image-frame-height">{{ 'editor.imageFrameHeight' | t }}</label>
+      <input
+        id="image-frame-height"
+        class="input"
+        type="number"
+        min="1"
+        [value]="frameHeight()"
+        (input)="setFrameSize('height', $event)"
+      />
+    </div>
+  </div>
+  } @if (kind() === 'sheet') {
+  <fieldset class="field choice">
+    <legend>{{ 'editor.imagePose' | t }}</legend>
+    @for (p of poses; track p.pose) {
+    <label class="pill">
+      <input
+        type="radio"
+        name="pose"
+        [checked]="activePose() === p.pose"
+        (change)="activePose.set(p.pose)"
+      />
+      <span><i class="dot dot--{{ p.pose }}"></i>{{ p.label | t }}</span>
+    </label>
+    }
+  </fieldset>
+  <p class="hint">{{ 'editor.imagePickHint' | t }}</p>
+  }
+
+  <div class="preview">
+    <div
+      class="grid"
+      [style.grid-template-columns]="'repeat(' + (grid()?.columns ?? 1) + ', auto)'"
+    >
+      @for (i of cells(); track i) { @if (kind() === 'sheet') {
+      <button
+        type="button"
+        class="cell"
+        [style]="cellStyle(i)"
+        [attr.aria-pressed]="picked()[activePose()].includes(i)"
+        [attr.aria-label]="('editor.imageCell' | t: { n: i + 1 }) + ' ' + poseLabelsOf(i)"
+        (click)="toggle(i)"
+      >
+        <span class="marks" aria-hidden="true">
+          @for (p of poses; track p.pose) { @if (picked()[p.pose].includes(i)) {
+          <i class="dot dot--{{ p.pose }}"></i>
+          } }
+        </span>
+      </button>
+      } @else {
+      <div class="cell cell--still" [style]="cellStyle(i)"></div>
+      } }
+    </div>
+  </div>
+
+  <div class="field field--row">
+    <label for="image-faces-left">{{ 'editor.imageFacesLeft' | t }}</label>
+    <input
+      id="image-faces-left"
+      class="switch"
+      type="checkbox"
+      role="switch"
+      [checked]="facesLeft()"
+      (change)="facesLeft.set($any($event.target).checked)"
+    />
+  </div>
+  }
+
+  <div class="actions">
+    <button type="button" class="button" (click)="close()">{{ 'editor.imageCancel' | t }}</button>
+    <button type="button" class="button button--primary" [disabled]="!canSave()" (click)="save()">
+      {{ 'editor.imageSave' | t }}
+    </button>
+  </div>
+</dialog>

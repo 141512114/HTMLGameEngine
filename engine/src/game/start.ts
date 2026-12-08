@@ -11,6 +11,8 @@ import { GameSession } from './session';
 export interface StartOptions {
   resolveFile: (file: string) => string;
   startLevel?: number;
+  /** Called once when Escape is pressed; the game stops itself. Without it Escape does nothing. */
+  onExit?: () => void;
 }
 
 export interface GameHandle {
@@ -42,12 +44,20 @@ export async function startGame(
   let audio: AudioPlayer | null = null;
   let raf = 0;
   let stopped = false;
+  let exited = false;
   const unlock = (): void => {
     audio?.unlock();
     window.removeEventListener('keydown', unlock);
     window.removeEventListener('pointerdown', unlock);
   };
-  const stop = (): void => {
+  const onKey = (e: KeyboardEvent): void => {
+    if (e.code !== 'Escape' || exited || !opts.onExit) return;
+    exited = true;
+    stop();
+    opts.onExit();
+  };
+  /** Releases everything the running game holds, but keeps Escape alive (e.g. on the error screen). */
+  const release = (): void => {
     stopped = true;
     cancelAnimationFrame(raf);
     window.removeEventListener('keydown', unlock);
@@ -55,18 +65,25 @@ export async function startGame(
     input?.dispose();
     audio?.stop();
   };
+  const stop = (): void => {
+    window.removeEventListener('keydown', onKey);
+    release();
+  };
   const fail = (err: unknown): void => {
     console.error(err);
-    stop();
+    release();
     showError(
       canvas,
       err instanceof ProjectError ? [t('game.loadFailed'), err.message] : [t('game.loadFailed')],
     );
   };
 
+  if (opts.onExit) window.addEventListener('keydown', onKey);
+
   try {
     const loaded = loadProject(project);
     const images = await loadImages(loaded, opts.resolveFile);
+    if (stopped) return { stop };
     const session = new GameSession(loaded, opts.startLevel);
     const { width, height } = loaded.settings;
     const renderer = createCanvas2dRenderer(canvas, width, height);
