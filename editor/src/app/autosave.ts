@@ -73,6 +73,12 @@ export class Autosave {
     }
   }
 
+  /** Says this project is already stored as it is, so opening it does not count as a change. */
+  markSaved(id: string, project: ProjectFile): void {
+    this.savedId = id;
+    this.savedProject = project;
+  }
+
   private schedule(): void {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => void this.flush(), DEBOUNCE_MS);

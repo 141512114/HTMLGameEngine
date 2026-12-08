@@ -1,5 +1,6 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { createDemoProject, createEmptyProject, t, type ProjectFile } from '@hge/engine';
+import { Autosave } from './autosave';
 import { formatDateTime } from './i18n';
 import { DOWNLOADER } from './downloader';
 import { fileNameFor } from './model/project-file';
@@ -96,6 +97,16 @@ describe('StartScreen', () => {
     await settle();
     expect(open).toHaveBeenCalledWith(project, 'proj-a');
     expect(store.screen()).toBe('editor');
+  });
+
+  it('marks a stored project as saved so opening it is not a change', async () => {
+    setup();
+    await storage.save('proj-a', createDemoProject());
+    const markSaved = vi.spyOn(TestBed.inject(Autosave), 'markSaved');
+    const el = await mount();
+    button(rows(el)[0]!, t('editor.projectOpen')).click();
+    await settle();
+    expect(markSaved).toHaveBeenCalledWith('proj-a', TestBed.inject(Store).project());
   });
 
   it('says so when a saved project cannot be opened', async () => {

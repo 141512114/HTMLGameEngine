@@ -10,6 +10,7 @@ import {
   type OnInit,
 } from '@angular/core';
 import { createDemoProject, createEmptyProject, t, type TextKey } from '@hge/engine';
+import { Autosave } from './autosave';
 import { DOWNLOADER } from './downloader';
 import { formatDateTime, TextPipe } from './i18n';
 import { newProjectId } from './model/doc';
@@ -39,6 +40,7 @@ export const FILE_TEXT = new InjectionToken<(file: File) => Promise<string>>('FI
 export class StartScreen implements OnInit {
   private readonly store = inject(Store);
   protected readonly storage = inject(ProjectStorage);
+  private readonly autosave = inject(Autosave);
   private readonly confirm = inject(CONFIRM);
   private readonly downloader = inject(DOWNLOADER);
   private readonly fileText = inject(FILE_TEXT);
@@ -80,6 +82,8 @@ export class StartScreen implements OnInit {
       this.notice.set('editor.projectBroken');
       return;
     }
+    // It is stored as it is; only real edits save it again.
+    this.autosave.markSaved(summary.id, project);
     this.store.open(project, summary.id);
   }
 

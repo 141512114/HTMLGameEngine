@@ -39,6 +39,23 @@ describe('Autosave', () => {
     expect(save).toHaveBeenLastCalledWith('proj-1', store.project());
   });
 
+  it('does not save a stored project that was only opened, but saves the first edit', async () => {
+    const stored = createEmptyProject('Gespeichert');
+    store.showStart();
+    save.mockClear();
+    autosave.markSaved('proj-2', stored);
+    store.open(stored, 'proj-2');
+    await settle();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(save).not.toHaveBeenCalled();
+
+    rename('Neu');
+    await settle();
+    await vi.advanceTimersByTimeAsync(800);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenLastCalledWith('proj-2', store.project());
+  });
+
   it('saves nothing while the start screen shows', async () => {
     store.showStart();
     save.mockClear();
