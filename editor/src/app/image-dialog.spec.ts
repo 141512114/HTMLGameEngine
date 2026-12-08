@@ -10,7 +10,7 @@ describe('ImageDialog', () => {
   let dims = { width: 32, height: 32 };
   let fail = false;
 
-  const save = (): HTMLButtonElement => el.querySelector('.save') as HTMLButtonElement;
+  const save = (): HTMLButtonElement => el.querySelector('.button--primary') as HTMLButtonElement;
   const choose = async (file: File): Promise<void> => {
     const input = el.querySelector<HTMLInputElement>('input[type="file"]') as HTMLInputElement;
     Object.defineProperty(input, 'files', { value: [file], configurable: true });

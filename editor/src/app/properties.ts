@@ -138,7 +138,7 @@ const STEPS: readonly { value: number; label: TextKey }[] = [
     .steps {
       display: flex;
       justify-content: space-between;
-      color: var(--ink-soft);
+      color: var(--ink-muted);
       font-size: 13px;
     }
     .steps .on {

@@ -96,7 +96,7 @@ input[type='file'].input {
 }
 
 .pill input:checked + span {
-  background: var(--grass);
+  background: var(--grass-deep);
   color: var(--paper);
 }
 

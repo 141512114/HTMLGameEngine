@@ -5,13 +5,15 @@
  */
 :root {
   --ink: #434a5f; /* Kenney outline: text, borders, ledges */
-  --ink-soft: #959ab1;
+  --ink-soft: #959ab1; /* disabled, hairlines */
+  --ink-muted: #6b7189; /* secondary text, 4.8:1 on white */
   --paper: #ffffff;
   --line: #dce1e7;
   --sky-pale: #dff6f5; /* page */
   --sky: #bedef1; /* stage backdrop */
   --sky-deep: #1490c3; /* focus ring */
-  --grass: #2eb082; /* active, selected */
+  --grass: #2eb082; /* outlines, switch on */
+  --grass-deep: #1b7a5c; /* fill behind white text, 5.3:1 */
   --dirt: #cb815e;
   --dirt-dark: #6f3e43; /* headings */
   --coin: #f4b41b; /* Play only */
@@ -112,7 +114,7 @@ h2 {
 /* A pressed toggle or the active tool. */
 .button[aria-pressed='true'],
 .button[aria-pressed='true']:hover:not(:disabled) {
-  background: var(--grass);
+  background: var(--grass-deep);
   color: var(--paper);
 }
 
@@ -130,6 +132,21 @@ h2 {
 
 .button--play:disabled {
   background: var(--coin-light);
+}
+
+/* The one confirming action of a dialog. */
+.button--primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.button--primary:hover:not(:disabled) {
+  background: var(--ink);
+  filter: brightness(1.25);
+}
+
+.button--primary:disabled {
+  background: var(--paper);
 }
 
 /* A flat work surface. */

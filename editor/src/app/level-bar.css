@@ -42,7 +42,7 @@
 
 .tab[aria-selected='true'],
 .tab[aria-selected='true']:hover {
-  background: var(--grass);
+  background: var(--grass-deep);
   color: var(--paper);
 }
 
