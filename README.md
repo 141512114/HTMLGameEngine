@@ -9,7 +9,7 @@ npm install
 npm run start -w editor
 ```
 
-Then open http://localhost:4200. The editor is in German. Drag blocks (player, platform, coins, enemies, spikes, goal, decoration) onto the stage, paint ground tiles, change an object's settings in the panel on the right, add your own PNG images (single pictures or sheets with frames), manage several levels, undo and redo, and press Play to try the level; Escape brings you back. Saving, export and publishing come in a later step, so for now the project lives only in memory and a reload starts over.
+Then open http://localhost:4200. The editor is in German. Drag blocks (player, platform, coins, enemies, spikes, goal, decoration) onto the stage, paint ground tiles, change an object's settings in the panel on the right, add your own PNG images (single pictures or sheets with frames), manage several levels, undo and redo, and press Play to try the level; Escape brings you back. Projects are saved automatically in the browser, and can be saved and opened as files. "Spiel exportieren" produces a ZIP with one index.html that runs by double-click or on itch.io.
 
 `editor/public/builtin` is a symlink to `engine/assets/builtin`, so the editor and the game share one set of images. On Windows, clone with `git clone -c core.symlinks=true <url>` (or run `git config --global core.symlinks true` once before cloning). Creating symlinks there also needs Developer Mode or administrator rights.
 
