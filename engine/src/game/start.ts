@@ -92,7 +92,6 @@ export async function startGame(
     const gameAudio = new AudioPlayer(opts.resolveFile);
     audio = gameAudio;
     window.addEventListener('keydown', unlock);
-    window.addEventListener('keydown', onKey);
     window.addEventListener('pointerdown', unlock);
     const loop = new FixedLoop(() => {
       for (const sound of session.step(gameInput.snapshot())) gameAudio.play(sound);
