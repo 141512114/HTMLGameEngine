@@ -1,4 +1,14 @@
-import { Component, computed, inject, InjectionToken, signal, type OnInit } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  InjectionToken,
+  signal,
+  viewChild,
+  type OnInit,
+} from '@angular/core';
 import { createDemoProject, createEmptyProject, t } from '@hge/engine';
 import { formatDateTime, TextPipe } from './i18n';
 import { newProjectId } from './model/doc';
@@ -28,21 +38,33 @@ export class StartScreen implements OnInit {
   protected readonly empty = computed(() => this.projects()?.length === 0);
   protected readonly broken = signal(false);
   protected readonly formatDateTime = formatDateTime;
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  /** Bumped by every action, so a slow open does not replace a project started after it. */
+  private action = 0;
+
+  constructor() {
+    afterNextRender(() => this.heading().nativeElement.focus());
+  }
 
   ngOnInit(): void {
     void this.refresh();
   }
 
   protected newProject(): void {
+    this.action++;
     this.store.open(createEmptyProject(t('project.untitled')), newProjectId());
   }
 
   protected openDemo(): void {
+    this.action++;
     this.store.open(createDemoProject(), newProjectId());
   }
 
   protected async open(summary: ProjectSummary): Promise<void> {
+    const action = ++this.action;
+    this.broken.set(false);
     const project = await this.storage.load(summary.id);
+    if (action !== this.action) return;
     if (!project) {
       this.broken.set(true);
       return;
@@ -58,6 +80,7 @@ export class StartScreen implements OnInit {
   }
 
   private async refresh(): Promise<void> {
+    this.broken.set(false);
     this.projects.set(await this.storage.list());
   }
 }

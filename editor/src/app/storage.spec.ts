@@ -79,3 +79,91 @@ describe('ProjectStorage without a working backend', () => {
     await expect(storage.save('proj-1', createEmptyProject('x'))).rejects.toThrow();
   });
 });
+
+describe('ProjectStorage on IndexedDB', () => {
+  interface FakeRequest {
+    result?: unknown;
+    error?: unknown;
+    onsuccess?: () => void;
+    onerror?: () => void;
+    onblocked?: () => void;
+    onupgradeneeded?: () => void;
+  }
+  interface FakeDb {
+    onclose: (() => void) | null;
+    onversionchange: (() => void) | null;
+    close: () => void;
+    transaction: () => unknown;
+  }
+  let opened: FakeRequest[];
+
+  const fakeDb = (): FakeDb => ({
+    onclose: null,
+    onversionchange: null,
+    close: vi.fn(),
+    transaction: () => {
+      const request = { result: [] };
+      const tx: { oncomplete?: () => void; objectStore: () => unknown } = {
+        objectStore: () => ({ getAll: () => request }),
+      };
+      setTimeout(() => tx.oncomplete?.());
+      return tx;
+    },
+  });
+  /** Lets the open request succeed with `db`. */
+  const succeed = (request: FakeRequest | undefined, db: FakeDb): void => {
+    if (!request) throw new Error('indexedDB.open was not called');
+    request.result = db;
+    request.onsuccess?.();
+  };
+
+  beforeEach(() => {
+    opened = [];
+    vi.stubGlobal('indexedDB', {
+      open: () => {
+        const request: FakeRequest = {};
+        opened.push(request);
+        return request;
+      },
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('gives up instead of waiting when opening the database is blocked', async () => {
+    const storage = TestBed.inject(ProjectStorage);
+    const list = storage.list();
+    opened[0]?.onblocked?.();
+    expect(await list).toEqual([]);
+    expect(storage.available()).toBe(false);
+  });
+
+  it('opens the database again after the connection was closed', async () => {
+    const storage = TestBed.inject(ProjectStorage);
+    const db = fakeDb();
+    const first = storage.list();
+    succeed(opened[0], db);
+    expect(await first).toEqual([]);
+    expect(opened).toHaveLength(1);
+
+    db.onclose?.();
+    const second = storage.list();
+    expect(opened).toHaveLength(2);
+    succeed(opened[1], fakeDb());
+    expect(await second).toEqual([]);
+  });
+
+  it('closes the connection on a version change and opens it again later', async () => {
+    const storage = TestBed.inject(ProjectStorage);
+    const db = fakeDb();
+    const first = storage.list();
+    succeed(opened[0], db);
+    await first;
+
+    db.onversionchange?.();
+    expect(db.close).toHaveBeenCalled();
+    const second = storage.list();
+    expect(opened).toHaveLength(2);
+    succeed(opened[1], fakeDb());
+    await second;
+  });
+});

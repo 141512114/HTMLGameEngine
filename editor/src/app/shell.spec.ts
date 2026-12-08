@@ -1,6 +1,6 @@
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { createDemoProject, t } from '@hge/engine';
+import { createDemoProject, createEmptyProject, t } from '@hge/engine';
 import { Autosave } from './autosave';
 import { BLOCK_MIME } from './drag';
 import { renameLevel } from './model/doc';
@@ -80,6 +80,11 @@ describe('Shell page guards', () => {
     return { el, store };
   };
   afterEach(() => vi.restoreAllMocks());
+  const button = (root: HTMLElement, text: string): HTMLButtonElement => {
+    const found = [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === text);
+    if (!found) throw new Error(`No button "${text}"`);
+    return found;
+  };
 
   const drag = (type: string, types: string[]): Event => {
     const event = new Event(type, { bubbles: true, cancelable: true });
@@ -176,5 +181,44 @@ describe('Shell page guards', () => {
     store.undo();
     await TestBed.inject(ApplicationRef).whenStable();
     expect(field?.value).toBe(t('demo.title'));
+  });
+
+  it('goes back to the projects even when saving hangs', async () => {
+    const { el, store } = await mount();
+    vi.spyOn(TestBed.inject(ProjectStorage), 'save').mockReturnValue(new Promise(() => undefined));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      store.change((p) => renameLevel(p, 0, 'Neu'));
+      button(el, t('editor.myProjects')).click();
+      await vi.advanceTimersByTimeAsync(1999);
+      expect(store.screen()).toBe('editor');
+      await vi.advanceTimersByTimeAsync(1);
+      expect(store.screen()).toBe('start');
+    } finally {
+      vi.useRealTimers();
+    }
+    el.remove();
+  });
+
+  it('keeps an edit made just before switching projects under the right project', async () => {
+    const { el, store } = await mount();
+    const storage = TestBed.inject(ProjectStorage);
+    const other = createEmptyProject('Anderes');
+    store.change((p) => renameLevel(p, 0, 'Schnell'));
+    button(el, t('editor.myProjects')).click();
+    await new Promise((r) => setTimeout(r));
+    store.open(other, 'proj-other');
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, 900));
+
+    expect((await storage.load('proj-test'))?.levels[0]?.name).toBe('Schnell');
+    expect(await storage.load('proj-other')).toEqual(other);
+    el.remove();
+  });
+
+  it('moves the focus to the game title when the editor opens', async () => {
+    const { el } = await mount();
+    expect(document.activeElement).toBe(el.querySelector('input.game-title'));
+    el.remove();
   });
 });

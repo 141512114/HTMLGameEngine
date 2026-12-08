@@ -52,13 +52,28 @@ class IndexedDbBackend implements StorageBackend {
       const request = indexedDB.open(DB_NAME, 1);
       request.onupgradeneeded = () =>
         request.result.createObjectStore(STORE_NAME, { keyPath: 'id' });
-      request.onsuccess = () => resolve(request.result);
+      request.onsuccess = () => {
+        const db = request.result;
+        // A closed connection (site data cleared, another tab upgrading) is opened anew next time.
+        db.onclose = () => this.forget();
+        db.onversionchange = () => {
+          db.close();
+          this.forget();
+        };
+        resolve(db);
+      };
       request.onerror = () => reject(request.error ?? new Error('IndexedDB open failed'));
+      // Another tab holds an older version open: fail instead of waiting for it.
+      request.onblocked = () => reject(new Error('IndexedDB open blocked'));
     }).catch((error: unknown) => {
       this.db = null; // try again next time
       throw error;
     });
     return this.db;
+  }
+
+  private forget(): void {
+    this.db = null;
   }
 
   /** Resolves when the transaction has completed, so a quota error rejects instead of passing. */

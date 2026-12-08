@@ -1,5 +1,5 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { createDemoProject, createEmptyProject, t } from '@hge/engine';
+import { createDemoProject, createEmptyProject, t, type ProjectFile } from '@hge/engine';
 import { formatDateTime } from './i18n';
 import { CONFIRM, StartScreen } from './start-screen';
 import { MemoryBackend, ProjectStorage, STORAGE_BACKEND, type StorageBackend } from './storage';
@@ -137,5 +137,47 @@ describe('StartScreen', () => {
     expect(el.textContent).toContain(t('editor.storageOff'));
     button(el, t('editor.openDemo')).click();
     expect(TestBed.inject(Store).screen()).toBe('editor');
+  });
+
+  it('ignores a slow open once another project was started', async () => {
+    setup();
+    await storage.save('proj-a', createDemoProject());
+    let finish: (p: ProjectFile | null) => void = () => undefined;
+    vi.spyOn(storage, 'load').mockReturnValue(new Promise((r) => (finish = r)));
+    const store = TestBed.inject(Store);
+    const el = await mount();
+
+    button(rows(el)[0]!, t('editor.projectOpen')).click();
+    button(el, t('editor.newProject')).click();
+    const id = store.projectId();
+    finish(createDemoProject());
+    await settle();
+    expect(store.projectId()).toBe(id);
+    expect(store.project()).toEqual(createEmptyProject(t('project.untitled')));
+  });
+
+  it('clears the broken notice when the list is loaded again', async () => {
+    const backend = new MemoryBackend();
+    await backend.put({ id: 'proj-x', title: 'Kaputt', updatedAt: 1, project: { meta: 1 } });
+    setup(backend);
+    confirm.mockReturnValue(true);
+    const el = await mount();
+    button(rows(el)[0]!, t('editor.projectOpen')).click();
+    await settle();
+    expect(el.querySelector('[role="alert"]')).not.toBeNull();
+
+    button(rows(el)[0]!, t('editor.delete')).click();
+    await settle();
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('moves the focus to its heading', async () => {
+    setup();
+    fixture = TestBed.createComponent(StartScreen);
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    await settle();
+    expect(document.activeElement).toBe(el.querySelector('h2'));
+    el.remove();
   });
 });

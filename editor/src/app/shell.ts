@@ -10,6 +10,9 @@ import { handleShortcut } from './shortcuts';
 import { Stage } from './stage';
 import { Store } from './store';
 
+/** How long "Meine Projekte" waits for the last save before it switches anyway. */
+const SWITCH_TIMEOUT_MS = 2000;
+
 /** The editor frame: toolbar on top, library left, stage with level bar centre, properties right. */
 @Component({
   selector: 'app-shell',
@@ -28,10 +31,18 @@ export class Shell {
   protected readonly autosave = inject(Autosave);
   private readonly injector = inject(Injector);
   private readonly playButton = viewChild.required<ElementRef<HTMLButtonElement>>('playButton');
+  private readonly titleField = viewChild.required<ElementRef<HTMLInputElement>>('titleField');
 
-  /** Saves at once, then shows the project overview. */
+  constructor() {
+    afterNextRender(() => this.titleField().nativeElement.focus());
+  }
+
+  /** Saves at once, then shows the project overview, also when the browser storage hangs. */
   protected async showProjects(): Promise<void> {
-    await this.autosave.flush();
+    await Promise.race([
+      this.autosave.flush(),
+      new Promise((resolve) => setTimeout(resolve, SWITCH_TIMEOUT_MS)),
+    ]);
     this.store.showStart();
   }
 
