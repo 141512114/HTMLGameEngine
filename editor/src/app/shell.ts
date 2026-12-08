@@ -9,6 +9,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { t } from '@hge/engine';
 import { Autosave } from './autosave';
 import { DOWNLOADER } from './downloader';
 import { EXPORT_SOURCE, exportGame } from './export';
@@ -20,6 +21,7 @@ import { fileNameFor } from './model/project-file';
 import { PlayOverlay } from './play-overlay';
 import { Properties } from './properties';
 import { handleShortcut } from './shortcuts';
+import { CONFIRM } from './start-screen';
 import { Stage } from './stage';
 import { Store } from './store';
 
@@ -44,6 +46,7 @@ export class Shell {
   protected readonly autosave = inject(Autosave);
   private readonly injector = inject(Injector);
   private readonly downloader = inject(DOWNLOADER);
+  private readonly confirm = inject(CONFIRM);
   private readonly exportSource = inject(EXPORT_SOURCE);
   protected readonly exportFailed = signal(false);
   protected readonly exporting = signal(false);
@@ -61,6 +64,8 @@ export class Shell {
 
   /** Saves at once, then shows the project overview, also when the browser storage hangs. */
   protected async showProjects(): Promise<void> {
+    // Without a working save the overview has no row for this project: ask before dropping it.
+    if (this.autosave.autosaveOff() && !this.confirm(t('editor.leaveUnsavedConfirm'))) return;
     await Promise.race([
       this.autosave.flush(),
       new Promise((resolve) => setTimeout(resolve, SWITCH_TIMEOUT_MS)),
@@ -72,6 +77,15 @@ export class Shell {
   protected setTitle(field: HTMLInputElement): void {
     this.store.change((p) => setTitle(p, field.value));
     field.value = this.store.project().meta.title;
+  }
+
+  /** Downloads the open project as a file; the way out when the browser cannot keep it. */
+  protected saveAsFile(): void {
+    const project = this.store.project();
+    this.downloader.save(
+      new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' }),
+      fileNameFor(project.meta.title, 'json'),
+    );
   }
 
   /** Downloads the game as a ZIP with one `index.html`; says so when the files cannot be loaded. */

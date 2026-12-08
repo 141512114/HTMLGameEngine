@@ -1,14 +1,17 @@
 import { ApplicationRef } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { createDemoProject, createEmptyProject, t } from '@hge/engine';
+import { App } from './app';
 import { Autosave } from './autosave';
 import { DOWNLOADER } from './downloader';
 import { EXPORT_SOURCE, type ExportSource } from './export';
 import { BLOCK_MIME } from './drag';
 import { renameLevel, setTitle } from './model/doc';
+import { fileNameFor, parseProjectFile } from './model/project-file';
 import { START_GAME } from './play-overlay';
 import { Shell } from './shell';
-import { MemoryBackend, ProjectStorage, STORAGE_BACKEND } from './storage';
+import { CONFIRM, FILE_TEXT } from './start-screen';
+import { MemoryBackend, ProjectStorage, STORAGE_BACKEND, type StorageBackend } from './storage';
 import { Store } from './store';
 
 describe('Shell while playing', () => {
@@ -324,6 +327,123 @@ describe('Shell export', () => {
       expect(b?.getAttribute('title')).toBe(t(key));
       expect(b?.textContent?.trim()).toBe('');
     }
+    el.remove();
+  });
+});
+
+describe('Shell without working browser storage', () => {
+  const confirm = vi.fn<(message: string) => boolean>();
+  const save = vi.fn<(blob: Blob, name: string) => void>();
+  const failing: StorageBackend = {
+    all: () => Promise.reject(new Error('no IndexedDB')),
+    get: () => Promise.reject(new Error('no IndexedDB')),
+    put: () => Promise.reject(new Error('no IndexedDB')),
+    delete: () => Promise.reject(new Error('no IndexedDB')),
+  };
+  const readBlob = (blob: Blob): Promise<string> =>
+    new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.readAsText(blob);
+    });
+  const buttonOf = (el: HTMLElement, text: string): HTMLButtonElement | undefined =>
+    [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === text);
+  const mount = async (): Promise<{ el: HTMLElement; store: Store }> => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: STORAGE_BACKEND, useValue: failing },
+        { provide: CONFIRM, useValue: confirm },
+        { provide: DOWNLOADER, useValue: { save } },
+      ],
+    });
+    const store = TestBed.inject(Store);
+    store.open(setTitle(createDemoProject(), 'Mein: Spiel'), 'proj-test');
+    const fixture = TestBed.createComponent(Shell);
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    await fixture.whenStable();
+    await TestBed.inject(Autosave).flush();
+    TestBed.tick();
+    return { el, store };
+  };
+  beforeEach(() => {
+    confirm.mockReset();
+    save.mockReset();
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('offers "Als Datei speichern" only while saving fails, and downloads the open project', async () => {
+    const { el, store } = await mount();
+    const download = buttonOf(el, t('editor.fileSave'));
+    expect(download).toBeDefined();
+    download?.click();
+    expect(save).toHaveBeenCalledTimes(1);
+    const [blob, name] = save.mock.calls[0]!;
+    expect(name).toBe(fileNameFor('Mein: Spiel', 'json'));
+    const parsed = parseProjectFile(await readBlob(blob));
+    expect(parsed.ok && parsed.project).toEqual(store.project());
+    el.remove();
+  });
+
+  it('has no file button while saving works', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    TestBed.configureTestingModule({
+      providers: [{ provide: STORAGE_BACKEND, useValue: new MemoryBackend() }],
+    });
+    TestBed.inject(Store).open(createDemoProject(), 'proj-test');
+    const fixture = TestBed.createComponent(Shell);
+    await fixture.whenStable();
+    expect(buttonOf(fixture.nativeElement as HTMLElement, t('editor.fileSave'))).toBeUndefined();
+  });
+
+  it('asks before "Meine Projekte" and stays in the editor on cancel', async () => {
+    const { el, store } = await mount();
+    confirm.mockReturnValue(false);
+    buttonOf(el, t('editor.myProjects'))?.click();
+    await new Promise((r) => setTimeout(r));
+    expect(confirm).toHaveBeenCalledWith(t('editor.leaveUnsavedConfirm'));
+    expect(store.screen()).toBe('editor');
+    el.remove();
+  });
+
+  it('leaves for the projects when confirmed', async () => {
+    const { el, store } = await mount();
+    confirm.mockReturnValue(true);
+    buttonOf(el, t('editor.myProjects'))?.click();
+    await new Promise((r) => setTimeout(r));
+    expect(store.screen()).toBe('start');
+    el.remove();
+  });
+
+  it('opens a file from the start screen and shows the autosave hint', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: STORAGE_BACKEND, useValue: failing },
+        {
+          provide: FILE_TEXT,
+          useValue: () => Promise.resolve(JSON.stringify(createDemoProject())),
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(App);
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    await fixture.whenStable();
+    const input = el.querySelector<HTMLInputElement>('input[type="file"]')!;
+    Object.defineProperty(input, 'files', {
+      configurable: true,
+      value: [new File([''], 'spiel.json')],
+    });
+    input.dispatchEvent(new Event('change'));
+    await new Promise((r) => setTimeout(r));
+    await fixture.whenStable();
+    expect(TestBed.inject(Store).screen()).toBe('editor');
+    await new Promise((r) => setTimeout(r));
+    await fixture.whenStable();
+    expect(el.querySelector('.saving[role="alert"]')?.textContent).toContain(
+      t('editor.autosaveOff'),
+    );
     el.remove();
   });
 });

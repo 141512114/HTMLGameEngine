@@ -45,6 +45,8 @@ export const de = {
     'Das Spiel lässt sich gerade nicht exportieren. Lade die Seite neu und versuche es noch einmal.',
   'editor.autosaveOff':
     'Speichern klappt gerade nicht. Deine Änderungen gehen beim Schließen verloren.',
+  'editor.leaveUnsavedConfirm':
+    'Speichern klappt gerade nicht. Ohne Datei geht dein Spiel verloren. Trotzdem zu den Projekten?',
   'editor.playHint': 'Spielt das aktuelle Level. Mit Escape geht es zurück.',
   'editor.library': 'Bausteine',
   'editor.stage': 'Bühne',

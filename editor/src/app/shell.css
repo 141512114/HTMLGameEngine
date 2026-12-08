@@ -80,3 +80,7 @@
 .properties {
   grid-area: properties;
 }
+
+.saving .button {
+  margin-inline-start: var(--space-2);
+}
