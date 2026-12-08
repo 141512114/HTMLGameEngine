@@ -1,9 +1,20 @@
-import { afterNextRender, Component, ElementRef, inject, Injector, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Autosave } from './autosave';
+import { DOWNLOADER } from './downloader';
+import { EXPORT_SOURCE, exportGame } from './export';
 import { TextPipe } from './i18n';
 import { LevelBar } from './level-bar';
 import { Library } from './library';
 import { setTitle } from './model/doc';
+import { fileNameFor } from './model/project-file';
 import { PlayOverlay } from './play-overlay';
 import { Properties } from './properties';
 import { handleShortcut } from './shortcuts';
@@ -30,6 +41,9 @@ export class Shell {
   protected readonly store = inject(Store);
   protected readonly autosave = inject(Autosave);
   private readonly injector = inject(Injector);
+  private readonly downloader = inject(DOWNLOADER);
+  private readonly exportSource = inject(EXPORT_SOURCE);
+  protected readonly exportFailed = signal(false);
   private readonly playButton = viewChild.required<ElementRef<HTMLButtonElement>>('playButton');
   private readonly titleField = viewChild.required<ElementRef<HTMLInputElement>>('titleField');
 
@@ -50,6 +64,19 @@ export class Shell {
   protected setTitle(field: HTMLInputElement): void {
     this.store.change((p) => setTitle(p, field.value));
     field.value = this.store.project().meta.title;
+  }
+
+  /** Downloads the game as a ZIP with one `index.html`; says so when the files cannot be loaded. */
+  protected async exportGame(): Promise<void> {
+    const project = this.store.project();
+    this.exportFailed.set(false);
+    try {
+      const zip = await exportGame(project, this.exportSource);
+      this.downloader.save(zip, fileNameFor(project.meta.title, 'zip'));
+    } catch (error) {
+      console.error(error);
+      this.exportFailed.set(true);
+    }
   }
 
   protected play(): void {

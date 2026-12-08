@@ -30,7 +30,14 @@
     </label>
 
     <div class="tools" role="toolbar" [attr.aria-label]="'editor.toolbar' | t">
-      <button type="button" class="button" [disabled]="!store.canUndo()" (click)="store.undo()">
+      <button
+        type="button"
+        class="button button--small"
+        [attr.aria-label]="'editor.undo' | t"
+        [title]="'editor.undo' | t"
+        [disabled]="!store.canUndo()"
+        (click)="store.undo()"
+      >
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <path
             d="M8 4 3 9l5 5M3.5 9H12a5 5 0 0 1 0 10h-2"
@@ -41,9 +48,15 @@
             stroke-linejoin="round"
           />
         </svg>
-        {{ 'editor.undo' | t }}
       </button>
-      <button type="button" class="button" [disabled]="!store.canRedo()" (click)="store.redo()">
+      <button
+        type="button"
+        class="button button--small"
+        [attr.aria-label]="'editor.redo' | t"
+        [title]="'editor.redo' | t"
+        [disabled]="!store.canRedo()"
+        (click)="store.redo()"
+      >
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <path
             d="m12 4 5 5-5 5M16.5 9H8a5 5 0 0 0 0 10h2"
@@ -54,9 +67,22 @@
             stroke-linejoin="round"
           />
         </svg>
-        {{ 'editor.redo' | t }}
       </button>
     </div>
+
+    <button type="button" class="button" [title]="'editor.exportHint' | t" (click)="exportGame()">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path
+          d="M10 3v9M6 8.5l4 4 4-4M4 16h12"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      {{ 'editor.export' | t }}
+    </button>
 
     <button
       #playButton
@@ -79,6 +105,8 @@
 
     @if (autosave.autosaveOff()) {
     <p class="saving" role="alert">{{ 'editor.autosaveOff' | t }}</p>
+    } @if (exportFailed()) {
+    <p class="saving" role="alert">{{ 'editor.exportFailed' | t }}</p>
     }
   </header>
 

@@ -37,6 +37,11 @@ export const de = {
   'editor.storageOff':
     'Dein Browser lässt hier kein Speichern zu. Du kannst trotzdem bauen, aber beim Schließen geht alles verloren.',
   'editor.play': 'Spielen',
+  'editor.export': 'Spiel exportieren',
+  'editor.exportHint':
+    'Speichert das Spiel als ZIP mit einer index.html zum Hochladen oder Weitergeben.',
+  'editor.exportFailed':
+    'Das Spiel lässt sich gerade nicht exportieren. Lade die Seite neu und versuche es noch einmal.',
   'editor.autosaveOff':
     'Speichern klappt gerade nicht. Deine Änderungen gehen beim Schließen verloren.',
   'editor.playHint': 'Spielt das aktuelle Level. Mit Escape geht es zurück.',

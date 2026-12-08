@@ -1,9 +1,11 @@
 import { ApplicationRef } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { createDemoProject, createEmptyProject, t } from '@hge/engine';
 import { Autosave } from './autosave';
+import { DOWNLOADER } from './downloader';
+import { EXPORT_SOURCE, type ExportSource } from './export';
 import { BLOCK_MIME } from './drag';
-import { renameLevel } from './model/doc';
+import { renameLevel, setTitle } from './model/doc';
 import { START_GAME } from './play-overlay';
 import { Shell } from './shell';
 import { MemoryBackend, ProjectStorage, STORAGE_BACKEND } from './storage';
@@ -219,6 +221,74 @@ describe('Shell page guards', () => {
   it('moves the focus to the game title when the editor opens', async () => {
     const { el } = await mount();
     expect(document.activeElement).toBe(el.querySelector('input.game-title'));
+    el.remove();
+  });
+});
+
+describe('Shell export', () => {
+  const save = vi.fn<(blob: Blob, name: string) => void>();
+  const mount = async (
+    source: ExportSource,
+  ): Promise<{ el: HTMLElement; fixture: ComponentFixture<Shell> }> => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: STORAGE_BACKEND, useValue: new MemoryBackend() },
+        { provide: DOWNLOADER, useValue: { save } },
+        { provide: EXPORT_SOURCE, useValue: source },
+      ],
+    });
+    TestBed.inject(Store).open(setTitle(createDemoProject(), 'Käfer: Teil 1'), 'proj-test');
+    const fixture = TestBed.createComponent(Shell);
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    await fixture.whenStable();
+    return { el, fixture };
+  };
+  const source: ExportSource = {
+    text: () => Promise.resolve('void 0;'),
+    bytes: () => Promise.resolve(new Uint8Array([1])),
+  };
+  const exportButton = (el: HTMLElement): HTMLButtonElement =>
+    [...el.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === t('editor.export'),
+    ) as HTMLButtonElement;
+  beforeEach(() => save.mockReset());
+  afterEach(() => vi.restoreAllMocks());
+
+  it('downloads the game as <title>.zip', async () => {
+    const { el, fixture } = await mount(source);
+    exportButton(el).click();
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(save.mock.calls[0]?.[1]).toBe('Käfer- Teil 1.zip');
+    expect(save.mock.calls[0]?.[0]).toBeInstanceOf(Blob);
+    await fixture.whenStable();
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+    el.remove();
+  });
+
+  it('shows a message and downloads nothing when the files cannot be loaded', async () => {
+    const { el, fixture } = await mount({
+      ...source,
+      text: () => Promise.reject(new Error('offline')),
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    exportButton(el).click();
+    await vi.waitFor(() =>
+      expect(el.querySelector('[role="alert"]')?.textContent).toContain(t('editor.exportFailed')),
+    );
+    await fixture.whenStable();
+    expect(save).not.toHaveBeenCalled();
+    el.remove();
+  });
+
+  it('keeps undo and redo as labelled icon buttons', async () => {
+    const { el } = await mount(source);
+    for (const key of ['editor.undo', 'editor.redo'] as const) {
+      const b = el.querySelector(`.tools button[aria-label="${t(key)}"]`);
+      expect(b?.getAttribute('title')).toBe(t(key));
+      expect(b?.textContent?.trim()).toBe('');
+    }
     el.remove();
   });
 });
