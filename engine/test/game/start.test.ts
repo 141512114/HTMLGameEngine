@@ -70,6 +70,52 @@ describe('startGame', () => {
     expect(removed.mock.calls.map((c) => c[0])).not.toContain('blur');
   });
 
+  it('starts although one picture of the project cannot be loaded', async () => {
+    setup();
+    const actual = await vi.importActual<typeof images>('../../src/assets/images');
+    vi.mocked(images.loadImages).mockImplementation(actual.loadImages);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.stubGlobal(
+      'Image',
+      class {
+        width = 32;
+        height = 32;
+        src = '';
+        decode(): Promise<void> {
+          return this.src.includes('broken') ? Promise.reject(new Error('x')) : Promise.resolve();
+        }
+      },
+    );
+    const project = {
+      ...createEmptyProject('t'),
+      assets: [
+        {
+          id: 'bad',
+          kind: 'image' as const,
+          name: 'bad',
+          dataUrl: 'data:broken',
+          frameWidth: 32,
+          frameHeight: 32,
+          animations: { idle: { frames: [0], fps: 6 } },
+        },
+      ],
+    };
+    const canvas = document.createElement('canvas');
+    const ctx = { fillText: vi.fn(), fillRect: vi.fn() };
+    vi.spyOn(canvas, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+    await startGame(canvas, project, opts);
+    expect(ctx.fillText).not.toHaveBeenCalled();
+  });
+
+  it('shows game.loadFailed when the project itself is invalid', async () => {
+    setup();
+    const canvas = document.createElement('canvas');
+    const ctx = { fillText: vi.fn(), fillRect: vi.fn() };
+    vi.spyOn(canvas, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+    await startGame(canvas, { nonsense: true }, opts);
+    expect(ctx.fillText).toHaveBeenCalled();
+  });
+
   it('adds no listeners when stopped while images are still loading', async () => {
     setup();
     let resolve!: (m: Map<string, images.ImageAsset>) => void;
