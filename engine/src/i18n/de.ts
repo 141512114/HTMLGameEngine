@@ -33,6 +33,7 @@ export const de = {
   'editor.fileNotJson':
     'Das ist keine Projektdatei. Wähle eine .json-Datei, die du hier gespeichert hast.',
   'editor.fileUnreadable': 'Die Datei lässt sich nicht lesen.',
+  'editor.fileFallbackName': 'spiel',
   'editor.fileSaveFailed': 'Das Projekt lässt sich nicht als Datei speichern.',
   'editor.storageOff':
     'Dein Browser lässt hier kein Speichern zu. Du kannst trotzdem bauen, aber beim Schließen geht alles verloren.',

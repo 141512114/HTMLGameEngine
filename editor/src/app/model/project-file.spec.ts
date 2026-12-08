@@ -1,4 +1,4 @@
-import { createDemoProject, createEmptyProject } from '@hge/engine';
+import { createDemoProject, createEmptyProject, t } from '@hge/engine';
 import { fileNameFor, parseProjectFile } from './project-file';
 
 describe('fileNameFor', () => {
@@ -12,9 +12,9 @@ describe('fileNameFor', () => {
     expect(fileNameFor('Größe', 'zip')).toBe('Größe.zip');
   });
 
-  it('falls back to "spiel" for an empty title', () => {
-    expect(fileNameFor('', 'json')).toBe('spiel.json');
-    expect(fileNameFor('   ', 'json')).toBe('spiel.json');
+  it('falls back to the German default name for an empty title', () => {
+    expect(fileNameFor('', 'json')).toBe(`${t('editor.fileFallbackName')}.json`);
+    expect(fileNameFor('   ', 'json')).toBe(`${t('editor.fileFallbackName')}.json`);
   });
 });
 

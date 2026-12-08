@@ -1,10 +1,10 @@
-import { loadProject, ProjectError, type ProjectFile, type TextKey } from '@hge/engine';
+import { loadProject, ProjectError, t, type ProjectFile, type TextKey } from '@hge/engine';
 
 /** File name for a download: only characters that file systems forbid are replaced. */
 export function fileNameFor(title: string, ext: 'json' | 'zip'): string {
   // eslint-disable-next-line no-control-regex
   const name = title.replace(/[/\\:*?"<>|\u0000-\u001f\u007f]/g, '-').trim();
-  return `${name || 'spiel'}.${ext}`;
+  return `${name || t('editor.fileFallbackName')}.${ext}`;
 }
 
 export type ParsedProjectFile = { ok: true; project: ProjectFile } | { ok: false; reason: TextKey };
