@@ -106,4 +106,17 @@ describe('handleShortcut', () => {
     expect(focusedKey(input('number'), 'Backspace')).toBe(false);
     expect(store.project().levels[0]?.objects.map((o) => o.id)).toContain(first.id);
   });
+
+  it('does nothing while a dialog is open', () => {
+    const [first] = store.project().levels[0]?.objects ?? [];
+    if (!first) throw new Error('The demo level needs an object');
+    store.select(first.id);
+    const dialog = document.createElement('dialog');
+    document.body.append(dialog);
+    dialog.setAttribute('open', '');
+    expect(handleShortcut(store, key('Delete'))).toBe(false);
+    expect(handleShortcut(store, key('z', { ctrlKey: true }))).toBe(false);
+    expect(store.project().levels[0]?.objects.map((o) => o.id)).toContain(first.id);
+    dialog.remove();
+  });
 });

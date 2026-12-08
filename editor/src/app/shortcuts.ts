@@ -15,10 +15,11 @@ function isTextInput(target: EventTarget | null): boolean {
 
 /**
  * Editor keyboard shortcuts. Returns true when the key was used, so the caller can
- * prevent the browser default. Inactive while the game runs or a text field has focus.
+ * prevent the browser default. Inactive while the game runs, a dialog is open or a text field has focus.
  */
 export function handleShortcut(store: Store, event: KeyboardEvent): boolean {
   if (store.playing() || isTextInput(event.target)) return false;
+  if (document.querySelector('dialog[open]')) return false;
 
   const mod = event.ctrlKey || event.metaKey;
   if (mod && !event.altKey && event.key.toLowerCase() === 'z') {
