@@ -27,25 +27,11 @@ export function firstFrame(img: ImageAsset): number {
   return (img.animations['idle'] ?? Object.values(img.animations)[0])?.frames[0] ?? 0;
 }
 
-/** The engine's picture loader; tests replace it. */
+/** The engine's picture loader. It is tolerant (a failing picture is left out); tests replace it. */
 export const LOAD_IMAGES = new InjectionToken<typeof loadImages>('LOAD_IMAGES', {
   providedIn: 'root',
   factory: () => loadImages,
 });
-
-async function load(
-  loader: typeof loadImages,
-  project: ProjectFile,
-): Promise<Map<string, ImageAsset>> {
-  try {
-    return await loader(project, resolveFile);
-  } catch {
-    // One picture that cannot be decoded leaves all pictures out: the stage then shows only
-    // the sky. Uploads are checked before they enter the project, so this should not happen;
-    // in tests (no image decoding) it is the normal case.
-    return new Map();
-  }
-}
 
 /** Decoded pictures for the stage (project assets) and the library (all builtins). */
 @Injectable({ providedIn: 'root' })
@@ -79,13 +65,13 @@ export class Images {
       ...createEmptyProject(''),
       assets: Object.keys(BUILTIN_ASSETS).map((id) => ({ id, kind: 'builtin', builtinId: id })),
     };
-    void load(this.loader, all).then((map) => this.builtinState.set(map));
+    void this.loader(all, resolveFile).then((map) => this.builtinState.set(map));
 
     effect(() => {
       this.assetKey();
       const project = untracked(() => this.store.project());
       const run = ++this.loads;
-      void load(this.loader, project).then((map) => {
+      void this.loader(project, resolveFile).then((map) => {
         if (run === this.loads) this.projectState.set(map);
       });
     });

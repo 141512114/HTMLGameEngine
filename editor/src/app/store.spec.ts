@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { createDemoProject } from '@hge/engine';
+import { createDemoProject, createEmptyProject } from '@hge/engine';
 import { addLevel, deleteLevel, deleteObject, placeObject, renameLevel } from './model/doc';
 import { Store } from './store';
 
@@ -23,6 +23,21 @@ describe('Store', () => {
     expect(store.canUndo()).toBe(false);
     expect(store.canRedo()).toBe(false);
     expect(store.playing()).toBe(false);
+  });
+
+  it('opens a project with a fresh history, level 0, no selection and the select tool', () => {
+    store.change((p) => addLevel(p));
+    store.setLevel(1);
+    store.setTool('paint');
+    const project = createEmptyProject('Offen');
+    store.open(project, 'proj-7');
+    expect(store.project()).toBe(project);
+    expect(store.projectId()).toBe('proj-7');
+    expect(store.levelIndex()).toBe(0);
+    expect(store.selection()).toBeNull();
+    expect(store.tool()).toBe('select');
+    expect(store.canUndo()).toBe(false);
+    expect(store.canRedo()).toBe(false);
   });
 
   it('changes the project and undoes and redoes the change', () => {

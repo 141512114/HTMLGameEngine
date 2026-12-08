@@ -8,10 +8,11 @@ export type Zoom = 1 | 2 | 3 | 4;
 /** The editor's single source of truth. The project only ever changes through `change`. */
 @Injectable({ providedIn: 'root' })
 export class Store {
-  private readonly history = new History(createDemoProject());
+  private history = new History(createDemoProject());
   // History is a plain class; bumping this signal lets computeds re-read it.
   private readonly revision = signal(0);
 
+  private readonly projectIdState = signal('proj-initial');
   private readonly levelState = signal(0);
   private readonly selectionState = signal<string | null>(null);
   private readonly toolState = signal<Tool>('select');
@@ -32,6 +33,8 @@ export class Store {
     this.revision();
     return this.history.canRedo;
   });
+  /** Id under which the current project is stored. */
+  readonly projectId: Signal<string> = this.projectIdState.asReadonly();
   readonly levelIndex: Signal<number> = this.levelState.asReadonly();
   readonly selection: Signal<string | null> = this.selectionState.asReadonly();
   readonly tool: Signal<Tool> = this.toolState.asReadonly();
@@ -56,6 +59,19 @@ export class Store {
 
   redo(): void {
     if (this.history.redo()) this.afterHistoryMove();
+  }
+
+  /**
+   * Replaces the project and starts a fresh history: opening cannot be undone. The caller has
+   * already checked the project with `loadProject`.
+   */
+  open(project: ProjectFile, id: string): void {
+    this.history = new History(project);
+    this.projectIdState.set(id);
+    this.levelState.set(0);
+    this.selectionState.set(null);
+    this.toolState.set('select');
+    this.afterHistoryMove();
   }
 
   select(id: string | null): void {
