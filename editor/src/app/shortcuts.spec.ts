@@ -67,4 +67,43 @@ describe('handleShortcut', () => {
     expect(store.project().levels[0]?.objects.map((o) => o.id)).toContain(first.id);
     expect(store.project().levels[0]?.name).toBe('Neu');
   });
+
+  const focusedKey = (el: HTMLElement, k: string, init: KeyboardEventInit = {}): boolean => {
+    document.body.append(el);
+    const event = key(k, { bubbles: true, ...init });
+    el.dispatchEvent(event);
+    const used = handleShortcut(store, event);
+    el.remove();
+    return used;
+  };
+  const input = (type: string): HTMLInputElement => {
+    const el = document.createElement('input');
+    el.type = type;
+    return el;
+  };
+
+  it('still undoes while a checkbox has focus', () => {
+    expect(focusedKey(input('checkbox'), 'z', { ctrlKey: true })).toBe(true);
+    expect(store.canUndo()).toBe(false);
+  });
+
+  it('still deletes while a range slider or select has focus', () => {
+    const [first, second] = store.project().levels[0]?.objects ?? [];
+    if (!first || !second) throw new Error('The demo level needs two objects');
+    store.select(first.id);
+    expect(focusedKey(input('range'), 'Delete')).toBe(true);
+    store.select(second.id);
+    expect(focusedKey(document.createElement('select'), 'Delete')).toBe(true);
+    const ids = store.project().levels[0]?.objects.map((o) => o.id);
+    expect(ids).not.toContain(first.id);
+    expect(ids).not.toContain(second.id);
+  });
+
+  it('does not delete the selection on Backspace in a number input', () => {
+    const [first] = store.project().levels[0]?.objects ?? [];
+    if (!first) throw new Error('The demo level needs an object');
+    store.select(first.id);
+    expect(focusedKey(input('number'), 'Backspace')).toBe(false);
+    expect(store.project().levels[0]?.objects.map((o) => o.id)).toContain(first.id);
+  });
 });

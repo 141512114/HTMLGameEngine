@@ -1,13 +1,15 @@
 import { deleteObject } from './model/doc';
 import type { Store } from './store';
 
+const TEXT_INPUT_TYPES = new Set(['text', 'number', 'search', 'email', 'url', 'password', 'tel']);
+
+/** Only fields where the user types; switches, sliders, radios and selects keep the shortcuts alive. */
 function isTextInput(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return (
     target.isContentEditable ||
-    target instanceof HTMLInputElement ||
     target instanceof HTMLTextAreaElement ||
-    target instanceof HTMLSelectElement
+    (target instanceof HTMLInputElement && TEXT_INPUT_TYPES.has(target.type))
   );
 }
 
