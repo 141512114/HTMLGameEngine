@@ -138,6 +138,23 @@ describe('StartScreen', () => {
     expect(await storage.list()).toEqual([]);
   });
 
+  it('moves the focus back to the heading after a project was deleted', async () => {
+    setup();
+    await storage.save('proj-a', createEmptyProject('Weg damit'));
+    fixture = TestBed.createComponent(StartScreen);
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    await settle();
+    confirm.mockReturnValue(true);
+    const del = button(rows(el)[0]!, t('editor.delete'));
+    del.focus();
+    del.click();
+    await settle();
+    expect(rows(el)).toHaveLength(0);
+    expect(document.activeElement).toBe(el.querySelector('h2'));
+    el.remove();
+  });
+
   it('starts a new empty project and the example under new ids', async () => {
     setup();
     const store = TestBed.inject(Store);

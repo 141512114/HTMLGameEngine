@@ -4,6 +4,7 @@ import {
   computed,
   ElementRef,
   inject,
+  Injector,
   InjectionToken,
   signal,
   viewChild,
@@ -40,6 +41,7 @@ export const FILE_TEXT = new InjectionToken<(file: File) => Promise<string>>('FI
 export class StartScreen implements OnInit {
   private readonly store = inject(Store);
   protected readonly storage = inject(ProjectStorage);
+  private readonly injector = inject(Injector);
   private readonly autosave = inject(Autosave);
   private readonly confirm = inject(CONFIRM);
   private readonly downloader = inject(DOWNLOADER);
@@ -130,6 +132,8 @@ export class StartScreen implements OnInit {
     // A failed delete shows up as the project still being listed.
     await this.storage.remove(summary.id).catch(() => undefined);
     await this.refresh();
+    // The button that had the focus is gone; keep keyboard users at the top of the page.
+    afterNextRender(() => this.heading().nativeElement.focus(), { injector: this.injector });
   }
 
   private async refresh(): Promise<void> {
