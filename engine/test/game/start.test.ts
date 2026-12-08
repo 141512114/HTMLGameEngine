@@ -70,6 +70,21 @@ describe('startGame', () => {
     expect(removed.mock.calls.map((c) => c[0])).not.toContain('blur');
   });
 
+  it('registers no Escape listener at all without onExit', async () => {
+    setup();
+    const { added } = spies();
+    const keydowns = (): number => added.mock.calls.filter((c) => c[0] === 'keydown').length;
+    await startGame(document.createElement('canvas'), createEmptyProject('t'), opts);
+    const without = keydowns();
+    added.mockClear();
+    await startGame(document.createElement('canvas'), createEmptyProject('t'), {
+      ...opts,
+      onExit: () => undefined,
+    });
+    // The input and the audio unlock listen to keys anyway; onExit adds exactly the Escape one.
+    expect(keydowns()).toBe(without + 1);
+  });
+
   it('starts although one picture of the project cannot be loaded', async () => {
     setup();
     const actual = await vi.importActual<typeof images>('../../src/assets/images');
