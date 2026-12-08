@@ -24,7 +24,7 @@ function nextNumber(ids: string[], prefix: string): number {
   return max + 1;
 }
 
-function uniqueId(prefix: string, existing: string[]): string {
+export function uniqueId(prefix: string, existing: string[]): string {
   const taken = new Set(existing);
   let n = nextNumber(existing, prefix);
   while (taken.has(`${prefix}-${n}`)) n++;

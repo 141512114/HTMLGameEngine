@@ -3,6 +3,7 @@ import { BLOCK_SPECS, BUILTIN_ASSETS, t, type TextKey } from '@hge/engine';
 import { isPlaceable, writeBlockDrag, type PlaceableType } from './drag';
 import { TextPipe } from './i18n';
 import { Images } from './images';
+import { ImageDialog } from './image-dialog';
 import { Store } from './store';
 import { Thumbnail } from './thumbnail';
 
@@ -11,7 +12,7 @@ const TILE_LABELS: Record<string, TextKey> = { grass: 'tile.grass', dirt: 'tile.
 /** The building blocks to drag onto the stage, the ground brush and the eraser. */
 @Component({
   selector: 'app-library',
-  imports: [TextPipe, Thumbnail],
+  imports: [TextPipe, Thumbnail, ImageDialog],
   host: { class: 'panel', role: 'region', 'aria-labelledby': 'library-title' },
   template: `
     <h2 class="panel__title" id="library-title">{{ 'editor.library' | t }}</h2>
@@ -79,8 +80,12 @@ const TILE_LABELS: Record<string, TextKey> = { grass: 'tile.grass', dirt: 'tile.
       </button>
     </div>
 
+    <h3 class="section">{{ 'editor.myImages' | t }}</h3>
+    <button type="button" class="button add" (click)="imageDialog.open()">
+      {{ 'editor.imageAdd' | t }}
+    </button>
+    <app-image-dialog #imageDialog />
     @if (ownImages().length > 0) {
-      <h3 class="section">{{ 'editor.myImages' | t }}</h3>
       <ul class="own">
         @for (image of ownImages(); track image.id) {
           <li>
@@ -141,6 +146,9 @@ const TILE_LABELS: Record<string, TextKey> = { grass: 'tile.grass', dirt: 'tile.
       justify-content: center;
       width: var(--target);
       padding: 0;
+    }
+    .add {
+      justify-content: center;
     }
     .tile {
       width: 27px;

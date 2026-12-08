@@ -37,6 +37,33 @@ export const de = {
   'editor.myImages': 'Eigene Bilder',
   'editor.myImagesHint':
     'Ein eigenes Bild gibst du einem Baustein in den Eigenschaften im Feld „Bild“.',
+  'editor.imageAdd': 'Bild hinzufügen',
+  'editor.imageTitle': 'Eigenes Bild hinzufügen',
+  'editor.imageFile': 'Bilddatei (PNG)',
+  'editor.imageName': 'Name',
+  'editor.imageKind': 'Art des Bildes',
+  'editor.imageSingle': 'Einzelbild',
+  'editor.imageSheet': 'Bildfolge',
+  'editor.imageFrameWidth': 'Breite eines Teilbildes',
+  'editor.imageFrameHeight': 'Höhe eines Teilbildes',
+  'editor.imagePickHint':
+    'Wähle, wofür du Teilbilder aussuchst, und klicke sie dann an. Sie laufen in der Reihenfolge des Bildes ab.',
+  'editor.imagePose': 'Teilbilder aussuchen für',
+  'editor.imagePoseIdle': 'steht',
+  'editor.imagePoseRun': 'läuft',
+  'editor.imagePoseJump': 'springt',
+  'editor.imageCell': 'Teilbild {n}',
+  'editor.imageFacesLeft': 'Bild schaut nach links',
+  'editor.imageSave': 'Speichern',
+  'editor.imageCancel': 'Abbrechen',
+  'editor.imageNotPng': 'Das ist kein PNG-Bild. Bitte wähle eine Datei, die auf .png endet.',
+  'editor.imageTooBig': 'Die Datei ist größer als 1 MB. Bitte wähle ein kleineres Bild.',
+  'editor.imageTooLarge':
+    'Das Bild ist breiter oder höher als 1024 Punkte. Bitte wähle ein kleineres.',
+  'editor.imageUnreadable':
+    'Dieses Bild lässt sich nicht öffnen. Bitte probiere eine andere Datei.',
+  'editor.imageGridMismatch':
+    'Die Größe der Teilbilder passt nicht zum Bild. Sie muss genau in Breite und Höhe aufgehen.',
   'editor.view': 'Ansicht',
   'editor.zoomLevel': '{n}×',
   'editor.zoomLabel': '{n}-fach vergrößern',
