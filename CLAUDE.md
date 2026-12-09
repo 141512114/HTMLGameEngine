@@ -12,11 +12,10 @@ Web-Game-Engine mit visuellem Editor im Geist der Flash-Spiele. TypeScript, Canv
 
 ## Regeln
 
-- Commits auf Englisch nach Conventional Commits, z. B. `fix(editor): …`. Scopes: `engine`, `editor`.
-- Arbeit auf einem Branch, PR gegen `main`. Gemergt wird erst nach Nolans Review.
+- Commit-Scopes: `engine`, `editor`.
 - Lokale Arbeitsordner (z. B. `.superpowers/`) gehören in die `.gitignore`. Prettier liest `.git/info/exclude` nicht.
 - `vi.mock` wirkt im Angular-Test-Builder des Editors nicht. Engine-Funktionen laufen dort über Injection-Tokens, Tests überschreiben die Provider.
 
 ## Projektwissen
 
-Specs, Pläne, Entscheidungen und bekannte Fallstricke liegen im Obsidian-Vault unter `Entwicklung/Projekte/HTMLGameEngine/`, nicht in diesem Repo. Beim Sitzungsstart lädt ein Hook den aktuellen Stand.
+Specs, Pläne, Entscheidungen und bekannte Fallstricke liegen im Obsidian-Vault unter `Entwicklung/Projekte/HTMLGameEngine/`, nicht in diesem Repo. Beim Sitzungsstart lädt ein Hook den aktuellen Stand und die globalen Git-Regeln (Branches, Commits).
