@@ -22,6 +22,10 @@
               {
                 "glob": "builtin/**/*.{png,ogg}",
                 "input": "public"
+              },
+              {
+                "glob": "runtime/runtime.iife.js",
+                "input": "public"
               }
             ],
             "styles": ["src/styles.css"]

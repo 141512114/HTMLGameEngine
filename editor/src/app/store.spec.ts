@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { createDemoProject } from '@hge/engine';
+import { createDemoProject, createEmptyProject } from '@hge/engine';
 import { addLevel, deleteLevel, deleteObject, placeObject, renameLevel } from './model/doc';
 import { Store } from './store';
 
@@ -23,6 +23,29 @@ describe('Store', () => {
     expect(store.canUndo()).toBe(false);
     expect(store.canRedo()).toBe(false);
     expect(store.playing()).toBe(false);
+  });
+
+  it('opens a project with a fresh history, level 0, no selection and the select tool', () => {
+    store.change((p) => addLevel(p));
+    store.setLevel(1);
+    store.setTool('paint');
+    const project = createEmptyProject('Offen');
+    store.open(project, 'proj-7');
+    expect(store.project()).toBe(project);
+    expect(store.projectId()).toBe('proj-7');
+    expect(store.levelIndex()).toBe(0);
+    expect(store.selection()).toBeNull();
+    expect(store.tool()).toBe('select');
+    expect(store.canUndo()).toBe(false);
+    expect(store.canRedo()).toBe(false);
+  });
+
+  it('starts on the start screen and shows the editor once a project is open', () => {
+    expect(store.screen()).toBe('start');
+    store.open(createEmptyProject('Offen'), 'proj-7');
+    expect(store.screen()).toBe('editor');
+    store.showStart();
+    expect(store.screen()).toBe('start');
   });
 
   it('changes the project and undoes and redoes the change', () => {
@@ -87,18 +110,6 @@ describe('Store', () => {
     store.select(firstObjectId(store));
     store.setLevel(1);
     expect(store.selection()).toBeNull();
-  });
-
-  it('starts an empty project as an undoable step', () => {
-    store.select(firstObjectId(store));
-    store.newEmptyProject();
-    expect(store.project().levels).toHaveLength(1);
-    expect(store.project().levels[0]?.objects).toHaveLength(0);
-    expect(store.selection()).toBeNull();
-    expect(store.levelIndex()).toBe(0);
-
-    store.undo();
-    expect(store.project()).toEqual(createDemoProject());
   });
 
   it('switches the tool', () => {

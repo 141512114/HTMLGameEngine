@@ -1,0 +1,88 @@
+<div class="start">
+  <header class="top">
+    <h1 class="title">
+      <span class="mark"><img src="builtin/tilemap-characters_packed.png" alt="" /></span>{{
+      'editor.title' | t }}
+    </h1>
+  </header>
+
+  <main class="panel projects" aria-labelledby="projects-title">
+    <div class="head">
+      <h2 #heading id="projects-title" class="panel__title" tabindex="-1">
+        {{ 'editor.myProjects' | t }}
+      </h2>
+      <div class="actions">
+        <button type="button" class="button" (click)="newProject()">
+          {{ 'editor.newProject' | t }}
+        </button>
+        <button type="button" class="button" [class.button--primary]="empty()" (click)="openDemo()">
+          {{ 'editor.openDemo' | t }}
+        </button>
+        <button type="button" class="button" (click)="fileInput.click()">
+          {{ 'editor.fileOpen' | t }}
+        </button>
+        <input
+          #fileInput
+          type="file"
+          accept=".json,application/json"
+          hidden
+          (change)="openFile(fileInput)"
+        />
+      </div>
+    </div>
+
+    @if (notice(); as key) {
+    <p class="notice" role="alert">{{ key | t }}</p>
+    }
+
+    <div class="body" [attr.aria-busy]="projects() === null">
+      @if (projects(); as list) { @if (!storage.available()) {
+      <p class="empty">{{ 'editor.storageOff' | t }}</p>
+      } @else if (list.length === 0) {
+      <div class="empty">
+        <span class="mark mark--big"
+          ><img src="builtin/tilemap-characters_packed.png" alt=""
+        /></span>
+        <p>{{ 'editor.projectsEmpty' | t }}</p>
+      </div>
+      } @else {
+      <ul class="list">
+        @for (p of list; track p.id) {
+        <li class="row">
+          <div class="info">
+            <span class="name">{{ p.title }}</span>
+            <span class="changed"
+              >{{ 'editor.projectChanged' | t: { date: formatDateTime(p.updatedAt) } }}</span
+            >
+          </div>
+          <button
+            type="button"
+            class="button"
+            [attr.aria-label]="'editor.projectOpenNamed' | t: { title: p.title }"
+            (click)="open(p)"
+          >
+            {{ 'editor.projectOpen' | t }}
+          </button>
+          <button
+            type="button"
+            class="button button--small"
+            [attr.aria-label]="'editor.fileSaveNamed' | t: { title: p.title }"
+            (click)="saveFile(p)"
+          >
+            {{ 'editor.fileSave' | t }}
+          </button>
+          <button
+            type="button"
+            class="button button--small"
+            [attr.aria-label]="'editor.projectDeleteNamed' | t: { title: p.title }"
+            (click)="remove(p)"
+          >
+            {{ 'editor.delete' | t }}
+          </button>
+        </li>
+        }
+      </ul>
+      } }
+    </div>
+  </main>
+</div>

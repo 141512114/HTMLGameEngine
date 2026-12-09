@@ -1,17 +1,21 @@
 import { computed, Injectable, signal, type Signal } from '@angular/core';
-import { createDemoProject, createEmptyProject, t, type ProjectFile } from '@hge/engine';
+import { createDemoProject, type ProjectFile } from '@hge/engine';
 import { History } from './model/history';
 
 export type Tool = 'select' | 'paint' | 'erase';
 export type Zoom = 1 | 2 | 3 | 4;
+/** What the app shows: the project overview or the editor. */
+export type Screen = 'start' | 'editor';
 
 /** The editor's single source of truth. The project only ever changes through `change`. */
 @Injectable({ providedIn: 'root' })
 export class Store {
-  private readonly history = new History(createDemoProject());
+  private history = new History(createDemoProject());
   // History is a plain class; bumping this signal lets computeds re-read it.
   private readonly revision = signal(0);
 
+  private readonly screenState = signal<Screen>('start');
+  private readonly projectIdState = signal('proj-initial');
   private readonly levelState = signal(0);
   private readonly selectionState = signal<string | null>(null);
   private readonly toolState = signal<Tool>('select');
@@ -32,6 +36,9 @@ export class Store {
     this.revision();
     return this.history.canRedo;
   });
+  readonly screen: Signal<Screen> = this.screenState.asReadonly();
+  /** Id under which the current project is stored. */
+  readonly projectId: Signal<string> = this.projectIdState.asReadonly();
   readonly levelIndex: Signal<number> = this.levelState.asReadonly();
   readonly selection: Signal<string | null> = this.selectionState.asReadonly();
   readonly tool: Signal<Tool> = this.toolState.asReadonly();
@@ -56,6 +63,25 @@ export class Store {
 
   redo(): void {
     if (this.history.redo()) this.afterHistoryMove();
+  }
+
+  /**
+   * Replaces the project, starts a fresh history (opening cannot be undone) and shows the editor.
+   * The caller has already checked the project with `loadProject`.
+   */
+  open(project: ProjectFile, id: string): void {
+    this.history = new History(project);
+    this.projectIdState.set(id);
+    this.levelState.set(0);
+    this.selectionState.set(null);
+    this.toolState.set('select');
+    this.screenState.set('editor');
+    this.afterHistoryMove();
+  }
+
+  /** Back to the project overview. */
+  showStart(): void {
+    this.screenState.set('start');
   }
 
   select(id: string | null): void {
@@ -90,10 +116,6 @@ export class Store {
     this.levelState.set(index);
     this.selectionState.set(null);
     this.reconcile();
-  }
-
-  newEmptyProject(): void {
-    this.change(() => createEmptyProject(t('project.untitled')));
   }
 
   private afterHistoryMove(): void {

@@ -5,7 +5,9 @@
   "license": "MIT",
   "scripts": {
     "ng": "ng",
+    "prestart": "npm run build:runtime --prefix ../engine",
     "start": "ng serve",
+    "prebuild": "npm run build:runtime --prefix ../engine",
     "build": "ng build",
     "test": "ng test"
   },

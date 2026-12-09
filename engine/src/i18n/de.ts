@@ -14,8 +14,40 @@ export const de = {
   'editor.toolbar': 'Werkzeuge',
   'editor.undo': 'Rückgängig',
   'editor.redo': 'Wiederholen',
-  'editor.newProject': 'Neues leeres Projekt',
+  'editor.newProject': 'Neues Projekt',
+  'editor.openDemo': 'Beispiel öffnen',
+  'editor.myProjects': 'Meine Projekte',
+  'editor.gameTitle': 'Spieltitel',
+  'editor.projectOpen': 'Öffnen',
+  'editor.projectOpenNamed': '„{title}“ öffnen',
+  'editor.projectDeleteNamed': '„{title}“ löschen',
+  'editor.projectDeleteConfirm':
+    '„{title}“ endgültig löschen? Das lässt sich nicht rückgängig machen.',
+  'editor.projectChanged': 'Zuletzt geändert: {date}',
+  'editor.projectsEmpty':
+    'Hier landen deine Spiele. Öffne das Beispiel und bau es um, oder fang mit einem leeren Projekt an.',
+  'editor.projectBroken': 'Dieses Projekt lässt sich nicht öffnen. Es ist beschädigt.',
+  'editor.fileOpen': 'Datei öffnen',
+  'editor.fileSave': 'Als Datei speichern',
+  'editor.fileSaveNamed': '„{title}“ als Datei speichern',
+  'editor.fileNotJson':
+    'Das ist keine Projektdatei. Wähle eine .json-Datei, die du hier gespeichert hast.',
+  'editor.fileUnreadable': 'Die Datei lässt sich nicht lesen.',
+  'editor.fileFallbackName': 'spiel',
+  'editor.fileSaveFailed': 'Das Projekt lässt sich nicht als Datei speichern.',
+  'editor.storageOff':
+    'Dein Browser lässt hier kein Speichern zu. Du kannst trotzdem bauen, aber beim Schließen geht alles verloren.',
   'editor.play': 'Spielen',
+  'editor.export': 'Spiel exportieren',
+  'editor.exporting': 'Exportiere …',
+  'editor.exportHint':
+    'Speichert das Spiel als ZIP mit einer index.html zum Hochladen oder Weitergeben.',
+  'editor.exportFailed':
+    'Das Spiel lässt sich gerade nicht exportieren. Lade die Seite neu und versuche es noch einmal.',
+  'editor.autosaveOff':
+    'Speichern klappt gerade nicht. Deine Änderungen gehen beim Schließen verloren.',
+  'editor.leaveUnsavedConfirm':
+    'Speichern klappt gerade nicht. Ohne Datei geht dein Spiel verloren. Trotzdem zu den Projekten?',
   'editor.playHint': 'Spielt das aktuelle Level. Mit Escape geht es zurück.',
   'editor.library': 'Bausteine',
   'editor.stage': 'Bühne',

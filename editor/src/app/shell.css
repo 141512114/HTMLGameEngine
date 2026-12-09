@@ -22,30 +22,32 @@
   grid-area: top;
   display: flex;
   align-items: center;
-  gap: var(--space-5);
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
   padding-bottom: var(--space-1);
 }
 
-.title {
+/* Header labels stay on one line. */
+.top .button {
+  white-space: nowrap;
+}
+
+.game {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--dirt-dark);
-  font-size: var(--text-xl);
-  font-weight: 800;
+  font-weight: 600;
 }
 
-/* The Kenney player: frame 0 of the character sheet (24 px frames), cropped at 2x. */
-.mark {
-  width: 48px;
-  height: 48px;
-  overflow: hidden;
-}
-
-.mark img {
-  display: block;
-  width: 432px;
-  image-rendering: pixelated;
+.game-title {
+  width: 180px;
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
 }
 
 .tools {
@@ -54,8 +56,13 @@
   margin-right: auto;
 }
 
-.tools .button:last-child {
-  margin-left: var(--space-3);
+/* Only there when autosave fails: a quiet line of its own below the buttons. */
+.saving {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--dirt-dark);
+  font-size: var(--text-m);
+  font-weight: 600;
 }
 
 .library {
@@ -72,4 +79,8 @@
 
 .properties {
   grid-area: properties;
+}
+
+.saving .button {
+  margin-inline-start: var(--space-2);
 }
