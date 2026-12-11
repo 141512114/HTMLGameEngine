@@ -5,15 +5,16 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: '.',
   forbidOnly: !!process.env['CI'],
-  retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? 'github' : 'list',
   use: { trace: 'retain-on-failure' },
   projects: [
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
     { name: 'chrome', use: { ...devices['Desktop Chrome'], channel: 'chrome' } },
   ],
+  // Locally an already running server is reused, so stop dev servers of other branches first.
   webServer: [
     {
+      // Not `npm run dev -w engine`: its --open would launch a browser.
       command: 'npx vite dev --port 5173 --strictPort',
       cwd: '../engine',
       url: 'http://localhost:5173/dev/index.html',

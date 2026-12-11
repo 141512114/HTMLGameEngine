@@ -1,5 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
-import { colourCount } from './canvas';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /** Collects uncaught errors, console errors and failed responses, so a test can assert the page stayed clean. */
 function trackErrors(page: Page): string[] {
@@ -13,7 +12,25 @@ function trackErrors(page: Page): string[] {
   page.on('response', (r) => {
     if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`);
   });
+  // Requests without any response (refused, blocked); aborts happen on normal navigation.
+  page.on('requestfailed', (r) => {
+    const reason = r.failure()?.errorText ?? '';
+    if (!/ABORT/i.test(reason)) errors.push(`${reason} ${r.url()}`);
+  });
   return errors;
+}
+
+/** Number of distinct colours on a 2D canvas; a blank or single-colour canvas gives 0 or 1. */
+function colourCount(canvas: Locator): Promise<number> {
+  return canvas.evaluate((el: HTMLCanvasElement) => {
+    if (el.width === 0 || el.height === 0) return 0;
+    const data = el.getContext('2d')!.getImageData(0, 0, el.width, el.height).data;
+    const seen = new Set<number>();
+    for (let i = 0; i < data.length; i += 4) {
+      seen.add((data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]!);
+    }
+    return seen.size;
+  });
 }
 
 test('engine demo draws the level', async ({ page }) => {
