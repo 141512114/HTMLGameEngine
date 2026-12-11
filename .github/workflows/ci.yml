@@ -30,7 +30,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps firefox
+      - run: npx playwright install --with-deps firefox chrome
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()

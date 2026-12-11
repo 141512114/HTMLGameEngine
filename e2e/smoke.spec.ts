@@ -1,12 +1,17 @@
 import { expect, test, type Page } from '@playwright/test';
 import { colourCount } from './canvas';
 
-/** Collects uncaught errors and console errors, so a test can assert the page stayed clean. */
+/** Collects uncaught errors, console errors and failed responses, so a test can assert the page stayed clean. */
 function trackErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
+    // Chrome logs failed loads without the URL; the response handler below names them instead.
+    if (m.type() === 'error' && !m.text().startsWith('Failed to load resource'))
+      errors.push(m.text());
+  });
+  page.on('response', (r) => {
+    if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`);
   });
   return errors;
 }
