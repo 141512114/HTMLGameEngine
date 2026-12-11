@@ -10,15 +10,17 @@
   ],
   "scripts": {
     "test": "npm run test --workspaces --if-present",
+    "test:e2e": "playwright test -c e2e",
     "build": "npm run build --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "typecheck": "tsc -p engine --noEmit && tsc -p editor/tsconfig.app.json --noEmit && tsc -p editor/tsconfig.spec.json --noEmit",
+    "typecheck": "tsc -p engine --noEmit && tsc -p editor/tsconfig.app.json --noEmit && tsc -p editor/tsconfig.spec.json --noEmit && tsc -p e2e --noEmit",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build:demo -w engine && npm run build -w editor"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "eslint": "^10.16.0",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3",
