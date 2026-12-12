@@ -2,3 +2,4 @@ dist/
 .angular/
 package-lock.json
 engine/assets/
+test-results/

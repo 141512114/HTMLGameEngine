@@ -9,6 +9,7 @@ Web-Game-Engine mit visuellem Editor im Geist der Flash-Spiele. TypeScript, Canv
 - Editor: `npm start -w editor` (baut vorher die Runtime der Engine) → http://localhost:4200
 - Demo als eine Datei: `npm run build:demo -w engine` → `engine/dist/demo.html`
 - **Alles prüfen wie im CI:** `npm run check` (Format, Lint, Typen, Tests, Builds). Vor jedem Commit grün.
+- **Browser-Tests:** `npm run test:e2e` (Playwright, `e2e/`, Firefox und installiertes Chrome), nicht Teil von `check`, eigener CI-Job. Nach UI-Änderungen grün; einmalig `npx playwright install firefox`.
 
 ## Regeln
 
