@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { BUILTIN_ASSETS } from '../../src/assets/manifest';
 import type { ImageAsset } from '../../src/assets/images';
 import { createEmptyProject } from '../../src/format/load';
-import { drawWorld, isMirrored } from '../../src/render/draw';
+import { GameSession } from '../../src/game/session';
+import { drawSession, drawWorld, isMirrored } from '../../src/render/draw';
 import type { Renderer } from '../../src/render/renderer';
 import { World } from '../../src/world/world';
 
@@ -53,5 +54,42 @@ describe('hidden entities', () => {
     };
     drawWorld(r, world, world.level, new Map([['coin', coin]]), { x: 0, y: 0 }, 0);
     expect(frames).toBe(0);
+  });
+});
+
+describe('session text', () => {
+  function textSession(text: string): GameSession {
+    const p = createEmptyProject('t');
+    p.levels[0]!.objects.push({ id: 'p', type: 'player', x: 0, y: 0, props: { lives: 3 } });
+    p.levels[0]!.rules = [
+      { id: 'r', when: { kind: 'level-start' }, then: { kind: 'show-text', text } },
+    ];
+    return new GameSession(p);
+  }
+  function draw(s: GameSession) {
+    const rects: number[][] = [];
+    const texts: unknown[][] = [];
+    const r: Renderer = {
+      begin() {},
+      drawFrame() {},
+      setAlpha() {},
+      fillRect: (x, y, w, h) => rects.push([x, y, w, h]),
+      text: (...a) => texts.push(a),
+      end() {},
+    };
+    drawSession(r, s, new Map(), 0);
+    return { rects, texts };
+  }
+
+  it('draws session text on a box', () => {
+    const s = textSession('Geheimgang!');
+    const { rects, texts } = draw(s);
+    expect(texts).toContainEqual(['Geheimgang!', s.world.settings.width / 2, 40, 'center']);
+    expect(rects.some((q) => q[2] === 11 * 6 + 8)).toBe(true);
+  });
+
+  it('keeps a 60 character text within 360 px of text width', () => {
+    const { rects } = draw(textSession('ä'.repeat(60)));
+    expect(Math.max(...rects.map((q) => q[2]!).filter((w) => w < 400))).toBeLessThanOrEqual(368);
   });
 });

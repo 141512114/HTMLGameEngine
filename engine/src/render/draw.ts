@@ -111,6 +111,9 @@ export function drawWorld(
   drawEntities((e) => isDeco(e) && isFront(e));
 }
 
+/** Rough glyph width of `bold 10px monospace`. */
+const TEXT_CHAR_WIDTH = 6;
+
 export function drawSession(
   r: Renderer,
   s: GameSession,
@@ -127,6 +130,12 @@ export function drawSession(
 
   r.text(t('hud.score', { n: s.score }), 6, 4, 'left');
   r.text(t('hud.lives', { n: s.lives }), 6, 16, 'left');
+
+  if (s.screen === 'playing' && s.text) {
+    const w = s.text.length * TEXT_CHAR_WIDTH + 8;
+    r.fillRect(width / 2 - w / 2, 36, w, 16, 'rgba(0,0,0,0.55)');
+    r.text(s.text, width / 2, 40, 'center');
+  }
 
   if (s.screen !== 'playing') {
     r.fillRect(0, 0, width, height, 'rgba(0,0,0,0.55)');
