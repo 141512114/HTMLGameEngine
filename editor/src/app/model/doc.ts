@@ -36,13 +36,13 @@ export function newProjectId(now = Date.now(), random = Math.random()): string {
   return `proj-${now}-${random.toString(36).slice(2, 8) || '0'}`;
 }
 
-function levelAt(p: ProjectFile, index: number): Level {
+export function levelAt(p: ProjectFile, index: number): Level {
   const level = p.levels[index];
   if (!level) throw new Error(`No level at index ${index}`);
   return level;
 }
 
-function withLevel(p: ProjectFile, index: number, change: (l: Level) => Level): ProjectFile {
+export function withLevel(p: ProjectFile, index: number, change: (l: Level) => Level): ProjectFile {
   const levels = p.levels.map((l, i) => (i === index ? change(l) : l));
   return { ...p, levels };
 }
