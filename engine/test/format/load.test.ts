@@ -181,6 +181,42 @@ describe('createEmptyProject', () => {
 });
 
 describe('image facing and clampProp', () => {
+  it('rejects duplicate object ids, also across levels', () => {
+    const raw = demo();
+    const first = raw.levels[0].objects[0];
+    raw.levels[0].objects.push({ ...first });
+    expect(errorKey(() => loadProject(raw))).toBe('project.invalid');
+    const across = demo();
+    across.levels[1].objects.push({ ...across.levels[0].objects[0] });
+    expect(errorKey(() => loadProject(across))).toBe('project.invalid');
+  });
+
+  it('rejects duplicate level ids', () => {
+    const raw = demo();
+    raw.levels[1].id = raw.levels[0].id;
+    expect(errorKey(() => loadProject(raw))).toBe('project.invalid');
+  });
+
+  it('accepts only data:image URLs for uploaded images', () => {
+    const img = (dataUrl: string) => {
+      const raw = demo();
+      raw.assets.push({
+        id: 'u',
+        kind: 'image',
+        name: 'u',
+        dataUrl,
+        frameWidth: 16,
+        frameHeight: 16,
+        animations: {},
+      });
+      return raw;
+    };
+    expect(() => loadProject(img('data:image/png;base64,AA=='))).not.toThrow();
+    for (const url of ['https://example.com/pixel.png', 'data:text/html,<b>x</b>', 'pixel.png']) {
+      expect(errorKey(() => loadProject(img(url)))).toBe('project.invalid');
+    }
+  });
+
   it('keeps facesLeft on uploaded images and defaults to absent', () => {
     const raw = demo();
     const img = (id: string, extra: object) => ({

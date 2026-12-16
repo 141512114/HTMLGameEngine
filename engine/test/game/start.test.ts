@@ -110,7 +110,7 @@ describe('startGame', () => {
           id: 'bad',
           kind: 'image' as const,
           name: 'bad',
-          dataUrl: 'data:broken',
+          dataUrl: 'data:image/png;base64,broken',
           frameWidth: 32,
           frameHeight: 32,
           animations: { idle: { frames: [0], fps: 6 } },
