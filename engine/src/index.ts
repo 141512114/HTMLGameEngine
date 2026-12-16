@@ -3,7 +3,9 @@ export {
   loadProject,
   createEmptyProject,
   clampProp,
+  clampRule,
   ProjectError,
+  MAX_RULE_TEXT,
   DEFAULT_TILE_SIZE,
 } from './format/load';
 export { BLOCK_SPECS } from './blocks/specs';

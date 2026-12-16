@@ -14,7 +14,11 @@ import type {
   PlacedObject,
   ProjectFile,
   PropValue,
+  Rule,
   Settings,
+  SoundName,
+  Then,
+  When,
 } from './types';
 
 /** Single source: the tile size of the bundled Kenney sheet. */
@@ -32,7 +36,16 @@ export class ProjectError extends Error {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Migrations = Record<number, (p: any) => any>;
-export const MIGRATIONS: Migrations = {}; // empty until the format changes
+export const MIGRATIONS: Migrations = {
+  // v1 → v2: levels get rules (hidden is filled in by the prop defaults)
+  1: (p: Obj): Obj => ({
+    ...p,
+    formatVersion: 2,
+    levels: Array.isArray(p.levels)
+      ? p.levels.map((l: unknown) => (isObj(l) ? { ...l, rules: [] } : l))
+      : p.levels,
+  }),
+};
 
 const DEFAULT_KEYS: KeyBindings = {
   left: ['ArrowLeft', 'KeyA'],
@@ -191,21 +204,74 @@ function assetOrNull(v: unknown, assetIds: Set<string>): string | null {
   return assetIds.has(id) ? id : invalid();
 }
 
+const SOUNDS: readonly SoundName[] = ['jump', 'coin', 'hit', 'stomp', 'goal'];
+export const MAX_RULE_TEXT = 60;
+
+function objectRef(v: unknown): string | null {
+  return v === null ? null : str(v);
+}
+
+function loadWhen(v: unknown): When {
+  if (!isObj(v)) return invalid();
+  switch (v.kind) {
+    case 'all-coins':
+    case 'level-start':
+      return { kind: v.kind };
+    case 'touch':
+      return { kind: 'touch', object: objectRef(v.object) };
+  }
+  return invalid();
+}
+
+function loadThen(v: unknown, objects: PlacedObject[]): Then {
+  if (!isObj(v)) return invalid();
+  switch (v.kind) {
+    case 'hide':
+    case 'show': {
+      const object = objectRef(v.object);
+      if (objects.some((o) => o.id === object && o.type === 'player')) invalid();
+      return { kind: v.kind, object };
+    }
+    case 'add-points':
+      return { kind: 'add-points', amount: clamp(Math.round(num(v.amount)), 1, 100) };
+    case 'add-life':
+    case 'complete-level':
+      return { kind: v.kind };
+    case 'show-text':
+      return { kind: 'show-text', text: str(v.text).slice(0, MAX_RULE_TEXT) };
+    case 'play-sound': {
+      const sound = str(v.sound);
+      return SOUNDS.includes(sound as SoundName)
+        ? { kind: 'play-sound', sound: sound as SoundName }
+        : invalid();
+    }
+  }
+  return invalid();
+}
+
+/** Validate one rule; an object id missing from `objects` is allowed (incomplete rule), a player target is not. */
+export function clampRule(raw: unknown, objects: PlacedObject[]): Rule {
+  if (!isObj(raw)) return invalid();
+  return { id: str(raw.id), when: loadWhen(raw.when), then: loadThen(raw.then, objects) };
+}
+
 function loadLevel(v: unknown, assetIds: Set<string>): Level {
   if (!isObj(v)) return invalid();
   const widthTiles = posInt(v.widthTiles);
   const heightTiles = posInt(v.heightTiles);
   const tiles = arr(v.tiles).map((tile) => assetOrNull(tile, assetIds));
   if (tiles.length !== widthTiles * heightTiles) invalid();
+  const objects = arr(v.objects).map((o) => loadObject(o, assetIds));
   return {
     id: str(v.id),
     name: str(v.name),
     widthTiles,
     heightTiles,
     tiles,
-    objects: arr(v.objects).map((o) => loadObject(o, assetIds)),
+    objects,
     background: assetOrNull(v.background, assetIds),
     music: v.music === null ? null : str(v.music),
+    rules: v.rules === undefined ? [] : arr(v.rules).map((r) => clampRule(r, objects)),
   };
 }
 
@@ -257,6 +323,7 @@ export function createEmptyProject(title: string): ProjectFile {
         objects: [],
         background: null,
         music: null,
+        rules: [],
       },
     ],
   };

@@ -1,5 +1,7 @@
 import type { Renderer } from './renderer';
 
+const FONT = 'bold 10px monospace';
+
 export interface Canvas2dOptions {
   /** `window` (default) scales by an integer factor that fits the window; `none` keeps factor 1. */
   fit?: 'window' | 'none';
@@ -67,12 +69,19 @@ export function createCanvas2dRenderer(
         );
       }
     },
+    setAlpha(a) {
+      ctx.globalAlpha = a;
+    },
     fillRect(x, y, w, h, color) {
       ctx.fillStyle = color;
       ctx.fillRect(x, y, w, h);
     },
+    textWidth(s) {
+      ctx.font = FONT;
+      return ctx.measureText(s).width;
+    },
     text(s, x, y, align) {
-      ctx.font = 'bold 10px monospace';
+      ctx.font = FONT;
       ctx.textAlign = align;
       ctx.textBaseline = 'top';
       ctx.fillStyle = '#000';

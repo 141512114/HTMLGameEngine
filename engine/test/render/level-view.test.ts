@@ -10,8 +10,10 @@ function recorder() {
   const r: Renderer = {
     begin: () => log.push('begin'),
     drawFrame: (img) => log.push(`frame:${(img.image as unknown as string) ?? ''}`),
+    setAlpha: (a) => log.push(`alpha:${a}`),
     fillRect: () => log.push('rect'),
     text: () => log.push('text'),
+    textWidth: () => 0,
     end: () => log.push('end'),
   };
   return { r, log };
@@ -45,6 +47,22 @@ describe('drawLevelView', () => {
     expect(log.filter((l) => l === 'frame:tile')).toHaveLength(2);
     expect(log.filter((l) => l === 'frame:coin')).toHaveLength(1);
     expect(log).not.toContain('text');
+  });
+
+  it('level view shows hidden objects translucent', () => {
+    const q = createEmptyProject('t');
+    q.levels[0]!.objects.push({
+      id: 'c1',
+      type: 'coin',
+      x: 20,
+      y: 20,
+      props: { points: 10, hidden: true },
+    });
+    const { r, log } = recorder();
+    drawLevelView(r, q, 0, images);
+    const i = log.indexOf('frame:coin');
+    expect(log[i - 1]).toBe('alpha:0.4');
+    expect(log[i + 1]).toBe('alpha:1');
   });
 
   it('drawSession still draws the HUD text', () => {

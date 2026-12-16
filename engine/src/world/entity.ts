@@ -9,6 +9,7 @@ export interface Entity extends Body {
   anim: string;
   facing: 1 | -1;
   removed: boolean;
+  hidden: boolean; // invisible and inert; rules flip it at runtime
   solid: Solid | null; // Plattformen liefern sich selbst als Solid
   update(world: World): void; // ein fester Schritt
   onPlayerTouch?(world: World, player: Entity, stomp: boolean): void;

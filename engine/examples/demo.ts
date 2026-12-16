@@ -21,6 +21,7 @@ export const DEMO_BUILTIN_IDS = [
   'spikes',
   'flag',
   'platform',
+  'door',
   'bush',
   'bg-sky',
 ] as const;
@@ -70,6 +71,7 @@ function makeLevel(
     objects,
     background: 'bg-sky',
     music: null,
+    rules: [],
   };
 }
 

@@ -19,6 +19,10 @@ function isTextInput(target: EventTarget | null): boolean {
  */
 export function handleShortcut(store: Store, event: KeyboardEvent): boolean {
   if (store.playing() || isTextInput(event.target)) return false;
+  // In the rules panel Delete has nothing to do with the stage selection; undo still works.
+  const deleteKey = event.key === 'Delete' || event.key === 'Backspace';
+  if (deleteKey && event.target instanceof Element && event.target.closest('app-rules'))
+    return false;
   if (document.querySelector('dialog[open]')) return false;
 
   const mod = event.ctrlKey || event.metaKey;
@@ -28,7 +32,7 @@ export function handleShortcut(store: Store, event: KeyboardEvent): boolean {
     return true;
   }
 
-  if (!mod && (event.key === 'Delete' || event.key === 'Backspace')) {
+  if (!mod && deleteKey) {
     const id = store.selection();
     if (id === null) return false;
     const level = store.levelIndex();

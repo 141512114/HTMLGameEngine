@@ -57,3 +57,38 @@ test('editor opens the example, plays it and returns on Escape', async ({ page }
   await expect(page.getByRole('button', { name: 'Spielen' })).toBeFocused();
   expect(errors).toEqual([]);
 });
+
+test('editor builds a door rule and plays it', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('http://localhost:4200');
+  await page.getByRole('button', { name: 'Beispiel öffnen' }).click();
+
+  const rules = page.getByRole('region', { name: /^Regeln/ });
+  await rules.getByRole('button', { name: '+ Regel' }).click();
+  const row = rules.getByRole('group');
+  await row.getByRole('combobox', { name: 'dann' }).selectOption('hide');
+  // The example has no door; any object works for the rule.
+  await expect(row).toHaveClass(/rule--problem/);
+  await row.getByRole('combobox', { name: 'Objekt wählen' }).selectOption({ label: 'Münze 1' });
+  await expect(row).not.toHaveClass(/rule--problem/);
+
+  await page.getByRole('button', { name: 'Spielen' }).click();
+  const game = page.getByRole('dialog', { name: 'Spiel' });
+  await expect(game).toBeVisible();
+  await page.waitForTimeout(1000);
+  await page.keyboard.press('Escape');
+  await expect(game).toBeHidden();
+
+  // Autosave is debounced; reload until the saved project shows up and still holds the rule.
+  await expect(async () => {
+    await page.reload();
+    await page.getByRole('button', { name: '„Beispielspiel“ öffnen' }).click({ timeout: 1000 });
+    await expect(page.getByRole('region', { name: /^Regeln/ }).getByRole('group')).toBeVisible({
+      timeout: 1000,
+    });
+  }).toPass();
+  const saved = page.getByRole('region', { name: /^Regeln/ }).getByRole('group');
+  await expect(saved.getByRole('combobox', { name: 'dann' })).toHaveValue('hide');
+  await expect(saved).not.toHaveClass(/rule--problem/);
+  expect(errors).toEqual([]);
+});

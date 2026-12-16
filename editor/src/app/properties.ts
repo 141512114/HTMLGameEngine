@@ -1,7 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
-import { BLOCK_SPECS, type PlacedObject, type PropSpec, type TextKey } from '@hge/engine';
+import { BLOCK_SPECS, t, type PlacedObject, type PropSpec, type TextKey } from '@hge/engine';
 import { TextPipe } from './i18n';
 import { deleteObject, setObjectAsset, setProp } from './model/doc';
+import { objectName } from './model/rules';
 import { Store } from './store';
 
 const STEPS: readonly { value: number; label: TextKey }[] = [
@@ -18,7 +19,7 @@ const STEPS: readonly { value: number; label: TextKey }[] = [
   template: `
     <h2 class="panel__title" id="properties-title">{{ 'editor.properties' | t }}</h2>
     @if (selected(); as obj) {
-      <h3 class="name">{{ specOf(obj).label | t }}</h3>
+      <h3 class="name">{{ nameOf(obj) }}</h3>
       @for (prop of specOf(obj).props; track prop.key) {
         @let id = 'prop-' + prop.key;
         @let value = obj.props[prop.key];
@@ -191,6 +192,11 @@ export class Properties {
   protected readonly ownImages = computed(() =>
     this.store.project().assets.filter((a) => a.kind === 'image'),
   );
+
+  protected nameOf(obj: PlacedObject): string {
+    const level = this.store.project().levels[this.store.levelIndex()]!;
+    return objectName(level, obj.id) ?? t(BLOCK_SPECS[obj.type].label);
+  }
 
   protected specOf(obj: PlacedObject) {
     return BLOCK_SPECS[obj.type];

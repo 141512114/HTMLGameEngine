@@ -15,6 +15,7 @@ export function createSpikes(obj: PlacedObject, world: World): Entity {
     anim: 'idle',
     facing: 1,
     removed: false,
+    hidden: false,
     solid: null,
     x: obj.x + (ts * (1 - W)) / 2,
     y: obj.y + ts * (1 - H),

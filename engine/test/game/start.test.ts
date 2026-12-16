@@ -10,8 +10,10 @@ vi.mock('../../src/render/canvas2d', () => ({
   createCanvas2dRenderer: () => ({
     begin() {},
     drawFrame() {},
+    setAlpha() {},
     fillRect() {},
     text() {},
+    textWidth: () => 0,
     end() {},
   }),
 }));

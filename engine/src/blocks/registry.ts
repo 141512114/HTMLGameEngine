@@ -3,6 +3,7 @@ import type { Entity } from '../world/entity';
 import type { World } from '../world/world';
 import { createCoin } from './coin';
 import { createDeco } from './deco';
+import { createDoor } from './door';
 import { createEnemy } from './enemy';
 import { createGoal } from './goal';
 import { createPlatform } from './platform';
@@ -23,5 +24,6 @@ export const BLOCKS: Partial<Record<BlockType, BlockDef>> = {
   enemy: { spec: BLOCK_SPECS.enemy, create: createEnemy },
   spikes: { spec: BLOCK_SPECS.spikes, create: createSpikes },
   goal: { spec: BLOCK_SPECS.goal, create: createGoal },
+  door: { spec: BLOCK_SPECS.door, create: createDoor },
   deco: { spec: BLOCK_SPECS.deco, create: createDeco },
 };

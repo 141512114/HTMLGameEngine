@@ -99,6 +99,29 @@ describe('handleShortcut', () => {
     expect(ids).not.toContain(second.id);
   });
 
+  it('ignores Backspace and Delete inside the rules panel, but still undoes', () => {
+    const [first] = store.project().levels[0]?.objects ?? [];
+    if (!first) throw new Error('The demo level needs an object');
+    store.select(first.id);
+    const panel = document.createElement('app-rules');
+    const select = document.createElement('select');
+    panel.append(select);
+    document.body.append(panel);
+    const used = ['Backspace', 'Delete'].map((k) => {
+      const event = key(k, { bubbles: true });
+      select.dispatchEvent(event);
+      return handleShortcut(store, event);
+    });
+    expect(used).toEqual([false, false]);
+    expect(store.project().levels[0]?.objects.map((o) => o.id)).toContain(first.id);
+    expect(store.project().levels[0]?.name).toBe('Neu');
+    const undo = key('z', { bubbles: true, ctrlKey: true });
+    select.dispatchEvent(undo);
+    expect(handleShortcut(store, undo)).toBe(true);
+    panel.remove();
+    expect(store.project().levels[0]?.name).not.toBe('Neu');
+  });
+
   it('does not delete the selection on Backspace in a number input', () => {
     const [first] = store.project().levels[0]?.objects ?? [];
     if (!first) throw new Error('The demo level needs an object');

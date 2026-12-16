@@ -39,6 +39,7 @@ export function createPlatform(obj: PlacedObject, world: World): Entity {
     anim: 'idle',
     facing: 1,
     removed: false,
+    hidden: false,
     solid,
     x: solid.x,
     y: solid.y,

@@ -30,6 +30,7 @@ export function createEnemy(obj: PlacedObject, world: World): Entity {
     anim: 'run',
     facing: -1,
     removed: false,
+    hidden: false,
     solid: null,
     x: obj.x + (ts - size) / 2,
     y: obj.y + ts - size,

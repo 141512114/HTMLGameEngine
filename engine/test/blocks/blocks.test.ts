@@ -73,6 +73,70 @@ describe('coin', () => {
   });
 });
 
+describe('door', () => {
+  // corridor: ceiling above the door cell, so the player cannot jump over it
+  const corridor = (hidden: boolean) =>
+    setup([{ id: 'd', type: 'door', tx: 6, ty: FLOOR - 1, props: { hidden } }], {
+      walls: Array.from({ length: 12 }, (_, i) => [i, FLOOR - 2] as [number, number]),
+    });
+  it('door blocks the player', () => {
+    const { world, ts } = corridor(false);
+    run(world, 120, inp(['right']));
+    expect(world.player!.x + world.player!.w).toBeLessThanOrEqual(6 * ts + 0.01);
+    expect(world.player!.x).toBeGreaterThan(3 * ts);
+  });
+  it('hidden door does not block', () => {
+    const { world, ts } = corridor(true);
+    run(world, 120, inp(['right']));
+    expect(world.player!.x).toBeGreaterThan(7 * ts);
+  });
+});
+
+describe('hidden', () => {
+  it('hidden platform does not block', () => {
+    const { world, ts } = setup([
+      {
+        id: 'pf',
+        type: 'platform',
+        tx: 3,
+        ty: FLOOR - 3,
+        props: { width: 3, motion: 'none', hidden: true },
+      },
+    ]);
+    // the player starts above the platform; a visible one would catch it
+    world.player!.y = (FLOOR - 6) * ts;
+    run(world, 40);
+    expect(world.player!.y + world.player!.h).toBeGreaterThan((FLOOR - 3) * ts + ts);
+  });
+  it('hidden coin is not collected', () => {
+    const { world } = setup([
+      { id: 'c', type: 'coin', tx: 3, ty: FLOOR - 1, props: { points: 25, hidden: true } },
+    ]);
+    expect(run(world, 3).filter((e) => e.kind === 'coin')).toHaveLength(0);
+    expect(find(world, 'c')).toBeDefined();
+  });
+  it('hidden enemy does not hurt', () => {
+    const { world } = setup([
+      {
+        id: 'e',
+        type: 'enemy',
+        tx: 3,
+        ty: FLOOR - 1,
+        props: { speed: 1, turnAtEdges: true, hidden: true },
+      },
+    ]);
+    expect(run(world, 10).some((e) => e.kind === 'life-lost')).toBe(false);
+  });
+  it('shows up again when hidden is cleared', () => {
+    const { world } = setup([
+      { id: 'c', type: 'coin', tx: 3, ty: FLOOR - 1, props: { points: 25, hidden: true } },
+    ]);
+    run(world, 2);
+    find(world, 'c')!.hidden = false;
+    expect(run(world, 2).filter((e) => e.kind === 'coin')).toHaveLength(1);
+  });
+});
+
 describe('enemy', () => {
   const enemy = (tx: number, props = {}): Obj => ({
     id: 'e',
