@@ -39,8 +39,17 @@ export function dataUrlFor(name: string, data: Uint8Array): string {
   return `data:${mime};base64,${btoa(binary)}`;
 }
 
+/** The project without own pictures that no object, tile or background uses. */
+function withoutUnusedImages(project: ProjectFile): ProjectFile {
+  const used = new Set<string | null | undefined>(
+    project.levels.flatMap((l) => [...l.objects.map((o) => o.asset), ...l.tiles, l.background]),
+  );
+  return { ...project, assets: project.assets.filter((a) => a.kind !== 'image' || used.has(a.id)) };
+}
+
 /** The game as a ZIP with one standalone `index.html`. Rejects without a result when anything fails. */
-export async function exportGame(project: ProjectFile, source: ExportSource): Promise<Blob> {
+export async function exportGame(full: ProjectFile, source: ExportSource): Promise<Blob> {
+  const project = withoutUnusedImages(full);
   const names = usedFiles(project);
   const [runtimeJs, ...contents] = await Promise.all([
     source.text(RUNTIME_PATH),

@@ -106,13 +106,29 @@ describe('exportGame', () => {
       frameHeight: 1,
       animations: {},
     };
+    const unused = { ...own, id: 'unused', name: 'Weg', dataUrl: dataUrl.replace('AAAA', 'BBBB') };
+    const [first, ...rest] = demo.levels;
+    const used = {
+      ...demo,
+      assets: [...demo.assets, own, unused],
+      levels: [
+        {
+          ...first!,
+          objects: first!.objects.map((o, i) => (i === 0 ? { ...o, asset: 'mine' } : o)),
+        },
+        ...rest,
+      ],
+    };
     const src = source();
-    const text = await html(await exportGame({ ...demo, assets: [...demo.assets, own] }, src));
+    const text = await html(await exportGame(used, src));
+    // Pictures nobody uses stay out of the game.
+    expect(text).not.toContain(unused.dataUrl);
     expect(src.asked.filter((p) => p.includes('mine') || p.includes('Eigen'))).toEqual([]);
     expect(text.split(dataUrl).length - 1).toBe(1);
     const doc = new DOMParser().parseFromString(text, 'text/html');
     const data = JSON.parse(doc.getElementById('game-data')?.textContent ?? '{}') as typeof demo;
     expect(data.assets.find((a) => a.id === 'mine')).toEqual(own);
+    expect(data.assets.find((a) => a.id === 'unused')).toBeUndefined();
   });
 
   it('fails with a message and no ZIP when a file cannot be loaded', async () => {
