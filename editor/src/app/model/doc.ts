@@ -66,6 +66,12 @@ function mapObject(
   return withLevel(p, level, (l) => ({ ...l, objects }));
 }
 
+function ruleObjectIds(level: Level): string[] {
+  return level.rules.flatMap((r) =>
+    [r.when, r.then].flatMap((x) => ('object' in x && x.object !== null ? [x.object] : [])),
+  );
+}
+
 export function placeObject(
   p: ProjectFile,
   level: number,
@@ -77,7 +83,8 @@ export function placeObject(
   const ts = p.settings.tileSize;
   const id = uniqueId(
     'obj',
-    p.levels.flatMap((l) => l.objects.map((o) => o.id)),
+    // Ids that rules still point at stay taken, so a deleted object's id never retargets a rule.
+    p.levels.flatMap((l) => [...l.objects.map((o) => o.id), ...ruleObjectIds(l)]),
   );
   const props: Record<string, PropValue> = Object.fromEntries(
     BLOCK_SPECS[type].props.map((s) => [s.key, s.default]),
