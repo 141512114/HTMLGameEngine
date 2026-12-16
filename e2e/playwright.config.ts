@@ -14,10 +14,11 @@ export default defineConfig({
   // Locally an already running server is reused, so stop dev servers of other branches first.
   webServer: [
     {
-      // Not `npm run dev -w engine`: its --open would launch a browser.
-      command: 'npx vite dev --port 5173 --strictPort',
+      // Not `npm run dev -w engine`: its --open would launch a browser. Not Vite's default 5173
+      // either: a dev server of another project there would be reused and tested instead.
+      command: 'npx vite dev --port 5199 --strictPort',
       cwd: '../engine',
-      url: 'http://localhost:5173/dev/index.html',
+      url: 'http://localhost:5199/dev/index.html',
       reuseExistingServer: !process.env['CI'],
     },
     {
