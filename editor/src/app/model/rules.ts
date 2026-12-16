@@ -107,6 +107,7 @@ export function ruleProblem(level: Level, rule: Rule): TextKey | null {
     (target !== null && !objectChoices(level, 'target').some((c) => c.id === target))
   )
     return 'rules.objectGone';
+  if (rule.then.kind === 'show-text' && rule.then.text.trim() === '') return 'rules.enterText';
   if (
     rule.when.kind === 'all-coins' &&
     !level.objects.some((o) => o.type === 'coin' && o.props['hidden'] !== true)

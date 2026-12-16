@@ -165,6 +165,7 @@ export const de = {
   'sound.goal': 'Ziel',
   'rules.pickObject': 'Wähle ein Objekt.',
   'rules.objectGone': 'Das Objekt gibt es nicht mehr.',
+  'rules.enterText': 'Schreib einen Text.',
   'rules.noCoins': 'In diesem Level gibt es keine sichtbaren Münzen.',
 } as const;
 

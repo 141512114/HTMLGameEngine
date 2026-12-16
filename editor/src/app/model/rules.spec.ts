@@ -158,13 +158,16 @@ describe('rules model', () => {
     expect(ruleProblem(hidden, rule)).toBe('rules.noCoins');
   });
 
-  it('ruleProblem: empty text is fine', () => {
-    const rule: Rule = {
+  it('ruleProblem: an empty or blank text asks for a text', () => {
+    const level = lvl(createEmptyProject('t'));
+    const withText = (text: string): Rule => ({
       id: 'r',
       when: { kind: 'level-start' },
-      then: { kind: 'show-text', text: '' },
-    };
-    expect(ruleProblem(lvl(createEmptyProject('t')), rule)).toBeNull();
+      then: { kind: 'show-text', text },
+    });
+    expect(ruleProblem(level, withText(''))).toBe('rules.enterText');
+    expect(ruleProblem(level, withText('   '))).toBe('rules.enterText');
+    expect(ruleProblem(level, withText('Hallo'))).toBeNull();
   });
 
   it('deleting and restoring an object clears objectGone', () => {
