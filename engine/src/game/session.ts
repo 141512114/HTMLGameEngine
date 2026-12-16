@@ -60,7 +60,7 @@ export class GameSession {
       if (ev.kind === 'coin') this._score += ev.points;
       else if (ev.kind === 'sound') sounds.push(ev.name);
       else if (ev.kind === 'life-lost') lost = true;
-      else complete = true;
+      else if (ev.kind === 'level-complete') complete = true;
     }
     if (lost) {
       this._lives -= 1;
