@@ -99,6 +99,14 @@ export function ruleProblem(level: Level, rule: Rule): TextKey | null {
   const refs = [rule.when, rule.then].flatMap((x) => ('object' in x ? [x.object] : []));
   if (refs.some((r) => r === null)) return 'rules.pickObject';
   if (refs.some((r) => !level.objects.some((o) => o.id === r))) return 'rules.objectGone';
+  // An object that exists but does not fit (hand-made file) is as good as gone.
+  const touch = rule.when.kind === 'touch' ? rule.when.object : null;
+  const target = rule.then.kind === 'hide' || rule.then.kind === 'show' ? rule.then.object : null;
+  if (
+    (touch !== null && !objectChoices(level, 'touch').some((c) => c.id === touch)) ||
+    (target !== null && !objectChoices(level, 'target').some((c) => c.id === target))
+  )
+    return 'rules.objectGone';
   if (
     rule.when.kind === 'all-coins' &&
     !level.objects.some((o) => o.type === 'coin' && o.props['hidden'] !== true)

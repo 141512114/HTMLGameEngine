@@ -15,7 +15,6 @@ import {
   addRule,
   deleteRule,
   objectChoices,
-  objectName,
   ruleProblem,
   updateRule,
   withThenKind,
@@ -165,7 +164,7 @@ const SOUNDS: SoundName[] = ['jump', 'coin', 'hit', 'stomp', 'goal'];
         [attr.aria-label]="'rules.object' | t"
         (change)="setObject(rule, field, $event)"
       >
-        <option value="" disabled [selected]="!known(id)">{{ 'rules.object' | t }}</option>
+        <option value="" disabled [selected]="!known(id, purpose)">{{ 'rules.object' | t }}</option>
         @for (c of choices(purpose); track c.id) {
           <option [value]="c.id" [selected]="id === c.id">{{ c.name }}</option>
         }
@@ -246,8 +245,8 @@ export class Rules {
   protected choices(purpose: 'touch' | 'target') {
     return objectChoices(this.level(), purpose);
   }
-  protected known(id: string | null): boolean {
-    return id !== null && objectName(this.level(), id) !== null;
+  protected known(id: string | null, purpose: 'touch' | 'target'): boolean {
+    return id !== null && this.choices(purpose).some((c) => c.id === id);
   }
 
   protected add(): void {
