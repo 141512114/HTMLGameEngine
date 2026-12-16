@@ -87,22 +87,36 @@ describe('handleShortcut', () => {
     expect(store.canUndo()).toBe(false);
   });
 
-  it('still deletes while a range slider has focus', () => {
-    const [first] = store.project().levels[0]?.objects ?? [];
-    if (!first) throw new Error('The demo level needs an object');
+  it('still deletes while a range slider or select has focus', () => {
+    const [first, second] = store.project().levels[0]?.objects ?? [];
+    if (!first || !second) throw new Error('The demo level needs two objects');
     store.select(first.id);
     expect(focusedKey(input('range'), 'Delete')).toBe(true);
-    expect(store.project().levels[0]?.objects.map((o) => o.id)).not.toContain(first.id);
+    store.select(second.id);
+    expect(focusedKey(document.createElement('select'), 'Delete')).toBe(true);
+    const ids = store.project().levels[0]?.objects.map((o) => o.id);
+    expect(ids).not.toContain(first.id);
+    expect(ids).not.toContain(second.id);
   });
 
-  it('ignores Backspace, Delete and undo while a select has focus', () => {
+  it('ignores Backspace, Delete and undo inside the rules panel', () => {
     const [first] = store.project().levels[0]?.objects ?? [];
     if (!first) throw new Error('The demo level needs an object');
     store.select(first.id);
+    const panel = document.createElement('app-rules');
     const select = document.createElement('select');
-    expect(focusedKey(select, 'Backspace')).toBe(false);
-    expect(focusedKey(select, 'Delete')).toBe(false);
-    expect(focusedKey(select, 'z', { ctrlKey: true })).toBe(false);
+    panel.append(select);
+    document.body.append(panel);
+    const used = [
+      key('Backspace', { bubbles: true }),
+      key('Delete', { bubbles: true }),
+      key('z', { bubbles: true, ctrlKey: true }),
+    ].map((event) => {
+      select.dispatchEvent(event);
+      return handleShortcut(store, event);
+    });
+    panel.remove();
+    expect(used).toEqual([false, false, false]);
     expect(store.project().levels[0]?.objects.map((o) => o.id)).toContain(first.id);
   });
 

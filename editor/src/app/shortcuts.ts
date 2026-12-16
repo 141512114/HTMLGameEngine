@@ -3,13 +3,12 @@ import type { Store } from './store';
 
 const TEXT_INPUT_TYPES = new Set(['text', 'number', 'search', 'email', 'url', 'password', 'tel']);
 
-/** Fields that use the keys themselves: text fields and selects. Switches, sliders and radios keep the shortcuts alive. */
+/** Only fields where the user types; switches, sliders, radios and selects keep the shortcuts alive. */
 function isTextInput(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return (
     target.isContentEditable ||
     target instanceof HTMLTextAreaElement ||
-    target instanceof HTMLSelectElement ||
     (target instanceof HTMLInputElement && TEXT_INPUT_TYPES.has(target.type))
   );
 }
@@ -20,6 +19,8 @@ function isTextInput(target: EventTarget | null): boolean {
  */
 export function handleShortcut(store: Store, event: KeyboardEvent): boolean {
   if (store.playing() || isTextInput(event.target)) return false;
+  // In the rules panel Delete and Undo have nothing to do with the stage selection.
+  if (event.target instanceof Element && event.target.closest('app-rules')) return false;
   if (document.querySelector('dialog[open]')) return false;
 
   const mod = event.ctrlKey || event.metaKey;
