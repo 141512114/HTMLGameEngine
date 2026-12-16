@@ -84,6 +84,7 @@ export const BLOCK_SPECS: Record<BlockType, BlockSpec> = {
   },
   spikes: { type: 'spikes', label: 'block.spikes', defaultAsset: 'spikes', props: [hidden] },
   goal: { type: 'goal', label: 'block.goal', defaultAsset: 'flag', props: [hidden] },
+  door: { type: 'door', label: 'block.door', defaultAsset: 'door', props: [hidden] },
   deco: {
     type: 'deco',
     label: 'block.deco',

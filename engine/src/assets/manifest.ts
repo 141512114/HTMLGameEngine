@@ -12,7 +12,16 @@ export interface BuiltinAsset {
   /** The art looks to the left; Kenney characters do. Default: right. */
   facesLeft?: boolean;
   category:
-    'tile' | 'player' | 'enemy' | 'coin' | 'spikes' | 'goal' | 'platform' | 'deco' | 'background';
+    | 'tile'
+    | 'player'
+    | 'enemy'
+    | 'coin'
+    | 'spikes'
+    | 'goal'
+    | 'platform'
+    | 'door'
+    | 'deco'
+    | 'background';
 }
 
 // Kenney "Pixel Platformer" (CC0). Packed sheets without spacing; frame = row * columns + column.
@@ -50,6 +59,7 @@ export const BUILTIN_ASSETS: Record<string, BuiltinAsset> = {
   spikes: { sheet: 'tiles', category: 'spikes', animations: still(68) },
   flag: { sheet: 'tiles', category: 'goal', animations: { idle: { frames: [111, 112], fps: 3 } } },
   platform: { sheet: 'tiles', category: 'platform', animations: still(49) },
+  door: { sheet: 'tiles', category: 'door', animations: still(130) },
   bush: { sheet: 'tiles', category: 'deco', animations: still(124) },
   'bg-sky': { sheet: 'backgrounds', category: 'background', animations: still(0) },
 };

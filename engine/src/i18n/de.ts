@@ -115,6 +115,7 @@ export const de = {
   'block.enemy': 'Gegner',
   'block.spikes': 'Stacheln',
   'block.goal': 'Ziel',
+  'block.door': 'Tür',
   'block.deco': 'Dekoration',
   'prop.speed': 'Tempo',
   'prop.jumpHeight': 'Sprunghöhe',

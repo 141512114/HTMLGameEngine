@@ -1,7 +1,7 @@
 export const FORMAT_VERSION = 2;
 export type SoundName = 'jump' | 'coin' | 'hit' | 'stomp' | 'goal';
 export type BlockType =
-  'player' | 'ground' | 'platform' | 'coin' | 'enemy' | 'spikes' | 'goal' | 'deco';
+  'player' | 'ground' | 'platform' | 'coin' | 'enemy' | 'spikes' | 'goal' | 'deco' | 'door';
 export type Level3 = 1 | 2 | 3; // low / medium / high
 export type PropValue = number | boolean | string;
 export interface KeyBindings {

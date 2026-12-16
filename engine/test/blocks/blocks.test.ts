@@ -73,6 +73,25 @@ describe('coin', () => {
   });
 });
 
+describe('door', () => {
+  // corridor: ceiling above the door cell, so the player cannot jump over it
+  const corridor = (hidden: boolean) =>
+    setup([{ id: 'd', type: 'door', tx: 6, ty: FLOOR - 1, props: { hidden } }], {
+      walls: Array.from({ length: 12 }, (_, i) => [i, FLOOR - 2] as [number, number]),
+    });
+  it('door blocks the player', () => {
+    const { world, ts } = corridor(false);
+    run(world, 120, inp(['right']));
+    expect(world.player!.x + world.player!.w).toBeLessThanOrEqual(6 * ts + 0.01);
+    expect(world.player!.x).toBeGreaterThan(3 * ts);
+  });
+  it('hidden door does not block', () => {
+    const { world, ts } = corridor(true);
+    run(world, 120, inp(['right']));
+    expect(world.player!.x).toBeGreaterThan(7 * ts);
+  });
+});
+
 describe('hidden', () => {
   it('hidden platform does not block', () => {
     const { world, ts } = setup([
