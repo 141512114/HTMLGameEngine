@@ -60,8 +60,11 @@ export class GameSession {
   step(input: InputState): SoundName[] {
     if (this._screen === 'no-player') return [];
     if (this._screen === 'game-over' || this._screen === 'won') {
+      // Sounds of a run that ended at level start still play once.
+      const sounds = this.pending;
+      this.pending = [];
       if (input.pressed.has('jump')) this.restart();
-      return [];
+      return sounds;
     }
     if (this.textLeft > 0) this.textLeft -= 1;
     const sounds = this.pending;

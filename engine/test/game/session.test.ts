@@ -332,5 +332,19 @@ describe('GameSession', () => {
       );
       expect(s.screen).toBe('won');
     });
+
+    it('plays the sounds of a run that ended at level start', () => {
+      const s = new GameSession(
+        project(
+          withRules(
+            level('a', (ts) => [player(ts)]),
+            [rule('r', onStart, { kind: 'complete-level' })],
+          ),
+        ),
+      );
+      expect(s.screen).toBe('won');
+      expect(s.step(idle)).toEqual(['goal']);
+      expect(s.step(idle)).toEqual([]);
+    });
   });
 });
