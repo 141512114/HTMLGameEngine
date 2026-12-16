@@ -1,5 +1,5 @@
 import { createEmptyProject, type ProjectFile, type Rule } from '@hge/engine';
-import { deleteObject, placeObject } from './doc';
+import { deleteObject, placeObject, withLevel } from './doc';
 import {
   addRule,
   deleteRule,
@@ -177,5 +177,42 @@ describe('rules model', () => {
     const deleted = deleteObject(p, 0, ids[0]!);
     expect(ruleProblem(lvl(deleted), rule)).toBe('rules.objectGone');
     expect(ruleProblem(lvl(p), rule)).toBeNull();
+  });
+
+  it('never reuses the id of a deleted object that a rule still references', () => {
+    const { p, ids } = withObjects(['door']);
+    const rule: Rule = {
+      id: 'r',
+      when: { kind: 'level-start' },
+      then: { kind: 'hide', object: ids[0]! },
+    };
+    const deleted = deleteObject(
+      withLevel(p, 0, (l) => ({ ...l, rules: [rule] })),
+      0,
+      ids[0]!,
+    );
+    for (const type of ['door', 'player'] as const) {
+      const placed = placeObject(deleted, 0, type, 0, 0);
+      expect(placed.id).not.toBe(ids[0]);
+      expect(ruleProblem(lvl(placed.project), rule)).toBe('rules.objectGone');
+    }
+  });
+
+  it('ruleProblem: an object of the wrong purpose counts as gone', () => {
+    const { p, ids } = withObjects(['platform', 'player', 'coin']);
+    const touch = (object: string): Rule => ({
+      id: 'r',
+      when: { kind: 'touch', object },
+      then: { kind: 'add-life' },
+    });
+    const hide = (object: string): Rule => ({
+      id: 'r',
+      when: { kind: 'level-start' },
+      then: { kind: 'hide', object },
+    });
+    expect(ruleProblem(lvl(p), touch(ids[0]!))).toBe('rules.objectGone');
+    expect(ruleProblem(lvl(p), hide(ids[1]!))).toBe('rules.objectGone');
+    expect(ruleProblem(lvl(p), touch(ids[2]!))).toBeNull();
+    expect(ruleProblem(lvl(p), hide(ids[0]!))).toBeNull();
   });
 });

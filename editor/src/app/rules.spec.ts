@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { placeObject } from './model/doc';
 import { Rules } from './rules';
 import { Store } from './store';
 
@@ -110,5 +111,31 @@ describe('Rules', () => {
     expect(row.classList).toContain('rule--problem');
     const hint = el.querySelector('#' + row.getAttribute('aria-describedby'));
     expect(hint?.textContent).toContain('Wähle ein Objekt.');
+  });
+
+  it('shows the placeholder for an object that does not fit the purpose', async () => {
+    const { store, fixture, q } = setup();
+    const placed = placeObject(store.project(), store.levelIndex(), 'platform', 0, 0);
+    store.change(() => ({
+      ...placed.project,
+      levels: placed.project.levels.map((l, i) =>
+        i === store.levelIndex()
+          ? {
+              ...l,
+              rules: [
+                {
+                  id: 'rule-1',
+                  when: { kind: 'touch' as const, object: placed.id },
+                  then: { kind: 'add-life' as const },
+                },
+              ],
+            }
+          : l,
+      ),
+    }));
+    await fixture.whenStable();
+    const select = q<HTMLSelectElement>('[data-field="when-object"]')!;
+    expect(select.selectedOptions[0]?.disabled).toBe(true);
+    expect(q('.rule')!.classList).toContain('rule--problem');
   });
 });
