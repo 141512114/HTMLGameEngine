@@ -18,10 +18,14 @@ const player = (x = 3): PlacedObject =>
 const coin = (id: string, x: number, hidden = false): PlacedObject =>
   obj(id, 'coin', x, { points: 10, ...(hidden ? { hidden: true } : {}) });
 
-function world(objects: PlacedObject[], rules: Rule[], floor = true): World {
+function world(
+  objects: PlacedObject[],
+  rules: Rule[],
+  otherLevelObjects: PlacedObject[] = [],
+): World {
   const p = createEmptyProject('t');
   const tiles: (string | null)[] = new Array<string | null>(W * H).fill(null);
-  if (floor) for (let x = 0; x < W; x++) tiles[FLOOR_ROW * W + x] = 'g';
+  for (let x = 0; x < W; x++) tiles[FLOOR_ROW * W + x] = 'g';
   p.levels = [
     {
       id: 'l',
@@ -35,6 +39,7 @@ function world(objects: PlacedObject[], rules: Rule[], floor = true): World {
       rules,
     },
   ];
+  p.levels.push({ ...p.levels[0]!, id: 'm', objects: otherLevelObjects, rules: [] });
   return new World(p, 0);
 }
 const rule = (id: string, when: Rule['when'], then: Rule['then']): Rule => ({ id, when, then });
@@ -164,12 +169,14 @@ describe('World rules', () => {
       [player(3), obj('g', 'goal', 3)],
       [rule('a', { kind: 'touch', object: 'g' }, { kind: 'complete-level' })],
     );
-    expect(count(step(w), 'level-complete')).toBe(1);
+    const ev = step(w);
+    expect(count(ev, 'level-complete')).toBe(1);
+    expect(ev.filter((e) => e.kind === 'sound' && e.name === 'goal')).toHaveLength(1);
   });
 
   it('no rules after death', () => {
     const w = world(
-      [player(3), obj('s', 'spikes', 3), obj('deco', 'deco', 3)],
+      [player(3), obj('deco', 'deco', 3), obj('s', 'spikes', 3)],
       [rule('t', { kind: 'touch', object: 'deco' }, { kind: 'add-points', amount: 5 })],
     );
     const ev = step(w);
@@ -198,7 +205,10 @@ describe('World rules', () => {
         rule('c', { kind: 'touch', object: 'deco' }, { kind: 'hide', object: null }),
         rule('d', { kind: 'touch', object: 'deco' }, { kind: 'hide', object: 'obj-99' }),
         rule('e', { kind: 'level-start' }, { kind: 'show', object: null }),
+        rule('f', { kind: 'touch', object: 'far' }, { kind: 'add-life' }),
+        rule('g', { kind: 'touch', object: 'deco' }, { kind: 'hide', object: 'far' }),
       ],
+      [obj('far', 'deco', 20)],
     );
     expect(w.start()).toEqual([]);
     expect(stepUntil(w, () => false, 5).flat()).toEqual([]);

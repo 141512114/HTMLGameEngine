@@ -158,9 +158,10 @@ export class World {
           this.emit({ kind: 'sound', name: then.sound });
           break;
         case 'complete-level':
-          if (!this.events.some((e) => e.kind === 'level-complete'))
+          if (!this.events.some((e) => e.kind === 'level-complete')) {
             this.emit({ kind: 'level-complete' });
-          this.emit({ kind: 'sound', name: 'goal' });
+            this.emit({ kind: 'sound', name: 'goal' });
+          }
           return;
       }
     }
