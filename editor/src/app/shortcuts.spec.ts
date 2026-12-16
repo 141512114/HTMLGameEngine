@@ -87,16 +87,23 @@ describe('handleShortcut', () => {
     expect(store.canUndo()).toBe(false);
   });
 
-  it('still deletes while a range slider or select has focus', () => {
-    const [first, second] = store.project().levels[0]?.objects ?? [];
-    if (!first || !second) throw new Error('The demo level needs two objects');
+  it('still deletes while a range slider has focus', () => {
+    const [first] = store.project().levels[0]?.objects ?? [];
+    if (!first) throw new Error('The demo level needs an object');
     store.select(first.id);
     expect(focusedKey(input('range'), 'Delete')).toBe(true);
-    store.select(second.id);
-    expect(focusedKey(document.createElement('select'), 'Delete')).toBe(true);
-    const ids = store.project().levels[0]?.objects.map((o) => o.id);
-    expect(ids).not.toContain(first.id);
-    expect(ids).not.toContain(second.id);
+    expect(store.project().levels[0]?.objects.map((o) => o.id)).not.toContain(first.id);
+  });
+
+  it('ignores Backspace, Delete and undo while a select has focus', () => {
+    const [first] = store.project().levels[0]?.objects ?? [];
+    if (!first) throw new Error('The demo level needs an object');
+    store.select(first.id);
+    const select = document.createElement('select');
+    expect(focusedKey(select, 'Backspace')).toBe(false);
+    expect(focusedKey(select, 'Delete')).toBe(false);
+    expect(focusedKey(select, 'z', { ctrlKey: true })).toBe(false);
+    expect(store.project().levels[0]?.objects.map((o) => o.id)).toContain(first.id);
   });
 
   it('does not delete the selection on Backspace in a number input', () => {
