@@ -75,6 +75,10 @@ function posInt(v: unknown): number {
 function arr(v: unknown): unknown[] {
   return Array.isArray(v) ? v : invalid();
 }
+/** Rejects a list that holds the same id twice. */
+function unique(ids: string[]): void {
+  if (new Set(ids).size !== ids.length) invalid();
+}
 function clamp(n: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, n));
 }
@@ -142,7 +146,8 @@ function loadAsset(v: unknown): AssetRef {
       id,
       kind: 'image',
       name: str(v.name),
-      dataUrl: str(v.dataUrl),
+      // Only inline pictures: a web address would make every player's browser call that server.
+      dataUrl: /^data:image\//.test(str(v.dataUrl)) ? str(v.dataUrl) : invalid(),
       frameWidth: posInt(v.frameWidth),
       frameHeight: posInt(v.frameHeight),
       animations,
@@ -285,9 +290,12 @@ export function loadProject(raw: unknown, migrations: Migrations = MIGRATIONS): 
   const p = migrate(raw, migrations);
   if (!isObj(p) || !isObj(p.meta)) return invalid();
   const assets = arr(p.assets).map(loadAsset);
+  unique(assets.map((a) => a.id));
   const assetIds = new Set(assets.map((a) => a.id));
-  if (assetIds.size !== assets.length) invalid();
   const levels = arr(p.levels).map((l) => loadLevel(l, assetIds));
+  // Ids are unique in the whole project: the editor selects, moves and deletes by id, rules point at it.
+  unique(levels.map((l) => l.id));
+  unique(levels.flatMap((l) => l.objects.map((o) => o.id)));
   for (const ref of defaultAssets()) if (!assetIds.has(ref.id)) assets.push(ref);
   if (levels.length === 0) invalid();
   return {

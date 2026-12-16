@@ -20,6 +20,17 @@ describe('LevelBar', () => {
     await fixture.whenStable();
   });
 
+  it('marks a level without a player, since the game stops there', async () => {
+    expect(tab(0).querySelector('.warn')).toBeNull();
+    expect(tab(0).getAttribute('aria-label')).toBeNull();
+    button('Neues Level').click();
+    await fixture.whenStable();
+    const added = tab(names().length - 1);
+    expect(added.querySelector('.warn')).not.toBeNull();
+    expect(added.getAttribute('aria-label')).toContain('In diesem Level fehlt ein Spieler.');
+    expect(added.title).toContain('In diesem Level fehlt ein Spieler.');
+  });
+
   it('selects a level by click', async () => {
     tab(1).click();
     await fixture.whenStable();

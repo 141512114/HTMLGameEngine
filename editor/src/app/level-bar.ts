@@ -1,5 +1,5 @@
 import { Component, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { t } from '@hge/engine';
+import { t, type Level } from '@hge/engine';
 import { TextPipe } from './i18n';
 import { addLevel, canDeleteLevel, deleteLevel, moveLevel, renameLevel } from './model/doc';
 import { Store } from './store';
@@ -26,6 +26,17 @@ export class LevelBar {
       input?.focus();
       input?.select();
     });
+  }
+
+  protected readonly noPlayer = t('game.noPlayer');
+  private readonly renameHint = t('editor.levelRename');
+
+  /** The game stops at a level without a player, so its tab says so. */
+  protected hasPlayer(level: Level): boolean {
+    return level.objects.some((o) => o.type === 'player');
+  }
+  protected tabTitle(level: Level): string {
+    return this.hasPlayer(level) ? this.renameHint : `${this.noPlayer} ${this.renameHint}`;
   }
 
   protected canDelete(): boolean {

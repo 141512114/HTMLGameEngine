@@ -35,7 +35,7 @@ function colourCount(canvas: Locator): Promise<number> {
 
 test('engine demo draws the level', async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto('http://localhost:5173/dev/index.html');
+  await page.goto('http://localhost:5199/dev/index.html');
   // Tiles and sprites give many colours; an empty or cleared canvas gives one.
   await expect.poll(() => colourCount(page.locator('#game'))).toBeGreaterThan(10);
   expect(errors).toEqual([]);
