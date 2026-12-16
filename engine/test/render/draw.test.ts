@@ -88,8 +88,10 @@ describe('session text', () => {
     expect(rects.some((q) => q[2] === 11 * 6 + 8)).toBe(true);
   });
 
-  it('keeps a 60 character text within 360 px of text width', () => {
-    const { rects } = draw(textSession('ä'.repeat(60)));
-    expect(Math.max(...rects.map((q) => q[2]!).filter((w) => w < 400))).toBeLessThanOrEqual(368);
+  it('keeps a 60 character text box within the screen width', () => {
+    const s = textSession('ä'.repeat(60));
+    const box = draw(s).rects.find((q) => q[1] === 36)!;
+    expect(box[2]).toBe(60 * 6 + 8);
+    expect(box[2]).toBeLessThanOrEqual(s.world.settings.width);
   });
 });

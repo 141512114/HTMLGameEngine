@@ -300,6 +300,22 @@ describe('GameSession', () => {
       expect(s.step(idle)).toEqual([]);
     });
 
+    it('restart drops sounds left over from the ended run', () => {
+      const s = new GameSession(
+        project(
+          level('a', (ts) => [player(ts), goal(ts, 3)]),
+          withRules(
+            level('b', (ts) => [player(ts)]),
+            [rule('r', onStart, { kind: 'complete-level' })],
+          ),
+        ),
+      );
+      s.step(idle); // a -> b, b completes at start -> won
+      expect(s.screen).toBe('won');
+      s.step(inp([], ['jump'])); // restart
+      expect(s.step(idle)).toEqual(['goal']); // only a's goal, not the old pending one
+    });
+
     it('complete-level at start advances and ends in won', () => {
       const done = rule('r', onStart, { kind: 'complete-level' });
       const s = new GameSession(

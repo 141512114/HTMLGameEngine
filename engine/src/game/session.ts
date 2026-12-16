@@ -129,6 +129,7 @@ export class GameSession {
     this.levelStartScore = 0;
     this._lives = this.fullLives();
     this.lifeRules.clear();
+    this.pending = []; // stale sounds of the ended run
     this.loadLevel(this.startLevel);
   }
 
