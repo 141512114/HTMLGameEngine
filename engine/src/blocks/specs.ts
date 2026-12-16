@@ -18,6 +18,7 @@ export interface BlockSpec {
   props: PropSpec[];
 }
 
+const hidden: PropSpec = { key: 'hidden', label: 'prop.hidden', kind: 'bool', default: false };
 const speed: PropSpec = { key: 'speed', label: 'prop.speed', kind: 'level3', default: 2 };
 
 export const BLOCK_SPECS: Record<BlockType, BlockSpec> = {
@@ -59,22 +60,30 @@ export const BLOCK_SPECS: Record<BlockType, BlockSpec> = {
         max: 20,
       },
       speed,
+      hidden,
     ],
   },
   coin: {
     type: 'coin',
     label: 'block.coin',
     defaultAsset: 'coin',
-    props: [{ key: 'points', label: 'prop.points', kind: 'int', default: 10, min: 1, max: 100 }],
+    props: [
+      { key: 'points', label: 'prop.points', kind: 'int', default: 10, min: 1, max: 100 },
+      hidden,
+    ],
   },
   enemy: {
     type: 'enemy',
     label: 'block.enemy',
     defaultAsset: 'enemy-slime',
-    props: [speed, { key: 'turnAtEdges', label: 'prop.turnAtEdges', kind: 'bool', default: true }],
+    props: [
+      speed,
+      { key: 'turnAtEdges', label: 'prop.turnAtEdges', kind: 'bool', default: true },
+      hidden,
+    ],
   },
-  spikes: { type: 'spikes', label: 'block.spikes', defaultAsset: 'spikes', props: [] },
-  goal: { type: 'goal', label: 'block.goal', defaultAsset: 'flag', props: [] },
+  spikes: { type: 'spikes', label: 'block.spikes', defaultAsset: 'spikes', props: [hidden] },
+  goal: { type: 'goal', label: 'block.goal', defaultAsset: 'flag', props: [hidden] },
   deco: {
     type: 'deco',
     label: 'block.deco',
@@ -90,6 +99,7 @@ export const BLOCK_SPECS: Record<BlockType, BlockSpec> = {
           { value: 'front', label: 'layer.front' },
         ],
       },
+      hidden,
     ],
   },
 };

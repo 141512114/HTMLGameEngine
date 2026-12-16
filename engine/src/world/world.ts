@@ -1,11 +1,11 @@
 import { BLOCKS } from '../blocks/registry';
 import { emptyInput, type InputState } from '../core/input';
-import type { Level, ProjectFile, Settings } from '../format/types';
+import type { Level, ProjectFile, Settings, SoundName } from '../format/types';
 import type { Solid } from './collide';
 import type { Entity } from './entity';
 import { Tilemap } from './tilemap';
 
-export type SoundName = 'jump' | 'coin' | 'hit' | 'stomp' | 'goal';
+export type { SoundName };
 export type GameEvent =
   | { kind: 'coin'; points: number }
   | { kind: 'life-lost' }

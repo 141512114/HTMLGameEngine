@@ -126,6 +126,7 @@ export const de = {
   'prop.points': 'Punkte',
   'prop.turnAtEdges': 'Dreht an Kanten um',
   'prop.layer': 'Ebene',
+  'prop.hidden': 'Am Anfang versteckt',
   'level3.1': 'niedrig',
   'level3.2': 'mittel',
   'level3.3': 'hoch',

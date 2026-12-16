@@ -25,6 +25,7 @@ function level(
       objects: objects(ts),
       background: null,
       music: null,
+      rules: [],
     };
   };
 }

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { FORMAT_VERSION } from '../../src/format/types';
+import { FORMAT_VERSION, type PlacedObject } from '../../src/format/types';
 import {
   DEFAULT_TILE_SIZE,
   ProjectError,
   createEmptyProject,
   loadProject,
   clampProp,
+  clampRule,
+  MIGRATIONS,
 } from '../../src/format/load';
 import { BLOCK_SPECS } from '../../src/blocks/specs';
 import { createDemoProject } from '../../examples/demo';
@@ -58,7 +60,11 @@ describe('loadProject', () => {
   it('fills missing props with defaults', () => {
     const raw = demo();
     raw.levels[0].objects = [{ id: 'e1', type: 'enemy', x: 1, y: 1, props: {} }];
-    expect(loadProject(raw).levels[0]!.objects[0]!.props).toEqual({ speed: 2, turnAtEdges: true });
+    expect(loadProject(raw).levels[0]!.objects[0]!.props).toEqual({
+      speed: 2,
+      turnAtEdges: true,
+      hidden: false,
+    });
   });
 
   it('drops unknown props and unknown extra fields', () => {
@@ -69,7 +75,7 @@ describe('loadProject', () => {
     ];
     const p = loadProject(raw) as any;
     expect(p.extra).toBeUndefined();
-    expect(p.levels[0].objects[0].props).toEqual({ points: 5 });
+    expect(p.levels[0].objects[0].props).toEqual({ points: 5, hidden: false });
     expect(p.levels[0].objects[0].junk).toBeUndefined();
   });
 
@@ -135,10 +141,11 @@ describe('migrations', () => {
     const raw = demo();
     raw.formatVersion = 0;
     const migrated = loadProject(raw, {
+      ...MIGRATIONS,
       0: (p) => ({ ...p, meta: { ...p.meta, title: 'migrated' } }),
     });
     expect(migrated.meta.title).toBe('migrated');
-    expect(migrated.formatVersion).toBe(1);
+    expect(migrated.formatVersion).toBe(FORMAT_VERSION);
   });
   it('rejects a version without migration path', () => {
     const raw = demo();
@@ -195,5 +202,75 @@ describe('image facing and clampProp', () => {
   it('clamps a single prop like the loader', () => {
     expect(clampProp('player', 'lives', 99)).toBe(9);
     expect(clampProp('player', 'lives', 'x')).toBe(3);
+  });
+});
+
+describe('format version 2: rules', () => {
+  const coinObj = { id: 'c1', type: 'coin', x: 0, y: 0, props: {} } as PlacedObject;
+
+  it('migrates a version-1 file', () => {
+    const raw = demo();
+    raw.formatVersion = 1;
+    for (const l of raw.levels) {
+      delete l.rules;
+      for (const o of l.objects) delete o.props.hidden;
+    }
+    const p = loadProject(raw);
+    expect(p.formatVersion).toBe(2);
+    expect(p.levels[0]!.rules).toEqual([]);
+    const coins = p.levels[0]!.objects.filter((o) => o.type === 'coin');
+    expect(coins.length).toBeGreaterThan(0);
+    expect(coins.every((o) => o.props.hidden === false)).toBe(true);
+  });
+
+  it('version-2 file without rules loads with empty rules', () => {
+    const raw = demo();
+    delete raw.levels[0].rules;
+    expect(loadProject(raw).levels[0]!.rules).toEqual([]);
+  });
+
+  it('rejects a file from version 3', () => {
+    const raw = demo();
+    raw.formatVersion = 3;
+    expect(errorKey(() => loadProject(raw))).toBe('project.tooNew');
+  });
+
+  it('clamps rule values', () => {
+    const rule = (then: unknown) => ({ id: 'r', when: { kind: 'level-start' }, then });
+    const pts = (amount: number) =>
+      (clampRule(rule({ kind: 'add-points', amount }), []).then as any).amount;
+    expect(pts(0)).toBe(1);
+    expect(pts(250)).toBe(100);
+    expect(pts(7.6)).toBe(8);
+    const text = (s: string) =>
+      (clampRule(rule({ kind: 'show-text', text: s }), []).then as any).text;
+    expect(text('x'.repeat(61))).toBe('x'.repeat(60));
+    expect(text('x'.repeat(60))).toBe('x'.repeat(60));
+    expect(text('Geheimgang! Äöüß')).toBe('Geheimgang! Äöüß');
+  });
+
+  it('rejects bad rules', () => {
+    const ok = { id: 'r', when: { kind: 'level-start' }, then: { kind: 'add-life' } };
+    const player = { id: 'p1', type: 'player', x: 0, y: 0, props: {} } as PlacedObject;
+    const bad: unknown[] = [
+      { ...ok, when: { kind: 'score' } },
+      { ...ok, then: { kind: 'explode' } },
+      { ...ok, then: { kind: 'play-sound', sound: 'boom' } },
+      { ...ok, then: { kind: 'hide', object: 'p1' } },
+      { ...ok, then: { kind: 'show', object: 'p1' } },
+      { when: ok.when, then: ok.then },
+      { ...ok, when: { kind: 'touch', object: 5 } },
+    ];
+    for (const r of bad)
+      expect(() => clampRule(r, [player]), JSON.stringify(r)).toThrow(ProjectError);
+  });
+
+  it('keeps a rule whose object is missing', () => {
+    const rule = {
+      id: 'r',
+      when: { kind: 'touch', object: 'obj-99' },
+      then: { kind: 'hide', object: null },
+    };
+    expect(clampRule(rule, [coinObj])).toEqual(rule);
   });
 });

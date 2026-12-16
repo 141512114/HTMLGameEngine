@@ -3,6 +3,7 @@ export {
   loadProject,
   createEmptyProject,
   clampProp,
+  clampRule,
   ProjectError,
   DEFAULT_TILE_SIZE,
 } from './format/load';

@@ -70,6 +70,7 @@ function makeLevel(
     objects,
     background: 'bg-sky',
     music: null,
+    rules: [],
   };
 }
 

@@ -23,6 +23,7 @@ function makeLevel(): Level {
     objects: [],
     background: null,
     music: null,
+    rules: [],
   };
 }
 
