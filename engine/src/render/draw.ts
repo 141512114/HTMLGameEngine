@@ -8,6 +8,7 @@ import { computeCamera } from './camera';
 import type { Renderer } from './renderer';
 
 const SKY = '#d7f1f1';
+const HIDDEN_ALPHA = 0.4; // hidden objects on the editor stage
 
 /** Mirror the sprite when the entity looks the other way than the art does. */
 export function isMirrored(facing: 1 | -1, facesLeft: boolean): boolean {
@@ -58,6 +59,7 @@ export function drawWorld(
   cam: { x: number; y: number },
   timeSeconds: number,
   view: { width: number; height: number } = world.settings,
+  showHidden = false,
 ): void {
   const { width, height } = view;
   const ts = world.tilemap.tileSize;
@@ -79,7 +81,10 @@ export function drawWorld(
   const drawEntities = (pick: (e: Entity) => boolean): void => {
     for (const e of world.entities) {
       const img = images.get(e.asset);
-      if (img && !e.removed && pick(e)) drawEntity(r, e, img, camX, camY, timeSeconds);
+      if (!img || e.removed || !pick(e) || (e.hidden && !showHidden)) continue;
+      r.setAlpha(e.hidden ? HIDDEN_ALPHA : 1);
+      drawEntity(r, e, img, camX, camY, timeSeconds);
+      r.setAlpha(1);
     }
   };
   const isDeco = (e: Entity): boolean => e.type === 'deco';
@@ -146,6 +151,6 @@ export function drawLevelView(
   const world = new World(project, levelIndex);
   const view = { width: world.tilemap.widthPx, height: world.tilemap.heightPx };
   r.begin(SKY);
-  drawWorld(r, world, world.level, images, { x: 0, y: 0 }, 0, view);
+  drawWorld(r, world, world.level, images, { x: 0, y: 0 }, 0, view, true);
   r.end();
 }

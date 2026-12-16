@@ -17,6 +17,7 @@ export function createCoin(obj: PlacedObject, world: World): Entity {
     anim: 'idle',
     facing: 1,
     removed: false,
+    hidden: false,
     solid: null,
     x: obj.x + (ts - size) / 2,
     y: obj.y + (ts - size) / 2,

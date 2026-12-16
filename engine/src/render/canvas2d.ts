@@ -67,6 +67,9 @@ export function createCanvas2dRenderer(
         );
       }
     },
+    setAlpha(a) {
+      ctx.globalAlpha = a;
+    },
     fillRect(x, y, w, h, color) {
       ctx.fillStyle = color;
       ctx.fillRect(x, y, w, h);

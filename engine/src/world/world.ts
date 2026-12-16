@@ -33,6 +33,7 @@ export class World {
       if (!def) continue; // no behavior yet
       if (obj.type === 'player' && this.player) continue; // only the first player counts
       const entity = def.create(obj, this);
+      entity.hidden = obj.props['hidden'] === true;
       this.entities.push(entity);
       if (obj.type === 'player') this.player = entity;
     }
@@ -54,9 +55,14 @@ export class World {
     if (withHitSound) this.emit({ kind: 'sound', name: 'hit' });
   }
 
+  /** Neither removed nor hidden: takes part in collision, updates and touch. */
+  isActive(e: Entity): boolean {
+    return !e.removed && !e.hidden;
+  }
+
   solids(): Solid[] {
     const out: Solid[] = [];
-    for (const e of this.entities) if (e.solid && !e.removed) out.push(e.solid);
+    for (const e of this.entities) if (e.solid && this.isActive(e)) out.push(e.solid);
     return out;
   }
 
@@ -69,14 +75,14 @@ export class World {
 
     for (const e of this.entities) {
       if (e === player && !playerActive) continue;
-      if (!e.removed) e.update(this);
+      if (this.isActive(e)) e.update(this);
     }
 
     if (player && playerActive) {
       const stomp = (o: Entity): boolean => player.vy > 0 && prevBottom <= o.y;
       for (const o of this.entities) {
         if (this.dead) break;
-        if (o === player || o.removed || !o.onPlayerTouch) continue;
+        if (o === player || !this.isActive(o) || !o.onPlayerTouch) continue;
         const hit =
           player.x < o.x + o.w &&
           player.x + player.w > o.x &&

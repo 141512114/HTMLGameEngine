@@ -73,6 +73,51 @@ describe('coin', () => {
   });
 });
 
+describe('hidden', () => {
+  it('hidden platform does not block', () => {
+    const { world, ts } = setup([
+      {
+        id: 'pf',
+        type: 'platform',
+        tx: 3,
+        ty: FLOOR - 3,
+        props: { width: 3, motion: 'none', hidden: true },
+      },
+    ]);
+    // the player starts above the platform; a visible one would catch it
+    world.player!.y = (FLOOR - 6) * ts;
+    run(world, 40);
+    expect(world.player!.y + world.player!.h).toBeGreaterThan((FLOOR - 3) * ts + ts);
+  });
+  it('hidden coin is not collected', () => {
+    const { world } = setup([
+      { id: 'c', type: 'coin', tx: 3, ty: FLOOR - 1, props: { points: 25, hidden: true } },
+    ]);
+    expect(run(world, 3).filter((e) => e.kind === 'coin')).toHaveLength(0);
+    expect(find(world, 'c')).toBeDefined();
+  });
+  it('hidden enemy does not hurt', () => {
+    const { world } = setup([
+      {
+        id: 'e',
+        type: 'enemy',
+        tx: 3,
+        ty: FLOOR - 1,
+        props: { speed: 1, turnAtEdges: true, hidden: true },
+      },
+    ]);
+    expect(run(world, 10).some((e) => e.kind === 'life-lost')).toBe(false);
+  });
+  it('shows up again when hidden is cleared', () => {
+    const { world } = setup([
+      { id: 'c', type: 'coin', tx: 3, ty: FLOOR - 1, props: { points: 25, hidden: true } },
+    ]);
+    run(world, 2);
+    find(world, 'c')!.hidden = false;
+    expect(run(world, 2).filter((e) => e.kind === 'coin')).toHaveLength(1);
+  });
+});
+
 describe('enemy', () => {
   const enemy = (tx: number, props = {}): Obj => ({
     id: 'e',

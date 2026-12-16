@@ -13,6 +13,7 @@ export function createGoal(obj: PlacedObject, world: World): Entity {
     anim: 'idle',
     facing: 1,
     removed: false,
+    hidden: false,
     solid: null,
     x: obj.x,
     y: obj.y,
