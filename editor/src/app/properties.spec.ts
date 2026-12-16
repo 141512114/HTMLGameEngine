@@ -108,3 +108,18 @@ describe('Properties', () => {
     expect(current(coin.id)?.asset).toBeUndefined();
   });
 });
+
+describe('Properties heading', () => {
+  it('shows the numbered name', async () => {
+    const store = TestBed.inject(Store);
+    const fixture = TestBed.createComponent(Properties);
+    const coins = store
+      .project()
+      .levels[store.levelIndex()]!.objects.filter((o) => o.type === 'coin');
+    store.select(coins[1]!.id);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('h3')?.textContent?.trim()).toBe(
+      'Münze 2',
+    );
+  });
+});

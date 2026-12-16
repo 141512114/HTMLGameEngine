@@ -19,6 +19,7 @@ import { Library } from './library';
 import { setTitle } from './model/doc';
 import { fileNameFor } from './model/project-file';
 import { PlayOverlay } from './play-overlay';
+import { Rules } from './rules';
 import { Properties } from './properties';
 import { handleShortcut } from './shortcuts';
 import { CONFIRM } from './start-screen';
@@ -31,7 +32,7 @@ const SWITCH_TIMEOUT_MS = 2000;
 /** The editor frame: toolbar on top, library left, stage with level bar centre, properties right. */
 @Component({
   selector: 'app-shell',
-  imports: [TextPipe, Library, Stage, LevelBar, Properties, PlayOverlay],
+  imports: [TextPipe, Library, Stage, LevelBar, Rules, Properties, PlayOverlay],
   host: {
     '(document:keydown)': 'onKeydown($event)',
     '(document:dragover)': 'onFileDrag($event)',
