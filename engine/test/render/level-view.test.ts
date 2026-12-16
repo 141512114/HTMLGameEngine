@@ -13,6 +13,7 @@ function recorder() {
     setAlpha: (a) => log.push(`alpha:${a}`),
     fillRect: () => log.push('rect'),
     text: () => log.push('text'),
+    textWidth: () => 0,
     end: () => log.push('end'),
   };
   return { r, log };

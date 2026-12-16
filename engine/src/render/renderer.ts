@@ -6,5 +6,7 @@ export interface Renderer {
   setAlpha(a: number): void;
   fillRect(x: number, y: number, w: number, h: number, color: string): void;
   text(s: string, x: number, y: number, align: 'left' | 'center'): void;
+  /** Width of `s` in the font `text` draws with. */
+  textWidth(s: string): number;
   end(): void;
 }

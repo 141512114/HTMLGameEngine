@@ -13,6 +13,7 @@ vi.mock('../../src/render/canvas2d', () => ({
     setAlpha() {},
     fillRect() {},
     text() {},
+    textWidth: () => 0,
     end() {},
   }),
 }));

@@ -42,6 +42,7 @@ describe('hidden entities', () => {
       setAlpha() {},
       fillRect() {},
       text() {},
+      textWidth: () => 0,
       end() {},
     };
     const coin: ImageAsset = {
@@ -66,7 +67,7 @@ describe('session text', () => {
     ];
     return new GameSession(p);
   }
-  function draw(s: GameSession) {
+  function draw(s: GameSession, charWidth = 7) {
     const rects: number[][] = [];
     const texts: unknown[][] = [];
     const r: Renderer = {
@@ -75,6 +76,7 @@ describe('session text', () => {
       setAlpha() {},
       fillRect: (x, y, w, h) => rects.push([x, y, w, h]),
       text: (...a) => texts.push(a),
+      textWidth: (t) => [...t].length * charWidth,
       end() {},
     };
     drawSession(r, s, new Map(), 0);
@@ -85,13 +87,14 @@ describe('session text', () => {
     const s = textSession('Geheimgang!');
     const { rects, texts } = draw(s);
     expect(texts).toContainEqual(['Geheimgang!', s.world.settings.width / 2, 40, 'center']);
-    expect(rects.some((q) => q[2] === 11 * 6 + 8)).toBe(true);
+    // The box is as wide as the renderer measures the text, plus padding.
+    expect(rects.some((q) => q[2] === 11 * 7 + 8)).toBe(true);
   });
 
-  it('keeps a 60 character text box within the screen width', () => {
-    const s = textSession('ä'.repeat(60));
-    const box = draw(s).rects.find((q) => q[1] === 36)!;
-    expect(box[2]).toBe(60 * 6 + 8);
-    expect(box[2]).toBeLessThanOrEqual(s.world.settings.width);
+  it('keeps a text box with wide emoji within the screen width', () => {
+    const s = textSession('🎉'.repeat(60));
+    const box = draw(s, 20).rects.find((q) => q[1] === 36)!;
+    expect(box[0]).toBe(0);
+    expect(box[2]).toBe(s.world.settings.width);
   });
 });
